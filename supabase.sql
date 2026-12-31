@@ -147,3 +147,18 @@ returns table (player_id text, stars bigint) language sql stable security define
 $$;
 revoke all on function public.star_counts() from public;
 grant execute on function public.star_counts() to authenticated;
+
+-- 10) 포트폴리오(진학 실적): 로그인하지 않은 방문자도 읽고, 관리자만 고칩니다.
+create table if not exists public.placements (
+  id uuid primary key default gen_random_uuid(),
+  data jsonb not null,
+  created_at timestamptz not null default now()
+);
+alter table public.placements enable row level security;
+drop policy if exists placements_read on public.placements;
+drop policy if exists placements_write on public.placements;
+create policy placements_read on public.placements for select to anon, authenticated using (true);
+create policy placements_write on public.placements for all to authenticated using (public.is_admin()) with check (public.is_admin());
+grant usage on schema public to anon;
+grant select on public.placements to anon, authenticated;
+grant insert, update, delete on public.placements to authenticated;

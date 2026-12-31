@@ -63,6 +63,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   <nav class="nav" aria-label="Menu">
     <a href="#" data-tab="share" data-t="navShare" hidden>추천 선수</a>
     <a href="#" data-tab="players" data-t="navPlayers">선수 찾기</a>
+    <a href="#" data-tab="port" data-t="navPort">포트폴리오</a>
     <a href="#" class="adm" data-tab="records" data-t="navRecords">보낸 기록</a>
     <a href="#" class="adm" data-tab="people" data-t="navPeople">감독</a>
   </nav>
@@ -166,7 +167,20 @@ select,input[type=text],input[type=number],input[type=date],textarea{padding:7px
 .cbar b{display:block}
 body:not(.admin) .w,body:not(.admin) .adm{display:none}
 body.gate .nav{visibility:hidden}
-#v-gate{max-width:460px;margin:24px auto;padding:22px}
+#v-gate{max-width:460px;width:100%;margin:16px auto;padding:22px}
+.gw{display:grid;gap:24px;align-items:start}
+.gw.has{grid-template-columns:minmax(0,1.6fr) minmax(300px,420px)}
+.gw.has #v-gate{position:sticky;top:12px;margin:0}
+@media (max-width:900px){.gw.has{grid-template-columns:minmax(0,1fr)}.gw.has #v-gate{position:static;order:-1;margin:0 auto}}
+.port h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.pstat{display:flex;gap:28px;margin:14px 0 6px}
+.pstat div{display:flex;flex-direction:column}
+.pstat b{font:700 44px/1 var(--display)}
+.pstat span{font-size:13px;font-weight:700;color:var(--muted)}
+.pyear{font:700 22px var(--display);letter-spacing:.04em;margin:18px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.pitem{padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.psch{font-weight:800;font-size:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;overflow-wrap:anywhere}
 #v-gate h2{margin:0 0 4px;font-size:20px}
 #v-gate form{display:flex;flex-direction:column;gap:12px;margin-top:16px}
 .prow2{padding:12px 0;border-top:1px solid var(--line)}.prow2:first-child{border-top:0}
@@ -234,7 +248,11 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .chd p{margin:2px 0 0}
 @media (max-width:420px){.cards{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section id="v-gate" class="panel gate" hidden></section>
+<div id="gw" class="gw" hidden><section id="portGate" class="port"></section><section id="v-gate" class="panel"></section></div>
+<section id="v-port" class="port" hidden>
+  <div class="chd"><div><h2 data-t="portTitle">SUMMIT 23 진학 실적</h2><p class="hint" data-t="portSub"></p></div><button class="btn w" id="addPort" type="button" data-t="addPort">진학 실적 추가</button></div>
+  <div id="portList"></div>
+</section>
 <section id="v-people" hidden>
   <div class="chd"><div><h2 data-t="peopleTitle">가입한 감독 · 코치</h2><p class="hint" data-t="peopleSub"></p></div></div>
   <div class="panel" id="peopleList" style="padding:6px 14px"></div>
@@ -322,7 +340,7 @@ team:{M:T.teamM,F:T.teamF},
 lang:{en:'English',es:'Español',ko:'한국어'}
 };
 Object.assign(T,{
-navPeople:['감독','Coaches','Entrenadores'],sStars:['별표 많은 순','Most starred','Más favoritos'],sPick:['SUMMIT 23 추천순','SUMMIT 23 picks first','Recomendados primero'],pickTag:['SUMMIT 23 추천','SUMMIT 23 pick','Recomendado'],fPick:['추천 순위 (1이 맨 위, 비우면 추천 아님)','Pick rank (1 = top, empty = not a pick)','Orden de recomendación (1 = primero)'],fStatus:['계약 상태','Status','Estado'],doneTag:['계약 완료','Signed','Fichado'],doneNote:['이 선수는 계약이 완료되어 프로필만 볼 수 있습니다. 별표와 문의는 받지 않습니다.','This player has signed. The profile is shown for reference only; starring and inquiries are closed.','Este jugador ya ha fichado. El perfil es solo de consulta; no se aceptan favoritos ni consultas.'],markDone:['계약 완료 처리','Mark as signed','Marcar como fichado'],unDone:['계약 완료 해제','Undo signed','Quitar fichado'],starsN:['감독 {n}명이 별표','Starred by {n} coaches','{n} entrenadores lo marcaron'],fVideos:['하이라이트 영상 (여러 개 가능)','Highlight videos','Vídeos de highlights'],fFulls:['풀경기 영상 (여러 개 가능)','Full match videos','Partidos completos'],vLabel:['영상 이름 (예: CAM, 2025 시즌)','Label (e.g. CAM, 2025 season)','Nombre (p. ej. CAM, temporada 2025)'],vUrl:['영상 주소 (https://)','Video link (https://)','Enlace del vídeo (https://)'],vAdd:['+ 영상 추가','+ Add video','+ Añadir vídeo'],vDel:['이 영상 빼기','Remove this video','Quitar este vídeo'],kick:['탈퇴시키기','Remove','Expulsar'],delRec:['기록 삭제','Delete record','Eliminar registro'],delRecSure:['정말 삭제','Confirm delete','Confirmar'],kickSure:['정말 탈퇴 (다시 못 들어옴)','Confirm removal','Confirmar expulsión'],kicked:['탈퇴시켰습니다.','Removed.','Expulsado.'],blockedTitle:['탈퇴시킨 사람','Removed people','Personas expulsadas'],unblock:['다시 허용','Allow again','Permitir de nuevo'],unblocked:['다시 들어올 수 있게 했습니다.','Access restored.','Acceso restablecido.'],blockedMsg:['이 사이트를 더 이상 이용할 수 없습니다. 문의: {m}','You no longer have access to this site. Contact: {m}','Ya no tienes acceso a este sitio. Contacto: {m}'],needSql:['이 기능은 Supabase에서 추가 설정을 한 번 실행해야 동작합니다.','This needs one extra database step in Supabase first.','Esto requiere un paso adicional en Supabase.'],fBudgetFlex:['예산 협의 가능 여부','Is the budget flexible?','¿Presupuesto flexible?'],flex:['협의 가능','Flexible','Flexible'],logout:['로그아웃','Sign out','Cerrar sesión'],
+navPeople:['감독','Coaches','Entrenadores'],navPort:['포트폴리오','Portfolio','Portafolio'],portTitle:['SUMMIT 23 진학 실적','SUMMIT 23 placements','Fichajes de SUMMIT 23'],portSub:['SUMMIT 23을 통해 미국 대학에 진학한 선수들입니다.','Players placed at US colleges through SUMMIT 23.','Jugadores colocados en universidades de EE. UU. a través de SUMMIT 23.'],pPlayers:['진학 선수','Players placed','Jugadores colocados'],pSchools:['학교','Schools','Universidades'],addPort:['진학 실적 추가','Add placement','Añadir fichaje'],portForm:['진학 실적','Placement','Fichaje'],poName:['선수 이름','Player name','Nombre del jugador'],poSchool:['진학한 학교','School joined','Universidad'],poYear:['진학 연도','Year','Año'],poFrom:['이전 소속 (선택)','Previous team (optional)','Equipo anterior (opcional)'],poNote:['한 줄 설명 (선택)','Short note (optional)','Nota breve (opcional)'],portNone:['아직 등록된 진학 실적이 없습니다.','No placements yet.','Aún no hay fichajes.'],reqPort:['선수 이름과 진학한 학교는 꼭 입력해 주세요.','Player name and school are required.','El nombre y la universidad son obligatorios.'],sStars:['별표 많은 순','Most starred','Más favoritos'],sPick:['SUMMIT 23 추천순','SUMMIT 23 picks first','Recomendados primero'],pickTag:['SUMMIT 23 추천','SUMMIT 23 pick','Recomendado'],fPick:['추천 순위 (1이 맨 위, 비우면 추천 아님)','Pick rank (1 = top, empty = not a pick)','Orden de recomendación (1 = primero)'],fStatus:['계약 상태','Status','Estado'],doneTag:['계약 완료','Signed','Fichado'],doneNote:['이 선수는 계약이 완료되어 프로필만 볼 수 있습니다. 별표와 문의는 받지 않습니다.','This player has signed. The profile is shown for reference only; starring and inquiries are closed.','Este jugador ya ha fichado. El perfil es solo de consulta; no se aceptan favoritos ni consultas.'],markDone:['계약 완료 처리','Mark as signed','Marcar como fichado'],unDone:['계약 완료 해제','Undo signed','Quitar fichado'],starsN:['감독 {n}명이 별표','Starred by {n} coaches','{n} entrenadores lo marcaron'],fVideos:['하이라이트 영상 (여러 개 가능)','Highlight videos','Vídeos de highlights'],fFulls:['풀경기 영상 (여러 개 가능)','Full match videos','Partidos completos'],vLabel:['영상 이름 (예: CAM, 2025 시즌)','Label (e.g. CAM, 2025 season)','Nombre (p. ej. CAM, temporada 2025)'],vUrl:['영상 주소 (https://)','Video link (https://)','Enlace del vídeo (https://)'],vAdd:['+ 영상 추가','+ Add video','+ Añadir vídeo'],vDel:['이 영상 빼기','Remove this video','Quitar este vídeo'],kick:['탈퇴시키기','Remove','Expulsar'],delRec:['기록 삭제','Delete record','Eliminar registro'],delRecSure:['정말 삭제','Confirm delete','Confirmar'],kickSure:['정말 탈퇴 (다시 못 들어옴)','Confirm removal','Confirmar expulsión'],kicked:['탈퇴시켰습니다.','Removed.','Expulsado.'],blockedTitle:['탈퇴시킨 사람','Removed people','Personas expulsadas'],unblock:['다시 허용','Allow again','Permitir de nuevo'],unblocked:['다시 들어올 수 있게 했습니다.','Access restored.','Acceso restablecido.'],blockedMsg:['이 사이트를 더 이상 이용할 수 없습니다. 문의: {m}','You no longer have access to this site. Contact: {m}','Ya no tienes acceso a este sitio. Contacto: {m}'],needSql:['이 기능은 Supabase에서 추가 설정을 한 번 실행해야 동작합니다.','This needs one extra database step in Supabase first.','Esto requiere un paso adicional en Supabase.'],fBudgetFlex:['예산 협의 가능 여부','Is the budget flexible?','¿Presupuesto flexible?'],flex:['협의 가능','Flexible','Flexible'],logout:['로그아웃','Sign out','Cerrar sesión'],
 gTitle:['들어가기 전에 알려 주세요','Tell us who you are','Cuéntanos quién eres'],gSub:['선수 프로필을 보려면 아래 정보를 적어 주세요.','Enter your details to view the player profiles.','Introduce tus datos para ver los perfiles de jugadores.'],
 gName:['이름','Full name','Nombre completo'],gSchool:['학교 / 팀 이름','School / team','Universidad / equipo'],gPhone:['전화번호','Phone number','Teléfono'],gEmail:['이메일','Email','Correo electrónico'],
 gGo:['들어가기','Continue','Continuar'],gSend:['이메일로 로그인 링크 받기','Email me a sign-in link','Enviarme un enlace de acceso'],
@@ -345,7 +363,7 @@ const share=(()=>{const m=/^[a-z0-9]{6,40}$/.exec(new URLSearchParams(location.s
 const HERE=location.origin+location.pathname;
 let s={tab:share?'share':'players',pos:[],mainOnly:false,sort:'recent',savedOnly:false,saved:[],sel:[],showCmp:false,div:'',detail:'',dlg:null,form:null,send:null};
 let li=0,user=null,me=null,isAdmin=false,gate='',gateMsg='',gateErr='';
-let PL=null,SH=[],PR=[],VI=[],FA=[],BL=[],shareDoc=null,shareState='loading';
+let PL=null,SH=[],PR=[],VI=[],FA=[],BL=[],PO=[],shareDoc=null,shareState='loading';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -406,6 +424,31 @@ ${p.summary?`<p class="sum">${esc(p.summary)}</p>`:''}
 }
 
 
+
+/* ---------- 포트폴리오 (진학 실적): 로그인 전에도 보인다 ---------- */
+async function loadPort(){
+  if(!sb)return;
+  const r=await sb.from('placements').select('*').order('created_at',{ascending:false});
+  PO=(r.data||[]).map(x=>({...x.data,id:x.id,created:x.created_at}));
+}
+function portHtml(edit){
+  if(!PO.length)return edit?`<p class="hint">${t('portNone')}</p>`:'';
+  const years=[...new Set(PO.map(x=>String(x.year||'')))].sort((a,b)=>b.localeCompare(a));
+  const schools=new Set(PO.map(x=>String(x.school||'').trim().toLowerCase()).filter(Boolean)).size;
+  return `<div class="pstat"><div><b>${PO.length}</b><span>${t('pPlayers')}</span></div><div><b>${schools}</b><span>${t('pSchools')}</span></div></div>`+
+  years.map(y=>`<div class="pyear">${esc(y||'–')}</div><div class="pgrid">${PO.filter(x=>String(x.year||'')===y).map(x=>`<div class="panel pitem"><div class="psch">${esc(x.school)}${x.division?`<span class="lg">${esc(x.division)}</span>`:''}</div><div>${esc(nm(x))}${x.pos?` <span class="badge">${esc(x.pos)}</span>`:''}</div>${x.from?`<div class="hint">${t('prev')}: ${esc(x.from)}</div>`:''}${x.note?`<div class="hint">${esc(x.note)}</div>`:''}${edit?`<div><button class="link w" type="button" data-editpo="${esc(x.id)}" style="padding-left:0">${t('edit')}</button></div>`:''}</div>`).join('')}</div>`).join('');
+}
+const POF=[['name','poName','text'],['nameEn','fNameEn','text'],['pos','posL','pos'],['school','poSchool','text'],['division','rDiv','sel','division'],['year','poYear','num'],['from','poFrom','text'],['note','poNote','wide']];
+async function savePort(btn){
+  const f=s.form,v=f.v,err=$('ferr'),str=k=>String(v[k]??'').trim();
+  if(!str('name')||!str('school')){err.textContent=t('reqPort');err.hidden=false;return}
+  const doc={name:str('name'),nameEn:str('nameEn'),pos:str('pos'),school:str('school'),division:str('division'),year:numOr(v.year),from:str('from'),note:str('note')};
+  btn.disabled=true;
+  const {error}=f.id?await sb.from('placements').update({data:doc}).eq('id',f.id):await sb.from('placements').insert({data:doc});
+  btn.disabled=false;
+  if(error)return toast(t('needSql')+' ('+error.message+')');
+  closeDlg();toast(t('savedOk'));await loadPort();render();
+}
 
 /* ---------- 들어가기 화면 ---------- */
 function gateHtml(){
@@ -487,14 +530,15 @@ function render(){
   const gated=!sb||!user||!!gate;
   document.body.classList.toggle('gate',gated);document.body.classList.toggle('admin',isAdmin&&!gated);
   $('logout').hidden=!user;$('note').hidden=true;
-  $('v-gate').hidden=!gated;
-  if(gated){$('v-gate').innerHTML=gateHtml();for(const id of['v-players','v-records','v-people','v-share'])$(id).hidden=true;try{localStorage.setItem(LKEY,LANGS[li])}catch(e){}return}
+  $('gw').hidden=!gated;
+  if(gated){$('v-gate').innerHTML=gateHtml();const ph=sb&&gate!=='blocked'?portHtml(false):'';$('gw').classList.toggle('has',!!ph);$('portGate').hidden=!ph;$('portGate').innerHTML=ph?`<h2>${t('portTitle')}</h2><p class="hint">${t('portSub')}</p>${ph}`:'';for(const id of['v-players','v-records','v-people','v-share','v-port'])$(id).hidden=true;try{localStorage.setItem(LKEY,LANGS[li])}catch(e){}return}
   const hasShare=!!shareDoc;
   if(!isAdmin&&(s.tab==='records'||s.tab==='people'))s.tab='players';
   if(s.tab==='share'&&!hasShare&&shareState!=='loading')s.tab='players';
   document.querySelector('[data-tab="share"]').hidden=!hasShare;
   document.querySelectorAll('.nav a').forEach(a=>a.dataset.tab===s.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('v-share').hidden=s.tab!=='share';$('v-players').hidden=s.tab!=='players';$('v-records').hidden=s.tab!=='records';$('v-people').hidden=s.tab!=='people';
+  $('v-share').hidden=s.tab!=='share';$('v-players').hidden=s.tab!=='players';$('v-records').hidden=s.tab!=='records';$('v-people').hidden=s.tab!=='people';$('v-port').hidden=s.tab!=='port';
+  document.querySelector('[data-tab="port"]').hidden=!isAdmin&&!PO.length;if(s.tab==='port')$('portList').innerHTML=portHtml(true);
 
   if(s.tab==='share'){
     const d=shareDoc,ps=d?arr(d.players):[];
@@ -560,6 +604,7 @@ function field([k,lk,ty,en],v){
   return `<div class="f${ty==='wide'?' wide':''}">${L}<input id="${id}" type="${ty==='num'?'number':ty==='date'?'date':'text'}" ${ty==='num'?'step="any" inputmode="decimal"':''} ${ty==='date'?'min="1990-01-01" max="2015-12-31"':''} value="${esc(val)}"></div>`;
 }
 function openForm(kind,id){
+  if(kind==='port'){const src=id?PO.find(x=>x.id===id):null;if(id&&!src)return;s.form={kind,id:id||'',v:src?{...src}:{year:new Date().getFullYear()}};s.dlg='form';return renderDlg()}
   let v={};
   if(id){const src=(PL||[]).find(x=>x.id===id);if(!src)return;v={...src};
     if(kind==='player'){const m=/^(\d{4})([SF])$/.exec(src.term||'');if(m){v.termY=m[1];v.termS=m[2]}v.videos=vidsOf(src).map(x=>({label:x.label||'',url:x.url}));v.fulls=fullsOf(src).map(x=>({label:x.label||'',url:x.url}))}}
@@ -591,7 +636,7 @@ function renderDlg(){
   if(!s.dlg){if(d.open)d.close();return}
   let h='';
   if(s.dlg==='form'&&s.form){
-    h=`<header><h3>${t('pTitle')}</h3></header><div class="body"><div class="grid">${PF.map(f=>field(f,s.form.v)).join('')}</div><p class="err" id="ferr" hidden></p></div>
+    h=`<header><h3>${t(s.form.kind==='port'?'portForm':'pTitle')}</h3></header><div class="body"><div class="grid">${(s.form.kind==='port'?POF:PF).map(f=>field(f,s.form.v)).join('')}</div><p class="err" id="ferr" hidden></p></div>
 <footer>${s.form.id?`<button class="link" type="button" id="formDel" style="margin-right:auto;color:var(--bad)">${t('del')}</button>`:''}<button class="btn ghost" type="button" data-close>${t('cancel')}</button><button class="btn" type="button" id="formSave">${t('save')}</button></footer>`;
   }else if(s.dlg==='send'&&s.send&&selected().length){
     const x=s.send;
@@ -631,6 +676,7 @@ ${isAdmin||dn?'':`<div class="dsec"><h4>${t('contactP')}</h4><div class="dvid">$
 /* ---------- 저장 ---------- */
 const numOr=v=>{const n=parseFloat(v);return isNaN(n)?null:n};
 async function saveForm(btn){
+  if(s.form.kind==='port')return savePort(btn);
   const f=s.form,v=f.v,err=$('ferr'),str=k=>String(v[k]??'').trim();
   if(!str('name')||!str('main')){err.textContent=t('req',{x:t('fMain')});err.hidden=false;return}
   const doc={name:str('name'),nameEn:str('nameEn'),dob:/^\d{4}-\d{2}-\d{2}$/.test(str('dob'))?str('dob'):'',team:str('team'),prev:str('prev'),main:str('main'),sub:arr(v.sub).filter(x=>x!==v.main),g:str('g'),h:numOr(v.h),foot:str('foot'),nat:str('nat'),org:str('org'),track:str('track'),term:/^\d{4}$/.test(str('termY'))&&str('termS')?str('termY')+str('termS'):'',budget:numOr(v.budget),budgetFlex:str('budgetFlex'),gpa:numOr(v.gpa),eligYears:numOr(v.eligYears),summary:str('summary'),status:str('status')==='done'?'done':'',pick:numOr(v.pick)};
@@ -676,14 +722,17 @@ document.addEventListener('click',async e=>{
   else if(b.id==='cmpToggle')s.showCmp=!s.showCmp;
   else if(b.id==='sendOpen')return openSend();
   else if(b.id==='addPlayer')return openForm('player');
+  else if(b.id==='addPort')return openForm('port');
+  else if(d.editpo)return openForm('port',d.editpo);
   else if(d.editp)return openForm('player',d.editp);
   else if('close' in d)return closeDlg();
   else if(b.id==='formSave')return saveForm(b);
   else if(b.id==='formDel'){
     if(!d.armed){d.armed='1';b.textContent=t('delSure');return}
-    const id=s.form.id;b.disabled=true;
-    const {error}=await sb.from('players').delete().eq('id',id);
+    const id=s.form.id,isPo=s.form.kind==='port';b.disabled=true;
+    const {error}=await sb.from(isPo?'placements':'players').delete().eq('id',id);
     if(error){b.disabled=false;return toast(t('noPerm',{m:error.message}))}
+    if(isPo){closeDlg();toast(t('deleted'));await loadPort();return render()}
     s.sel=s.sel.filter(x=>x!==id);closeDlg();toast(t('deleted'));return loadAll();
   }
   else if(d.kick){
@@ -748,6 +797,7 @@ $('dlg').addEventListener('close',()=>{s.dlg=null;s.form=null;s.send=null;s.deta
   if(!LANGS.includes(lg)){const n=(navigator.language||'en').slice(0,2);lg=LANGS.includes(n)?n:'en'}
   li=LANGS.indexOf(lg);gate='coach';render();
   if(!sb)return;
+  loadPort().then(render);
   const {data}=await sb.auth.getSession();
   if(data&&data.session)await enter(data.session.user);
   if(!hadLang&&shareDoc&&LANGS.includes(shareDoc.lang)){li=LANGS.indexOf(shareDoc.lang);render()}
