@@ -1,0 +1,104 @@
+-- SUMMIT 23 Scout: 데이터베이스 설정
+-- Supabase 대시보드의 SQL Editor에 이 파일 전체를 붙여 넣고 한 번 실행하세요.
+-- 여러 번 실행해도 안전합니다.
+
+-- 1) 관리자 목록. 아래 이메일로 로그인한 사람만 선수 작성·링크 만들기·기록 보기가 됩니다.
+create table if not exists public.admins (email text primary key);
+insert into public.admins (email) values ('taeinka@summit-23.com') on conflict do nothing;
+alter table public.admins enable row level security;  -- 정책 없음: 아무도 직접 읽지 못함
+
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.admins
+    where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+-- 2) 가입한 감독·코치
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  name text, school text, phone text, email text,
+  created_at timestamptz not null default now(),
+  last_seen timestamptz not null default now()
+);
+alter table public.profiles enable row level security;
+drop policy if exists profiles_select on public.profiles;
+drop policy if exists profiles_insert on public.profiles;
+drop policy if exists profiles_update on public.profiles;
+drop policy if exists profiles_delete on public.profiles;
+create policy profiles_select on public.profiles for select to authenticated using (id = auth.uid() or public.is_admin());
+create policy profiles_insert on public.profiles for insert to authenticated with check (id = auth.uid());
+create policy profiles_update on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+create policy profiles_delete on public.profiles for delete to authenticated using (public.is_admin());
+
+-- 3) 선수 프로필 (내용은 data 안에 들어갑니다)
+create table if not exists public.players (
+  id uuid primary key default gen_random_uuid(),
+  data jsonb not null,
+  created_at timestamptz not null default now()
+);
+alter table public.players enable row level security;
+drop policy if exists players_select on public.players;
+drop policy if exists players_insert on public.players;
+drop policy if exists players_update on public.players;
+drop policy if exists players_delete on public.players;
+create policy players_select on public.players for select to authenticated using (true);
+create policy players_insert on public.players for insert to authenticated with check (public.is_admin());
+create policy players_update on public.players for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy players_delete on public.players for delete to authenticated using (public.is_admin());
+
+-- 4) 보낸 기록(감독별 링크). 감독 연락처(private)는 관리자만 봅니다.
+create table if not exists public.shares (
+  id text primary key,
+  data jsonb not null,
+  private jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+alter table public.shares enable row level security;
+drop policy if exists shares_admin on public.shares;
+create policy shares_admin on public.shares for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- 링크를 받은 감독은 주소의 코드를 아는 목록 하나만 읽습니다(연락처 제외).
+create or replace function public.get_share(p_id text)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select data from public.shares where id = p_id;
+$$;
+
+-- 5) 관심 선수(별표): 감독별로 따로 저장되고, 관리자는 모두 봅니다.
+create table if not exists public.favorites (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  player_id text not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, player_id)
+);
+alter table public.favorites enable row level security;
+drop policy if exists favorites_select on public.favorites;
+drop policy if exists favorites_insert on public.favorites;
+drop policy if exists favorites_delete on public.favorites;
+create policy favorites_select on public.favorites for select to authenticated using (user_id = auth.uid() or public.is_admin());
+create policy favorites_insert on public.favorites for insert to authenticated with check (user_id = auth.uid());
+create policy favorites_delete on public.favorites for delete to authenticated using (user_id = auth.uid());
+
+-- 6) 접속 기록
+create table if not exists public.visits (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  share_id text,
+  at timestamptz not null default now()
+);
+alter table public.visits enable row level security;
+drop policy if exists visits_insert on public.visits;
+drop policy if exists visits_select on public.visits;
+create policy visits_insert on public.visits for insert to authenticated with check (user_id = auth.uid());
+create policy visits_select on public.visits for select to authenticated using (public.is_admin());
+
+-- 7) 권한
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.profiles, public.players, public.shares, public.favorites to authenticated;
+grant select, insert on public.visits to authenticated;
+revoke all on public.admins from anon, authenticated;
+revoke all on function public.is_admin() from public;
+revoke all on function public.get_share(text) from public;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.get_share(text) to authenticated;

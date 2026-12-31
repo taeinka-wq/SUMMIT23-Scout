@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUMMIT 23 Scout</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SUMMIT 23 Scout">
+<meta property="og:description" content="Player profiles for college coaches · SUMMIT 23 Sports Management">
+<meta property="og:image" content="https://taeinka-wq.github.io/SUMMIT23-Scout/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* 로고의 먹색(#222b2f)과 회색만 쓰는 단색 설계. 왼쪽 경기장 포지션판 + 오른쪽 정보 카드, 좁은 화면에서는 한 열. */
+:root{--bg:#eef0f1;--surface:#fff;--ink:#222b2f;--muted:#5f6a6f;--line:#d3d8da;--soft:#e4e8ea;--pitch:#222b2f;--open:#1d5fae;--open-soft:#e3edf9;--talk:#a85a08;--talk-soft:#fbeeda;--bad:#b3261e;--ld:inline-block;--ll:none;
+--display:"Barlow Condensed","Pretendard Variable",sans-serif;--body:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14181a;--surface:#1c2225;--ink:#e9edee;--muted:#9ba5a9;--line:#313a3e;--soft:#262e32;--pitch:#0d1113;--open:#8ab8f2;--open-soft:#1a2a40;--talk:#eeb060;--talk-soft:#3a2a12;--bad:#f2857d;--ld:none;--ll:inline-block}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14181a;--surface:#1c2225;--ink:#e9edee;--muted:#9ba5a9;--line:#313a3e;--soft:#262e32;--pitch:#0d1113;--open:#8ab8f2;--open-soft:#1a2a40;--talk:#eeb060;--talk-soft:#3a2a12;--bad:#f2857d;--ld:none;--ll:inline-block}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.wrap{max-width:1200px;margin:0 auto;padding:16px 16px 48px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.btn{padding:8px 14px;border:1px solid var(--ink);border-radius:8px;background:var(--ink);color:var(--surface);font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.link{border:0;background:none;color:var(--ink);text-decoration:underline;font-size:13px;font-weight:600;cursor:pointer;padding:2px 4px}
+.hint{font-size:12px;color:var(--muted);margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding-bottom:14px;border-bottom:2px solid var(--ink);margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img.d{display:var(--ld)}.brand img.l{display:var(--ll)}
+.brand .mk{height:40px;width:auto}.brand .wd{height:17px;width:auto}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{padding:8px 14px;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:700}
+.nav a[aria-current="page"]{background:var(--ink);color:var(--surface)}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:var(--surface);padding:6px 10px;font:600 14px var(--display);letter-spacing:.05em;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.note{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.sample{display:inline-block;padding:0 6px;border:1px dashed var(--muted);border-radius:4px;font-size:11px;font-weight:600;color:var(--muted)}
+</style>
+<header class="top">
+  <div class="brand">
+    <img class="mk d" src="mark-dark.png" alt=""><img class="mk l" src="mark-light.png" alt="">
+    <img class="wd d" src="word-dark.png" alt="SUMMIT 23"><img class="wd l" src="word-light.png" alt="SUMMIT 23">
+  </div>
+  <nav class="nav" aria-label="Menu">
+    <a href="#" data-tab="share" data-t="navShare" hidden>추천 선수</a>
+    <a href="#" data-tab="players" data-t="navPlayers">선수 찾기</a>
+    <a href="#" class="adm" data-tab="records" data-t="navRecords">보낸 기록</a>
+    <a href="#" class="adm" data-tab="people" data-t="navPeople">감독</a>
+  </nav>
+  <div style="display:flex;align-items:center;gap:10px"><button class="link" id="logout" type="button" data-t="logout" hidden>로그아웃</button><div class="lang" id="lang" aria-label="Language"><button type="button" data-lang="ko">KO</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button></div></div>
+</header>
+<p class="note" id="note"></p>
+
+<style>
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+.side{display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+.pitchbox{padding:14px}
+.pitchbox h2{margin:0 0 10px;font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.pitch{background:var(--pitch);border-radius:10px;padding:16px 8px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.pitch::before{content:"";position:absolute;inset:6px;border:1.5px solid rgba(255,255,255,.25);border-radius:6px;pointer-events:none}
+.pitch::after{content:"";position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border:1.5px solid rgba(255,255,255,.18);border-radius:50%;pointer-events:none}
+.prow{display:flex;justify-content:space-around;gap:6px;position:relative;z-index:1}
+.pchip{min-width:58px;padding:8px 6px 6px;border:1.5px solid rgba(255,255,255,.55);border-radius:8px;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:700 19px/1 var(--display);letter-spacing:.04em}
+.pchip small{font:500 11px/1 var(--body);letter-spacing:0;opacity:.8}
+.pchip:hover{background:rgba(255,255,255,.18)}
+.pchip[aria-pressed="true"]{background:#fff;border-color:#fff;color:#222b2f}
+.pchip[data-zero="1"]{opacity:.45}
+.check{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;margin-top:10px}
+.check input,.cb{width:16px;height:16px;accent-color:var(--ink)}
+</style>
+<div id="v-players" class="layout" hidden>
+<aside class="side">
+  <section class="panel pitchbox">
+    <div class="lgrow"><span class="hint" data-t="league" style="font-weight:700">리그</span><div class="seg" id="lgSeg"><button type="button" data-div="" data-t="lgAll">전체</button><button type="button" data-div="juco">NJCAA</button><button type="button" data-div="four">NCAA/NAIA</button></div></div>
+    <h2><span data-t="needPos">필요한 포지션</span> <button class="link" id="posClear" type="button" data-t="clear">선택 해제</button></h2>
+    <div class="pitch" id="pitch">
+      <div class="prow"><button class="pchip" type="button" data-pos="ST">ST<small></small></button></div>
+      <div class="prow"><button class="pchip" type="button" data-pos="LW">LW<small></small></button><button class="pchip" type="button" data-pos="CAM">CAM<small></small></button><button class="pchip" type="button" data-pos="RW">RW<small></small></button></div>
+      <div class="prow"><button class="pchip" type="button" data-pos="CM">CM<small></small></button></div>
+      <div class="prow"><button class="pchip" type="button" data-pos="CDM">CDM<small></small></button></div>
+      <div class="prow"><button class="pchip" type="button" data-pos="LB">LB<small></small></button><button class="pchip" type="button" data-pos="LCB">LCB<small></small></button><button class="pchip" type="button" data-pos="RCB">RCB<small></small></button><button class="pchip" type="button" data-pos="RB">RB<small></small></button></div>
+      <div class="prow"><button class="pchip" type="button" data-pos="GK">GK<small></small></button></div>
+    </div>
+    <label class="check"><input type="checkbox" id="mainOnly"> <span data-t="mainOnly">주 포지션인 선수만 보기</span></label>
+  </section>
+  <button class="btn w" id="addPlayer" type="button" data-t="addPlayer">선수 프로필 작성</button>
+</aside>
+
+<style>
+.results{display:flex;flex-direction:column;gap:12px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.heading{font-size:18px;font-weight:800;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.heading .num{font-size:26px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+select,input[type=text],input[type=number],input[type=date],textarea{padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);max-width:100%}
+.savedbtn{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;font-weight:600;color:var(--ink)}
+.savedbtn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.badge{display:inline-block;padding:2px 7px;border-radius:5px;font:600 14px/1.2 var(--display);letter-spacing:.04em;border:1.5px solid var(--ink)}
+.badge.main{background:var(--ink);color:var(--surface)}
+.compare{padding:14px 16px}
+.compare h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.scroll{overflow-x:auto}
+.cmp{border-collapse:collapse;width:100%;font-size:13px}
+.cmp th,.cmp td{padding:6px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp thead th{border-top:0;font-size:15px}
+.cmp tbody th{color:var(--muted);font-weight:600;white-space:nowrap;width:1%}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{padding:14px;display:flex;flex-direction:column;gap:12px}
+.chead{display:flex;gap:10px;align-items:flex-start}
+.av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:17px}
+.who{flex:1;min-width:0}
+.name{font-weight:800;font-size:17px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;overflow-wrap:anywhere}
+.team{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.star{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:17px;line-height:1;color:var(--muted)}
+.star[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.posl{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px}
+.posl span.p{display:inline-flex;gap:5px;align-items:center}
+.key{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.key div{display:flex;flex-direction:column;min-width:0}
+.key .l,.facts dt{font-size:11px;font-weight:700;color:var(--muted)}
+.key .v{font:600 20px/1.2 var(--display)}
+.key .v small{font:400 12px var(--body);color:var(--muted)}
+.key .v.txt{font:600 14px/1.4 var(--body)}
+.facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+.facts dt{align-self:center;white-space:nowrap}.facts dd{margin:0;overflow-wrap:anywhere}
+.cfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}
+.vid{font-size:12px;font-weight:600;color:var(--ink)}
+.vid.none{color:var(--muted);font-weight:400}
+.acts{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.cmpl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer}
+.empty{padding:36px 16px;text-align:center;color:var(--muted);grid-column:1/-1}
+.lgrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:7px 11px;white-space:nowrap;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.lg{padding:1px 7px;border-radius:4px;background:var(--soft);font:600 13px var(--display);letter-spacing:.04em}
+.nmb{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.nmb:hover{text-decoration-color:var(--ink)}
+.dsec{display:flex;flex-direction:column;gap:6px}.dsec h4{margin:0;font-size:12px;font-weight:700;color:var(--muted)}
+.dvid{display:flex;flex-wrap:wrap;gap:8px}
+.cbar{margin-top:16px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.cbar b{display:block}
+body:not(.admin) .w,body:not(.admin) .adm{display:none}
+body.gate .nav{visibility:hidden}
+.gate{max-width:460px;margin:24px auto;padding:22px}
+.gate h2{margin:0 0 4px;font-size:20px}
+.gate form{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.prow2{padding:12px 0;border-top:1px solid var(--line)}.prow2:first-child{border-top:0}
+.lrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.lrow:first-child{border-top:0}
+.linkbox{display:flex;gap:8px}.linkbox input{flex:1;min-width:0}
+.sum{margin:0;font-size:13px;white-space:pre-line;overflow-wrap:anywhere}
+.vids{display:flex;flex-direction:column;gap:2px}
+.tray{position:sticky;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:var(--ink);color:var(--surface);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.tray b{font-size:15px}.tray .acts{gap:8px}
+.tray .btn{background:var(--surface);color:var(--ink);border-color:var(--surface)}
+.tray .btn.ghost{background:transparent;color:var(--surface);border-color:var(--surface)}
+a.btn{text-decoration:none;display:inline-block}
+</style>
+<main class="results">
+  <div class="bar">
+    <h2 class="heading" id="heading"></h2>
+    <div class="tools">
+      <button class="savedbtn" id="savedToggle" type="button" aria-pressed="false"><span data-t="saved">관심 선수</span> <span class="num" id="savedCount">0</span></button>
+      <select id="sort" aria-label="Sort">
+        <option value="recent" data-t="sRecent">최근 등록순</option><option value="name" data-t="sName">이름순</option>
+        <option value="gpa" data-t="sGpa">GPA 높은 순</option><option value="budget" data-t="sBudget">예산 높은 순</option>
+        <option value="tall" data-t="sTall">신장 큰 순</option><option value="young" data-t="sYoung">어린 순</option>
+      </select>
+    </div>
+  </div>
+  <section class="panel compare" id="compare" hidden></section>
+  <div class="cards" id="cards"></div>
+  <div class="tray" id="tray" hidden></div>
+</main>
+</div>
+
+<style>
+.chd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.chd h2{margin:0;font-size:18px;font-weight:800}
+.chd p{margin:2px 0 0}
+.ccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+@media (max-width:420px){.ccards,.cards{grid-template-columns:minmax(0,1fr)}}
+.needs{display:flex;flex-wrap:wrap;gap:5px}
+.short{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.short h4{margin:0;font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mini{display:flex;gap:8px;align-items:baseline;font-size:13px;flex-wrap:wrap}
+.mini b{font-weight:700}.mini span{color:var(--muted)}
+</style>
+<style>
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dl{display:flex;flex-direction:column;max-height:calc(100vh - 26px)}
+.dl header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dl header h3{margin:0;font-size:19px}
+.dl .body{padding:16px 18px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.dl footer{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f.wide{grid-column:1/-1}
+.f label,.f .lab{font-size:12px;font-weight:700;color:var(--muted)}
+.f input,.f select,.f textarea{width:100%}
+.multi{display:flex;flex-wrap:wrap;gap:6px}
+.multi label{display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;font:600 14px var(--display);color:var(--ink);cursor:pointer}
+.needs{display:flex;flex-wrap:wrap;gap:5px}
+.err{color:var(--bad);font-size:13px;margin:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;font-size:14px;max-width:calc(100vw - 32px);z-index:9}
+.chd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.chd h2{margin:0;font-size:18px;font-weight:800}
+.chd p{margin:2px 0 0}
+@media (max-width:420px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-gate" class="panel gate" hidden></section>
+<section id="v-people" hidden>
+  <div class="chd"><div><h2 data-t="peopleTitle">가입한 감독 · 코치</h2><p class="hint" data-t="peopleSub"></p></div></div>
+  <div class="panel" id="peopleList" style="padding:6px 14px"></div>
+</section>
+<section id="v-records" hidden>
+  <div class="chd"><div><h2 data-t="links">보낸 기록</h2><p class="hint" data-t="linksSub"></p></div></div>
+  <div class="panel" id="linkList" style="padding:6px 14px"></div>
+</section>
+<section id="v-share" hidden>
+  <div class="chd"><div><h2 id="shareTitle"></h2><p class="hint" id="shareSub"></p></div></div>
+  <p class="sum panel" id="shareNote" style="padding:12px 14px;margin-bottom:12px" hidden></p>
+  <div class="cards" id="shareCards"></div>
+  <div class="panel cbar" id="shareContact"></div>
+  <p style="margin:16px 0 0"><button class="btn ghost" type="button" id="browse" data-t="more">다른 선수도 보기</button></p>
+</section>
+<dialog id="dlg"><div class="dl" id="dlgBody"></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+</div>
+
+<script>
+/* ---------- 문구 (ko / en / es) ---------- */
+const LANGS=['ko','en','es'];
+const T={
+navPlayers:['선수 찾기','Find players','Buscar jugadores'],fNameEn:['영문 이름 (영어·스페인어 화면에 표시)','Name in English','Nombre en inglés'],detail:['자세히 보기','View details','Ver detalles'],selAdd:['선택에 추가','Add to selection','Añadir a la selección'],selOn:['선택됨 ✓','Selected ✓','Elegido ✓'],saveAdd:['관심 선수에 추가 ☆','Save ☆','Guardar ☆'],saveOn:['관심 선수 ★','Saved ★','Guardado ★'],videos:['영상','Videos','Vídeos'],results:['검색 결과','Results','Resultados'],contact:['마음에 드는 선수가 있으면 연락 주세요','Interested in a player? Get in touch','¿Te interesa un jugador? Escríbenos'],contactP:['이 선수 문의하기','Ask about this player','Preguntar por este jugador'],cWa:['WhatsApp으로 문의','Message on WhatsApp','Escribir por WhatsApp'],cMail:['이메일로 문의','Send an email','Enviar un correo'],cMsg:['안녕하세요, 다음 선수에 관심이 있습니다: {p}','Hi, I am interested in: {p}','Hola, me interesa: {p}'],cMsg0:['안녕하세요, 추천 선수 관련해 문의드립니다.','Hi, I have a question about the recommended players.','Hola, tengo una consulta sobre los jugadores recomendados.'],cSubj:['선수 문의','Player inquiry','Consulta sobre jugadores'],league:['리그','League','Liga'],lgAll:['전체','All','Todas'],rPhone2:['전화 / WhatsApp','Phone / WhatsApp','Teléfono / WhatsApp'],navShare:['추천 선수','Recommended','Recomendados'],more:['다른 선수도 보기','Browse other players','Ver otros jugadores'],navRecords:['보낸 기록','Sent records','Registro de envíos'],rTeam:['팀 / 학교 이름','Team / school','Equipo / universidad'],rDiv:['디비전','Division','División'],recPos:['요청 포지션','Positions requested','Posiciones pedidas'],
+needPos:['필요한 포지션','Positions you need','Posiciones que necesitas'],clear:['선택 해제','Clear','Quitar'],
+mainOnly:['주 포지션인 선수만 보기','Primary position only','Solo posición principal'],
+addPlayer:['선수 프로필 작성','Create player profile','Crear perfil de jugador'],addCoach:['감독 프로필 작성','Create coach profile','Crear perfil de entrenador'],
+saved:['관심 선수','Saved','Guardados'],all:['전체 선수','All players','Todos los jugadores'],count:['명','players','jugadores'],
+sRecent:['최근 등록순','Newest','Más recientes'],sName:['이름순','Name','Nombre'],sGpa:['GPA 높은 순','Highest GPA','GPA más alto'],sBudget:['예산 높은 순','Highest budget','Mayor presupuesto'],sTall:['신장 큰 순','Tallest','Más altos'],sYoung:['어린 순','Youngest','Más jóvenes'],
+born:['생년월일','Date of birth','Fecha de nacimiento'],height:['신장','Height','Altura'],foot:['주발','Foot','Pie'],gpa:['GPA','GPA','GPA'],budget:['예산 (USD/년)','Budget (USD/yr)','Presupuesto (USD/año)'],elig:['남은 Eligibility','Eligibility left','Elegibilidad restante'],
+gender:['성별','Gender','Género'],nat:['국적','Nationality','Nacionalidad'],org:['소속 유형','Current level','Nivel actual'],term:['입학 희망 시기','Enrollment','Ingreso'],track:['희망 리그','Target league','Liga objetivo'],prev:['이전 소속팀','Previous teams','Equipos anteriores'],summary:['주요 프로필','Profile summary','Resumen del perfil'],
+video:['하이라이트 영상','Highlight video','Vídeo de highlights'],full:['풀경기 영상','Full match video','Partido completo'],noVideo:['영상 없음','No video','Sin vídeo'],selectL:['선택','Select','Elegir'],
+cmpTitle:['선수 비교','Compare players','Comparar jugadores'],cmpClose:['비교 닫기','Close comparison','Cerrar comparación'],
+teamL:['현재 소속','Current team','Equipo actual'],posL:['포지션','Position','Posición'],yrs:['{n}년','{n} yr','{n} años'],
+none:['조건에 맞는 선수가 없습니다.','No players match.','Ningún jugador coincide.'],loading:['불러오는 중…','Loading…','Cargando…'],
+edit:['수정','Edit','Editar'],del:['프로필 삭제','Delete profile','Eliminar perfil'],delSure:['정말 삭제 (되돌릴 수 없음)','Confirm delete (cannot be undone)','Confirmar (no se puede deshacer)'],deleted:['삭제했습니다.','Deleted.','Eliminado.'],
+noteSample:['지금 보이는 항목은 가상의 예시입니다. 프로필을 작성하면 실제 데이터로 바뀝니다.','These entries are fictional examples. They are replaced once you create real profiles.','Estos datos son ejemplos ficticios. Se sustituyen cuando creas perfiles reales.'],
+noteOff:['저장소에 연결되지 않아 예시만 표시합니다. 로그인한 상태에서 다시 열어 주세요.','Storage is not connected, so only examples are shown. Open this page while signed in.','El almacenamiento no está conectado; solo se muestran ejemplos. Abre la página con tu sesión iniciada.'],
+noteSlow:['저장소 응답이 늦습니다. 최신 내용이 아닐 수 있습니다.','Storage is slow to answer. This may be out of date.','El almacenamiento tarda en responder. Puede no estar actualizado.'],
+coachTitle:['감독 프로필','Coach profiles','Perfiles de entrenadores'],coachSub:['감독이 연락해 온 필요 포지션을 적어 두고, 선수 찾기에서 골라 보냅니다.','Note the positions a coach asked for, then pick players in Find players and send them.','Anota las posiciones que pide un entrenador y luego elige jugadores en Buscar jugadores para enviarlos.'],
+needs:['필요 포지션','Needs','Necesita'],schol:['장학금 한도 (USD/년)','Scholarship budget (USD/yr)','Presupuesto de beca (USD/año)'],minGpa:['최소 GPA','Minimum GPA','GPA mínimo'],notes:['메모','Notes','Notas'],
+teamM:['남자팀','Men’s team','Equipo masculino'],teamF:['여자팀','Women’s team','Equipo femenino'],
+find:['이 포지션 선수 찾아 보내기','Find players for these positions','Buscar jugadores para estas posiciones'],
+lastSent:['보낸 선수','Sent','Enviados'],noCoach:['등록된 감독이 없습니다.','No coaches yet.','Aún no hay entrenadores.'],noNeeds:['필요 포지션 미입력','No positions listed','Sin posiciones indicadas'],
+sendingTo:['{n} 감독에게 보낼 선수를 고르는 중입니다. 카드에서 선택한 뒤 아래 보내기를 누르세요.','Picking players for Coach {n}. Select cards, then press Send below.','Eligiendo jugadores para {n}. Selecciona tarjetas y pulsa Enviar abajo.'],stop:['취소','Cancel','Cancelar'],
+nSel:['{n}명 선택','{n} selected','{n} seleccionados'],compareB:['비교','Compare','Comparar'],sendB:['보내기','Send','Enviar'],
+sendTitle:['선수 {n}명을 볼 수 있는 링크 만들기','Create a link to {n} players','Crear un enlace a {n} jugadores'],toCoach:['받는 감독','Coach','Entrenador'],typed:['직접 입력','Type it in','Escribir'],
+rName:['감독 · 코치 이름','Coach name','Nombre del entrenador'],rPhone:['WhatsApp 번호 (국가번호 포함)','WhatsApp number (with country code)','Número de WhatsApp (con prefijo)'],rEmail:['이메일','Email','Correo'],msgLang:['링크를 열었을 때 언어','Language when the link opens','Idioma al abrir el enlace'],sNote:['감독에게 남길 말 (선택)','Note for the coach (optional)','Nota para el entrenador (opcional)'],
+preview:['보낼 내용','Message','Mensaje'],
+sendHelp:['버튼을 누르면 WhatsApp이나 메일 앱이 이 내용이 채워진 채로 열립니다. 마지막 전송은 그 앱에서 직접 눌러 주세요. 앱이 열리지 않으면 복사를 쓰세요.','The buttons open WhatsApp or your mail app with this message filled in. Press send there yourself. If the app does not open, use Copy.','Los botones abren WhatsApp o tu correo con este mensaje ya escrito. Pulsa enviar allí. Si no se abre, usa Copiar.'],
+waB:['WhatsApp으로 보내기','Send by WhatsApp','Enviar por WhatsApp'],mailB:['이메일로 보내기','Send by email','Enviar por correo'],
+linkB:['링크 만들기','Create link','Crear enlace'],linkReady:['링크가 만들어지고 기록에 남았습니다. 복사해서 감독에게 보내세요.','The link is ready. Copy it and send it to the coach.','El enlace está listo. Cópialo y envíalo al entrenador.'],
+linkHelp:['감독이 이 링크를 열면 지금 선택한 선수들의 프로필만 보입니다. 링크를 만든 시점의 프로필이 담기므로, 프로필을 고친 뒤에는 링크를 새로 만드세요.','A coach who opens this link sees only the players selected now. It holds the profiles as they are at this moment, so create a new link after editing a profile.','Quien abra este enlace verá solo los jugadores seleccionados ahora. Guarda los perfiles tal como están en este momento; crea un enlace nuevo si editas un perfil.'],
+copyLink:['링크 복사','Copy link','Copiar enlace'],delLink:['기록 삭제','Delete record','Eliminar registro'],links:['보낸 기록','Sent records','Registro de envíos'],linksSub:['누구에게 어떤 선수를 보냈는지 남습니다. 기록을 삭제하면 그 링크도 더 이상 열리지 않습니다.','Who was sent which players. Deleting a record also turns off its link.','A quién se enviaron qué jugadores. Al eliminar un registro, su enlace deja de funcionar.'],noLinks:['아직 보낸 기록이 없습니다.','Nothing sent yet.','Aún no se ha enviado nada.'],
+shareHead:['{n} 감독님께 추천드리는 선수','Players recommended for Coach {n}','Jugadores recomendados para {n}'],shareHead0:['추천 선수','Recommended players','Jugadores recomendados'],shareSub:['SUMMIT 23 Sports Management에서 보내드리는 선수 프로필입니다.','Player profiles sent by SUMMIT 23 Sports Management.','Perfiles de jugadores enviados por SUMMIT 23 Sports Management.'],
+shareNone:['이 목록을 찾을 수 없습니다. 링크가 삭제되었을 수 있습니다.','This list could not be found. The link may have been deleted.','No se encontró esta lista. Puede que el enlace se haya eliminado.'],shareLogin:['목록을 불러오지 못했습니다. Claude 계정으로 로그인한 뒤 링크를 다시 열어 주세요.','The list could not be loaded. Sign in to a Claude account and open the link again.','No se pudo cargar la lista. Inicia sesión en una cuenta de Claude y vuelve a abrir el enlace.'],
+save:['저장','Save','Guardar'],cancel:['닫기','Close','Cerrar'],copy:['복사','Copy','Copiar'],copied:['복사했습니다.','Copied.','Copiado.'],copyFail:['복사하지 못했습니다. 직접 선택해 복사해 주세요.','Could not copy. Select the text and copy it.','No se pudo copiar. Selecciona el texto y cópialo.'],
+pTitle:['선수 프로필','Player profile','Perfil de jugador'],cTitle:['감독 프로필','Coach profile','Perfil de entrenador'],
+fName:['이름','Name','Nombre'],fMain:['주 포지션','Primary position','Posición principal'],fSub:['보조 포지션','Other positions','Otras posiciones'],
+fTermY:['입학 희망 연도','Enrollment year','Año de ingreso'],fTermS:['학기','Term','Periodo'],fGpa:['GPA (4.0 만점)','GPA (4.0 scale)','GPA (escala 4.0)'],
+fVideo:['하이라이트 영상 주소 (https://)','Highlight video link (https://)','Enlace al vídeo de highlights (https://)'],fFull:['풀경기 영상 주소 (https://)','Full match video link (https://)','Enlace al partido completo (https://)'],fHeight:['신장 (cm)','Height (cm)','Altura (cm)'],
+cSchool:['학교 / 팀','School / team','Universidad / equipo'],cDiv:['리그','Division','División'],cTeam:['팀','Team','Equipo'],cLoc:['지역','Location','Ubicación'],cLang:['사용 언어','Language','Idioma'],
+req:['이름과 {x}은(는) 꼭 입력해 주세요.','Name and {x} are required.','El nombre y {x} son obligatorios.'],
+noSave:['저장소에 연결되지 않아 저장할 수 없습니다.','Storage is not connected, so this cannot be saved.','No hay conexión con el almacenamiento; no se puede guardar.'],noPerm:['저장 권한이 없습니다. 페이지 소유자에게 편집 권한을 요청하세요.','You do not have permission to save. Ask the page owner for edit access.','No tienes permiso para guardar. Pide acceso de edición al propietario.'],saveFail:['저장하지 못했습니다. 잠시 후 다시 시도해 주세요.','Could not save. Try again shortly.','No se pudo guardar. Inténtalo de nuevo.'],savedOk:['저장했습니다.','Saved.','Guardado.'],
+perYear:['/년','/yr','/año'],
+mHi:['{n} 감독님께,','Hi Coach {n},','Hola, entrenador/a {n}:'],mHi0:['안녕하세요,','Hi Coach,','Hola:'],mIntro:['필요하신 포지션({p})에 맞는 선수 프로필을 보내드립니다.','Here are the player profiles for the positions you need ({p}).','Estos son los perfiles de jugadores para las posiciones que necesita ({p}).'],mIntro0:['추천 선수 프로필을 보내드립니다.','Here are the player profiles I recommend.','Estos son los perfiles de jugadores que recomiendo.'],
+mBye:['감사합니다.','Best regards,','Un saludo,'],mSubj:['추천 선수 프로필','Recommended player profiles','Perfiles de jugadores recomendados']
+};
+const POS={ST:['스트라이커','Striker','Delantero'],LW:['왼쪽 윙어','Left winger','Extremo izquierdo'],RW:['오른쪽 윙어','Right winger','Extremo derecho'],CAM:['공격형 미드필더','Attacking midfielder','Mediapunta'],CM:['중앙 미드필더','Central midfielder','Centrocampista'],CDM:['수비형 미드필더','Defensive midfielder','Pivote'],LB:['왼쪽 풀백','Left back','Lateral izquierdo'],RB:['오른쪽 풀백','Right back','Lateral derecho'],LCB:['왼쪽 센터백','Left centre-back','Central izquierdo'],RCB:['오른쪽 센터백','Right centre-back','Central derecho'],GK:['골키퍼','Goalkeeper','Portero']};
+const PK=Object.keys(POS);
+const yr=n=>T.yrs.map(v=>v.replace('{n}',n));
+const E={
+foot:{R:['오른발','Right','Derecho'],L:['왼발','Left','Izquierdo'],B:['양발','Both','Ambos']},
+g:{M:['남자','Male','Masculino'],F:['여자','Female','Femenino']},
+org:{juco:['전문대 (JUCO)','Junior college (JUCO)','Junior college (JUCO)'],hs:['고등학교','High school','Bachillerato'],club:['클럽','Club','Club'],youth:['프로 유스','Pro academy','Cantera profesional'],univ:['대학','University','Universidad']},
+track:{juco:['NJCAA (2년제)','NJCAA (2-year)','NJCAA (2 años)'],four:['NCAA/NAIA (4년제)','NCAA/NAIA (4-year)','NCAA/NAIA (4 años)'],any:['NJCAA · NCAA/NAIA 모두','NJCAA or NCAA/NAIA','NJCAA o NCAA/NAIA']},
+eligYears:{'4':yr(4),'3':yr(3),'2':yr(2),'1':yr(1)},
+termS:{S:['봄학기','Spring','Primavera'],F:['가을학기','Fall','Otoño']},
+division:{'NCAA D1':'NCAA D1','NCAA D2':'NCAA D2','NCAA D3':'NCAA D3','NAIA':'NAIA','NJCAA':'NJCAA'},
+team:{M:T.teamM,F:T.teamF},
+lang:{en:'English',es:'Español',ko:'한국어'}
+};
+Object.assign(T,{
+navPeople:['감독','Coaches','Entrenadores'],fBudgetFlex:['예산 협의 가능 여부','Is the budget flexible?','¿Presupuesto flexible?'],flex:['협의 가능','Flexible','Flexible'],logout:['로그아웃','Sign out','Cerrar sesión'],
+gTitle:['들어가기 전에 알려 주세요','Tell us who you are','Cuéntanos quién eres'],gSub:['선수 프로필을 보려면 아래 정보를 적어 주세요.','Enter your details to view the player profiles.','Introduce tus datos para ver los perfiles de jugadores.'],
+gName:['이름','Full name','Nombre completo'],gSchool:['학교 / 팀 이름','School / team','Universidad / equipo'],gPhone:['전화번호','Phone number','Teléfono'],gEmail:['이메일','Email','Correo electrónico'],
+gGo:['들어가기','Continue','Continuar'],gSend:['이메일로 로그인 링크 받기','Email me a sign-in link','Enviarme un enlace de acceso'],
+gSent:['{e} 주소로 로그인 링크를 보냈습니다. 메일함에서 링크를 눌러 주세요.','We sent a sign-in link to {e}. Open it from your inbox.','Enviamos un enlace de acceso a {e}. Ábrelo desde tu correo.'],
+gReq:['네 칸을 모두 적어 주세요.','Please fill in all four fields.','Completa los cuatro campos.'],gErr:['로그인하지 못했습니다: {m}','Could not sign in: {m}','No se pudo iniciar sesión: {m}'],
+gAdmin:['관리자 로그인','Staff sign-in','Acceso del personal'],gPw:['비밀번호','Password','Contraseña'],gBack:['돌아가기','Back','Volver'],gLogin:['로그인','Sign in','Entrar'],
+setup:['config.js에 Supabase 주소와 키를 넣어야 사이트가 동작합니다. 설치 안내 파일을 확인하세요.','Add your Supabase URL and key to config.js to start the site. See the setup guide.','Añade la URL y la clave de Supabase en config.js. Consulta la guía de instalación.'],
+peopleTitle:['가입한 감독 · 코치','Registered coaches','Entrenadores registrados'],peopleSub:['가입 정보, 마지막 접속, 연 링크, 관심 선수를 볼 수 있습니다.','Sign-up details, last visit, links opened and starred players.','Datos de registro, última visita, enlaces abiertos y favoritos.'],
+pNone:['아직 가입한 감독이 없습니다.','No coaches have signed up yet.','Aún no se ha registrado ningún entrenador.'],pJoined:['가입','Joined','Alta'],pSeen:['마지막 접속','Last seen','Última visita'],pVisits:['방문 {n}회','{n} visits','{n} visitas'],pFavs:['관심 선수','Starred','Favoritos'],pLinks:['연 링크','Links opened','Enlaces abiertos'],
+loadErr:['데이터를 불러오지 못했습니다: {m}','Could not load data: {m}','No se pudieron cargar los datos: {m}'],noPlayers:['아직 등록된 선수가 없습니다.','No players yet.','Aún no hay jugadores.'],
+noPerm:['저장하지 못했습니다: {m}','Could not save: {m}','No se pudo guardar: {m}']
+});
+
+/* ---------- 설정과 상태 ---------- */
+const CFG=window.SCOUT_CONFIG||{};
+const sb=(window.supabase&&CFG.SUPABASE_URL&&CFG.SUPABASE_KEY&&!/YOUR-/.test(CFG.SUPABASE_URL+CFG.SUPABASE_KEY))?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY):null;
+const LINK_MODE=CFG.LOGIN_MODE==='email-link';
+const LKEY='summit23-lang',PKEY='summit23-pending';
+const share=(()=>{const m=/^[a-z0-9]{6,40}$/.exec(new URLSearchParams(location.search).get('list')||'');return m?m[0]:''})();
+const HERE=location.origin+location.pathname;
+let s={tab:share?'share':'players',pos:[],mainOnly:false,sort:'recent',savedOnly:false,saved:[],sel:[],showCmp:false,div:'',detail:'',dlg:null,form:null,send:null};
+let li=0,user=null,me=null,isAdmin=false,gate='',gateMsg='',gateErr='';
+let PL=null,SH=[],PR=[],VI=[],FA=[],shareDoc=null,shareState='loading';
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=(k,r)=>{let v=(T[k]||[k,k,k])[li];if(r)for(const x in r)v=v.replace('{'+x+'}',r[x]);return v};
+const lab=(m,k,i=li)=>{const v=E[m]&&E[m][k];return v?(Array.isArray(v)?v[i]:v):String(k??'')};
+const posName=(p,i=li)=>POS[p]?POS[p][i]:p;
+const ftStr=cm=>{const i=Math.round(cm/2.54);return Math.floor(i/12)+'′'+(i%12)+'″'};
+const has=n=>n!==null&&n!==undefined&&n!==''&&!isNaN(n);
+const money=(n,i=li)=>has(n)?'$'+Number(n).toLocaleString('en-US')+T.perYear[i]:'–';
+const termStr=(v,i=li)=>{const m=/^(\d{4})([SF])$/.exec(v||'');if(!m)return String(v||'–');const se=E.termS[m[2]][i];return i===0?`${m[1]} ${se}`:`${se} ${m[1]}`};
+const gpaStr=g=>has(g)?Number(g).toFixed(2):'–';
+const eligStr=(p,i=li)=>has(p.eligYears)?T.yrs[i].replace('{n}',Number(p.eligYears)):'–';
+const dobStr=(p,i=li)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(p.dob||'');if(!m)return '–';
+  try{return new Date(Date.UTC(+m[1],+m[2]-1,+m[3])).toLocaleDateString(LANGS[i],{year:'numeric',month:i?'short':'numeric',day:'numeric',timeZone:'UTC'})}catch(e){return p.dob}};
+const when=v=>{if(!v)return '–';try{return new Date(v).toLocaleString(LANGS[li],{dateStyle:'medium',timeStyle:'short'})}catch(e){return String(v)}};
+const link=v=>typeof v==='string'&&v.startsWith('https://')?v:'';
+const arr=v=>Array.isArray(v)?v:[];
+E.yn={y:['협의 가능','Yes, flexible','Sí, flexible']};
+const budH=p=>{const f=p.budgetFlex==='y';return has(p.budget)?'$'+Number(p.budget).toLocaleString('en-US')+(f?`<small> · ${t('flex')}</small>`:''):(f?`<span style="font:600 14px/1.4 var(--body)">${t('flex')}</span>`:'–')};
+const budT=(p,i=li)=>{const f=p.budgetFlex==='y';return has(p.budget)?money(p.budget,i)+(f?' · '+T.flex[i]:''):(f?T.flex[i]:'–')};
+const LG={juco:'NJCAA',four:'NCAA/NAIA',any:'NJCAA · NCAA/NAIA'};
+const nm=(p,i=li)=>p?(i===0?(p.name||p.nameEn||''):(p.nameEn||p.name||'')):'';
+function toast(m){const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,4000)}
+const players=()=>PL;
+const pById=id=>(PL||[]).find(p=>p.id===id);
+const selected=()=>s.sel.map(pById).filter(Boolean);
+const plays=(p,pos,mainOnly)=>p.main===pos||(!mainOnly&&arr(p.sub).includes(pos));
+const SORT={recent:(a,b)=>String(b.created||'').localeCompare(String(a.created||'')),name:(a,b)=>nm(a).localeCompare(nm(b),LANGS[li]),gpa:(a,b)=>(b.gpa||0)-(a.gpa||0),budget:(a,b)=>(b.budget||0)-(a.budget||0),tall:(a,b)=>(b.h||0)-(a.h||0),young:(a,b)=>String(b.dob||'').localeCompare(String(a.dob||''))};
+
+/* ---------- 선수 카드 ---------- */
+function card(p,ro){
+  const sv=s.saved.includes(p.id),on=s.sel.includes(p.id);
+  const pb=(x,c)=>`<span class="p"><span class="badge ${c}">${esc(x)}</span>${esc(posName(x))}</span>`;
+  const v1=link(p.video),v2=link(p.full);
+  const vids=(v1?`<a class="vid" href="${esc(v1)}" target="_blank" rel="noopener">▶ ${t('video')}</a>`:'')+(v2?`<a class="vid" href="${esc(v2)}" target="_blank" rel="noopener">▶ ${t('full')}</a>`:'')||`<span class="vid none">${t('noVideo')}</span>`;
+  return `<article class="panel card">
+'<div class="chead"><div class="av" aria-hidden="true">${esc((nm(p)||'?')[0])}</div>
+<div class="who"><div class="name"><button class="nmb" type="button" data-detail="${esc(p.id)}">${esc(nm(p))}</button>${LG[p.track]?`<span class="lg">${LG[p.track]}</span>`:''}</div><div class="team">${esc(p.team)}</div></div>
+${ro?'':`<button class="star" type="button" data-save="${esc(p.id)}" aria-pressed="${sv}" aria-label="${t('saved')}">${sv?'★':'☆'}</button>`}</div>
+<div class="posl">${pb(p.main,'main')}${arr(p.sub).map(x=>pb(x,'')).join('')}</div>
+${p.summary?`<p class="sum">${esc(p.summary)}</p>`:''}
+<div class="key">
+<div><span class="l">${t('born')}</span><span class="v txt">${esc(dobStr(p))}</span></div>
+<div><span class="l">${t('height')}</span><span class="v">${p.h?`${esc(p.h)}<small>cm · ${ftStr(p.h)}</small>`:'–'}</span></div>
+<div><span class="l">${t('foot')}</span><span class="v txt">${esc(lab('foot',p.foot)||'–')}</span></div>
+<div><span class="l">${t('gpa')}</span><span class="v">${gpaStr(p.gpa)}<small> / 4.0</small></span></div>
+<div><span class="l">${t('budget')}</span><span class="v">${budH(p)}</span></div>
+<div><span class="l">${t('elig')}</span><span class="v">${esc(eligStr(p))}</span></div></div>
+<dl class="facts">${p.prev?`<dt>${t('prev')}</dt><dd>${esc(p.prev)}</dd>`:''}<dt>${t('gender')}</dt><dd>${esc(lab('g',p.g))}</dd><dt>${t('nat')}</dt><dd>${esc(p.nat)}</dd><dt>${t('org')}</dt><dd>${esc(lab('org',p.org))}</dd><dt>${t('term')}</dt><dd>${esc(termStr(p.term))}</dd><dt>${t('track')}</dt><dd>${esc(lab('track',p.track))}</dd></dl>
+<div class="cfoot"><div class="vids">${vids}</div><div class="acts"><button class="link" type="button" data-detail="${esc(p.id)}">${t('detail')}</button>${ro?'':`${p.sample?'':'<button class="link w" type="button" data-editp="'+esc(p.id)+'">'+t('edit')+'</button>'}
+<label class="cmpl"><input class="cb" type="checkbox" data-sel="${esc(p.id)}" ${on?'checked':''}> ${t('selectL')}</label>`}</div></div></article>`;
+}
+
+
+
+/* ---------- 들어가기 화면 ---------- */
+function gateHtml(){
+  if(!sb)return `<h2>SUMMIT 23</h2><p class="err">${t('setup')}</p>`;
+  if(gate==='sent')return `<h2>${t('gTitle')}</h2><p>${esc(gateMsg)}</p><p><button class="link" type="button" data-gate="coach">${t('gBack')}</button></p>`;
+  if(gate==='admin')return `<h2>${t('gAdmin')}</h2><form id="adminForm" autocomplete="on">
+<div class="f"><label for="aEmail">${t('gEmail')}</label><input id="aEmail" type="text" inputmode="email" autocomplete="username"></div>
+<div class="f"><label for="aPw">${t('gPw')}</label><input id="aPw" type="password" autocomplete="current-password" style="padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg)"></div>
+${gateErr?`<p class="err">${esc(gateErr)}</p>`:''}<button class="btn" type="submit">${t('gLogin')}</button></form>
+<p style="margin:14px 0 0"><button class="link" type="button" data-gate="coach">${t('gBack')}</button></p>`;
+  const m=me||{};
+  return `<h2>${t('gTitle')}</h2><p class="hint">${t('gSub')}</p><form id="gateForm">
+<div class="f"><label for="gName">${t('gName')}</label><input id="gName" type="text" autocomplete="name" value="${esc(m.name)}"></div>
+<div class="f"><label for="gSchool">${t('gSchool')}</label><input id="gSchool" type="text" autocomplete="organization" value="${esc(m.school)}"></div>
+<div class="f"><label for="gPhone">${t('gPhone')}</label><input id="gPhone" type="text" inputmode="tel" autocomplete="tel" value="${esc(m.phone)}"></div>
+<div class="f"><label for="gEmail">${t('gEmail')}</label><input id="gEmail" type="text" inputmode="email" autocomplete="email" value="${esc(m.email)}"></div>
+${gateErr?`<p class="err">${esc(gateErr)}</p>`:''}<button class="btn" type="submit">${t(LINK_MODE&&!user?'gSend':'gGo')}</button></form>
+${user?'':`<p style="margin:14px 0 0"><button class="link" type="button" data-gate="admin">${t('gAdmin')}</button></p>`}`;
+}
+async function submitGate(){
+  const v=id=>$(id).value.trim(),p={name:v('gName'),school:v('gSchool'),phone:v('gPhone'),email:v('gEmail')};
+  if(!p.name||!p.school||!p.phone||!/^\S+@\S+\.\S+$/.test(p.email)){gateErr=t('gReq');return render()}
+  gateErr='';try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}
+  if(user)return enter(user);
+  if(LINK_MODE){
+    const {error}=await sb.auth.signInWithOtp({email:p.email,options:{emailRedirectTo:HERE+location.search,data:{name:p.name,school:p.school,phone:p.phone}}});
+    if(error){gateErr=t('gErr',{m:error.message});return render()}
+    gate='sent';gateMsg=t('gSent',{e:p.email});return render();
+  }
+  const {data,error}=await sb.auth.signInAnonymously({options:{data:{name:p.name,school:p.school,phone:p.phone,contact_email:p.email}}});
+  if(error||!data.user){gateErr=t('gErr',{m:error?error.message:'?'});return render()}
+  enter(data.user);
+}
+async function submitAdmin(){
+  const {data,error}=await sb.auth.signInWithPassword({email:$('aEmail').value.trim(),password:$('aPw').value});
+  if(error||!data.user){gateErr=t('gErr',{m:error?error.message:'?'});return render()}
+  gateErr='';enter(data.user);
+}
+
+/* ---------- 로그인 뒤: 프로필, 방문 기록, 데이터 ---------- */
+async function enter(u){
+  user=u;gate='';
+  const adm=await sb.rpc('is_admin');isAdmin=adm.data===true;
+  const got=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();
+  let pend=null;try{pend=JSON.parse(localStorage.getItem(PKEY)||'null')}catch(e){}
+  const old=got.data||{},md=u.user_metadata||{},pick=k=>(pend&&pend[k])||old[k]||md[k]||'';
+  me={id:u.id,name:pick('name'),school:pick('school'),phone:pick('phone'),email:u.email||(pend&&pend.email)||old.email||md.contact_email||''};
+  if(!isAdmin&&!(me.name&&me.school&&me.phone&&me.email)){gate='coach';return render()}
+  await sb.from('profiles').upsert({...me,last_seen:new Date().toISOString()});
+  try{localStorage.removeItem(PKEY)}catch(e){}
+  if(!isAdmin)sb.from('visits').insert({share_id:share||null}).then(()=>{});
+  render();await loadAll();
+}
+async function loadAll(){
+  const [pl,fav]=await Promise.all([sb.from('players').select('*').order('created_at',{ascending:false}),sb.from('favorites').select('player_id').eq('user_id',user.id)]);
+  if(pl.error)toast(t('loadErr',{m:pl.error.message}));
+  PL=(pl.data||[]).map(r=>({...r.data,id:r.id,created:r.created_at}));
+  s.saved=(fav.data||[]).map(r=>r.player_id);
+  if(share){const r=await sb.rpc('get_share',{p_id:share});shareDoc=r.data||null;shareState=shareDoc?'ok':'none';if(!shareDoc&&s.tab==='share')s.tab='players'}
+  if(isAdmin)await loadAdmin();
+  render();
+}
+async function loadAdmin(){
+  const [sh,pr,vi,fa]=await Promise.all([sb.from('shares').select('*').order('created_at',{ascending:false}),sb.from('profiles').select('*').order('last_seen',{ascending:false}),sb.from('visits').select('*').order('at',{ascending:false}).limit(2000),sb.from('favorites').select('*')]);
+  SH=(sh.data||[]).map(r=>({...r.data,contact:r.private||{},id:r.id,created:r.created_at}));
+  PR=pr.data||[];VI=vi.data||[];FA=fa.data||[];
+}
+
+/* ---------- 화면 그리기 ---------- */
+function render(){
+  document.documentElement.lang=LANGS[li];
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANGS[li]));
+  const gated=!sb||!user||!!gate;
+  document.body.classList.toggle('gate',gated);document.body.classList.toggle('admin',isAdmin&&!gated);
+  $('logout').hidden=!user;$('note').hidden=true;
+  $('v-gate').hidden=!gated;
+  if(gated){$('v-gate').innerHTML=gateHtml();for(const id of['v-players','v-records','v-people','v-share'])$(id).hidden=true;try{localStorage.setItem(LKEY,LANGS[li])}catch(e){}return}
+  const hasShare=!!shareDoc;
+  if(!isAdmin&&(s.tab==='records'||s.tab==='people'))s.tab='players';
+  if(s.tab==='share'&&!hasShare&&shareState!=='loading')s.tab='players';
+  document.querySelector('[data-tab="share"]').hidden=!hasShare;
+  document.querySelectorAll('.nav a').forEach(a=>a.dataset.tab===s.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('v-share').hidden=s.tab!=='share';$('v-players').hidden=s.tab!=='players';$('v-records').hidden=s.tab!=='records';$('v-people').hidden=s.tab!=='people';
+
+  if(s.tab==='share'){
+    const d=shareDoc,ps=d?arr(d.players):[];
+    $('shareTitle').textContent=d&&d.coach?t('shareHead',{n:d.coach}):t('shareHead0');
+    $('shareSub').textContent=[d&&d.team,d&&d.division,t('shareSub')].filter(Boolean).join(' · ');
+    $('shareNote').hidden=!(d&&d.note);$('shareNote').textContent=d&&d.note||'';
+    $('shareContact').hidden=isAdmin;
+    $('shareContact').innerHTML=`<div><b>${t('contact')}</b><span class="hint">WhatsApp ${WA_TXT} · ${MAIL}</span></div><div class="dvid">${contactBtns(s.sel.map(id=>ps.find(p=>p&&p.id===id)||pById(id)).filter(Boolean).map(p=>nm(p)))}</div>`;
+    $('shareCards').innerHTML=d?ps.map(p=>card(p,true)).join(''):`<div class="panel empty">${t('loading')}</div>`;
+  }
+  const P=players();
+  const base=(P||[]).filter(p=>(!s.savedOnly||s.saved.includes(p.id))&&(!s.div||!p.track||p.track==='any'||p.track===s.div));
+  document.querySelectorAll('#lgSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.div===s.div));
+  document.querySelectorAll('.pchip').forEach(b=>{
+    const n=base.filter(p=>plays(p,b.dataset.pos,s.mainOnly)).length;
+    b.setAttribute('aria-pressed',s.pos.includes(b.dataset.pos));b.dataset.zero=n?'0':'1';
+    b.querySelector('small').textContent=n;b.setAttribute('aria-label',`${b.dataset.pos} ${posName(b.dataset.pos)} ${n}`);
+  });
+  $('mainOnly').checked=s.mainOnly;$('sort').value=s.sort;
+  $('savedCount').textContent=s.saved.length;$('savedToggle').setAttribute('aria-pressed',s.savedOnly);$('posClear').hidden=!s.pos.length;
+  const list=base.filter(p=>!s.pos.length||s.pos.some(x=>plays(p,x,s.mainOnly))).sort(SORT[s.sort]||SORT.recent);
+  const label=s.pos.length?t('results'):(s.savedOnly?t('saved'):t('all'));
+  $('heading').innerHTML=`${esc(label)} <span><span class="num">${P?list.length:'–'}</span> ${t('count')}</span>`;
+  $('cards').innerHTML=!P?`<div class="panel empty">${t('loading')}</div>`:list.length?list.map(p=>card(p,false)).join(''):`<div class="panel empty">${t(P.length?'none':'noPlayers')}</div>`;
+
+  const cs=selected(),tray=$('tray'),box=$('compare');
+  tray.hidden=!cs.length;
+  if(cs.length)tray.innerHTML=`<b>${esc(t('nSel',{n:cs.length}))}</b><div class="acts"><button class="link" style="color:inherit" type="button" id="selClear">${t('clear')}</button><button class="btn ghost" type="button" id="cmpToggle">${t(s.showCmp?'cmpClose':'compareB')}</button><button class="btn w" type="button" id="sendOpen">${t('sendB')}</button>${isAdmin?'':contactBtns(cs.map(p=>nm(p)))}</div>`;
+  box.hidden=!(s.showCmp&&cs.length);
+  if(!box.hidden){
+    const row=(l,f)=>`<tr><th>${l}</th>${cs.map(p=>`<td>${f(p)}</td>`).join('')}</tr>`;
+    box.innerHTML=`<h3>${t('cmpTitle')} (${cs.length})<button class="link" type="button" id="cmpToggle">${t('cmpClose')}</button></h3>`+
+    `<div class="scroll"><table class="cmp"><thead><tr><th></th>${cs.map(p=>`<th>${esc(nm(p))}</th>`).join('')}</tr></thead><tbody>`+
+    row(t('teamL'),p=>esc(p.team))+row(t('prev'),p=>esc(p.prev||'–'))+row(t('posL'),p=>`<span class="badge main">${esc(p.main)}</span> `+arr(p.sub).map(x=>`<span class="badge">${esc(x)}</span>`).join(' '))+
+    row(t('born'),p=>esc(dobStr(p)))+row(t('height'),p=>p.h?`${esc(p.h)}cm (${ftStr(p.h)})`:'–')+row(t('foot'),p=>esc(lab('foot',p.foot)))+
+    row(t('gpa'),p=>gpaStr(p.gpa))+row(t('budget'),p=>esc(budT(p)))+row(t('elig'),p=>esc(eligStr(p)))+
+    row(t('nat'),p=>esc(p.nat))+row(t('term'),p=>esc(termStr(p.term)))+row(t('track'),p=>esc(lab('track',p.track)))+`</tbody></table></div>`;
+  }
+  if(isAdmin){
+    $('linkList').innerHTML=SH.length?SH.map(x=>`<div class="lrow"><div><b>${esc(x.coach||'–')}</b>${x.team?' · '+esc(x.team):''}${x.division?' · '+esc(x.division):''} <span class="hint">· ${esc(when(x.created))}</span>${arr(x.positions).length?`<div class="needs" style="margin:4px 0">${arr(x.positions).map(q=>`<span class="badge main">${esc(q)}</span>`).join('')}</div>`:''}<div class="hint">${arr(x.players).length} ${t('count')}: ${arr(x.players).map(p=>esc(nm(p))+' ('+esc(p&&p.main)+')').join(', ')}</div>${x.contact.phone||x.contact.email?`<div class="hint">${esc([x.contact.phone,x.contact.email].filter(Boolean).join(' · '))}</div>`:''}${x.note?`<div class="hint">${esc(x.note)}</div>`:''}</div><div class="acts"><button class="btn ghost" type="button" data-copylink="${esc(x.id)}">${t('copyLink')}</button><button class="link" type="button" data-dellink="${esc(x.id)}" style="color:var(--bad)">${t('delLink')}</button></div></div>`).join(''):`<p class="hint" style="padding:10px 0">${t('noLinks')}</p>`;
+    const coaches=PR.filter(p=>p.id!==user.id);
+    $('peopleList').innerHTML=coaches.length?coaches.map(c=>{
+      const vs=VI.filter(v=>v.user_id===c.id),links=[...new Set(vs.map(v=>v.share_id).filter(Boolean))].map(id=>SH.find(x=>x.id===id)).filter(Boolean),favs=FA.filter(f=>f.user_id===c.id).map(f=>pById(f.player_id)).filter(Boolean);
+      return `<div class="prow2"><div><b>${esc(c.name||'–')}</b> · ${esc(c.school||'–')}</div><div class="hint">${esc([c.phone,c.email].filter(Boolean).join(' · '))}</div>
+<div class="hint">${t('pJoined')} ${esc(when(c.created_at))} · ${t('pSeen')} ${esc(when(c.last_seen))} · ${esc(t('pVisits',{n:vs.length}))}</div>
+${links.length?`<div class="hint">${t('pLinks')}: ${links.map(x=>esc([x.coach,x.team].filter(Boolean).join(' / ')||x.id)).join(', ')}</div>`:''}
+${favs.length?`<div style="font-size:13px;margin-top:2px">★ ${t('pFavs')}: ${favs.map(p=>esc(nm(p))+' ('+esc(p.main)+')').join(', ')}</div>`:''}</div>`}).join(''):`<p class="hint" style="padding:10px 0">${t('pNone')}</p>`;
+  }
+  try{localStorage.setItem(LKEY,LANGS[li])}catch(e){}
+}
+
+/* ---------- 대화창 ---------- */
+const PF=[['name','fName','text'],['nameEn','fNameEn','text'],['dob','born','date'],['team','teamL','text'],['prev','prev','text'],['main','fMain','pos'],['sub','fSub','multi'],['g','gender','sel','g'],['h','fHeight','num'],['foot','foot','sel','foot'],['nat','nat','text'],['org','org','sel','org'],['track','track','sel','track'],['termY','fTermY','num'],['termS','fTermS','sel','termS'],['budget','budget','num'],['budgetFlex','fBudgetFlex','sel','yn'],['gpa','fGpa','num'],['eligYears','elig','sel','eligYears'],['summary','summary','area'],['video','fVideo','wide'],['full','fFull','wide']];
+function field([k,lk,ty,en],v){
+  const id='f_'+k,val=v[k]??'',L=`<label for="${id}">${t(lk)}</label>`;
+  if(ty==='multi')return `<div class="f wide"><span class="lab">${t(lk)}</span><div class="multi">${PK.map(p=>`<label title="${esc(posName(p))}"><input type="checkbox" id="${id}_${p}" data-multi="${k}" value="${p}" ${arr(val).includes(p)?'checked':''}>${p}</label>`).join('')}</div></div>`;
+  if(ty==='pos')return `<div class="f">${L}<select id="${id}"><option value=""></option>${PK.map(p=>`<option value="${p}" ${val===p?'selected':''}>${p} · ${esc(posName(p))}</option>`).join('')}</select></div>`;
+  if(ty==='sel')return `<div class="f">${L}<select id="${id}"><option value=""></option>${Object.keys(E[en]).map(o=>`<option value="${esc(o)}" ${String(val)===o?'selected':''}>${esc(lab(en,o))}</option>`).join('')}</select></div>`;
+  if(ty==='area')return `<div class="f wide">${L}<textarea id="${id}" rows="4">${esc(val)}</textarea></div>`;
+  return `<div class="f${ty==='wide'?' wide':''}">${L}<input id="${id}" type="${ty==='num'?'number':ty==='date'?'date':'text'}" ${ty==='num'?'step="any" inputmode="decimal"':''} ${ty==='date'?'min="1990-01-01" max="2015-12-31"':''} value="${esc(val)}"></div>`;
+}
+function openForm(kind,id){
+  let v={};
+  if(id){const src=(PL||[]).find(x=>x.id===id);if(!src)return;v={...src};
+    if(kind==='player'){const m=/^(\d{4})([SF])$/.exec(src.term||'');if(m){v.termY=m[1];v.termS=m[2]}}}
+  else v={g:'M',foot:'R',termS:'F'};
+  s.form={kind,id:id||'',v};s.dlg='form';renderDlg();
+}
+
+function openSend(){s.send={name:'',team:'',division:'',phone:'',email:'',lang:'en',note:'',link:''};s.dlg='send';renderDlg()}
+async function makeLink(btn){
+  const x=s.send,ps=selected();if(!ps.length)return;
+  const id=(Date.now().toString(36)+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,12)).replace(/[^a-z0-9]/g,'');
+  const copy=ps.map(p=>{const o={...p};delete o.created;return o});
+  btn.disabled=true;
+  const {error}=await sb.from('shares').insert({id,data:{coach:x.name.trim(),team:x.team.trim(),division:x.division,lang:x.lang,note:x.note.trim(),positions:s.pos.slice(),players:copy},private:{phone:x.phone.trim(),email:x.email.trim()}});
+  btn.disabled=false;
+  if(error)return toast(t('noPerm',{m:error.message}));
+  x.link=HERE+'?list='+id;renderDlg();await loadAdmin();render();
+}
+async function copyText(v){try{await navigator.clipboard.writeText(v);toast(t('copied'))}catch(e){toast(t('copyFail'))}}
+const WA=String(CFG.WHATSAPP||'821048565329').replace(/\D/g,''),WA_TXT=CFG.WHATSAPP_TEXT||'+82 10-4856-5329',MAIL=CFG.EMAIL||'taeinka@summit-23.com';
+function contactBtns(names){
+  const who=[me&&me.name,me&&me.school].filter(Boolean).join(', '),e=encodeURIComponent;
+  const m=(names&&names.length?t('cMsg',{p:names.join(', ')}):t('cMsg0'))+(who?'\n— '+who:'');
+  return `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${e(m)}">${t('cWa')}</a><a class="btn ghost" href="mailto:${MAIL}?subject=${e(t('cSubj')+' — SUMMIT 23')}&body=${e(m)}">${t('cMail')}</a>`;
+}
+const detailP=()=>{const id=s.detail;return (s.tab==='share'&&shareDoc?arr(shareDoc.players).find(p=>p&&p.id===id):null)||pById(id)};
+function renderDlg(){
+  const d=$('dlg'),b=$('dlgBody');
+  if(!s.dlg){if(d.open)d.close();return}
+  let h='';
+  if(s.dlg==='form'&&s.form){
+    h=`<header><h3>${t('pTitle')}</h3></header><div class="body"><div class="grid">${PF.map(f=>field(f,s.form.v)).join('')}</div><p class="err" id="ferr" hidden></p></div>
+<footer>${s.form.id?`<button class="link" type="button" id="formDel" style="margin-right:auto;color:var(--bad)">${t('del')}</button>`:''}<button class="btn ghost" type="button" data-close>${t('cancel')}</button><button class="btn" type="button" id="formSave">${t('save')}</button></footer>`;
+  }else if(s.dlg==='send'&&s.send&&selected().length){
+    const x=s.send;
+    h=`<header><h3>${esc(t('sendTitle',{n:selected().length}))}</h3></header><div class="body">`+(x.link?`<p style="margin:0;font-weight:700">${t('linkReady')}</p><div class="linkbox"><input id="linkOut" type="text" readonly value="${esc(x.link)}"><button class="btn" type="button" id="linkCopy">${t('copyLink')}</button></div><p class="hint">${t('linkHelp')}</p></div>
+<footer><button class="btn ghost" type="button" data-close>${t('cancel')}</button></footer>`:`<div class="grid">
+<div class="f"><label for="sName">${t('rName')}</label><input id="sName" type="text" value="${esc(x.name)}"></div>
+<div class="f"><label for="sTeam">${t('rTeam')}</label><input id="sTeam" type="text" value="${esc(x.team)}"></div>
+<div class="f"><label for="sDiv">${t('rDiv')}</label><select id="sDiv"><option value=""></option>${Object.keys(E.division).map(o=>`<option ${x.division===o?'selected':''}>${o}</option>`).join('')}</select></div>
+<div class="f"><label for="sPhone">${t('rPhone2')}</label><input id="sPhone" type="text" inputmode="tel" value="${esc(x.phone)}"></div>
+<div class="f"><label for="sEmail">${t('rEmail')}</label><input id="sEmail" type="text" inputmode="email" value="${esc(x.email)}"></div>
+<div class="f"><label for="sLang">${t('msgLang')}</label><select id="sLang">${LANGS.map(l=>`<option value="${l}" ${x.lang===l?'selected':''}>${E.lang[l]}</option>`).join('')}</select></div>
+<div class="f wide"><label for="sNote">${t('sNote')}</label><textarea id="sNote" rows="3">${esc(x.note)}</textarea></div></div>
+<p class="hint">${selected().map(p=>esc(nm(p))).join(', ')}</p><p class="hint">${t('linkHelp')}</p></div>
+<footer><button class="btn ghost" type="button" data-close>${t('cancel')}</button><button class="btn" type="button" id="linkMake">${t('linkB')}</button></footer>`);
+  }else if(s.dlg==='detail'&&detailP()){
+    const p=detailP(),alt=li===0?p.nameEn:p.name,sv=s.saved.includes(p.id),on=s.sel.includes(p.id),v1=link(p.video),v2=link(p.full);
+    const pb=(x,c)=>`<span class="p"><span class="badge ${c}">${esc(x)}</span>${esc(posName(x))}</span>`;
+    h=`<header><div><h3>${esc(nm(p))}</h3><div class="team">${alt&&alt!==nm(p)?esc(alt)+' · ':''}${esc(p.team)}</div></div><button class="btn ghost" type="button" data-close>${t('cancel')}</button></header><div class="body">
+<div class="posl">${pb(p.main,'main')}${arr(p.sub).map(x=>pb(x,'')).join('')}</div>
+${p.summary?`<div class="dsec"><h4>${t('summary')}</h4><p class="sum" style="font-size:15px">${esc(p.summary)}</p></div>`:''}
+<div class="dsec"><h4>${t('videos')}</h4><div class="dvid">${(v1?`<a class="btn" href="${esc(v1)}" target="_blank" rel="noopener">▶ ${t('video')}</a>`:'')+(v2?`<a class="btn" href="${esc(v2)}" target="_blank" rel="noopener">▶ ${t('full')}</a>`:'')||`<span class="hint">${t('noVideo')}</span>`}</div></div>
+${isAdmin?'':`<div class="dsec"><h4>${t('contactP')}</h4><div class="dvid">${contactBtns([nm(p)])}</div><span class="hint">WhatsApp ${WA_TXT} · ${MAIL}</span></div>`}
+<div class="key" style="border-bottom:0;padding-bottom:0">
+<div><span class="l">${t('born')}</span><span class="v txt">${esc(dobStr(p))}</span></div>
+<div><span class="l">${t('height')}</span><span class="v">${p.h?`${esc(p.h)}<small>cm · ${ftStr(p.h)}</small>`:'–'}</span></div>
+<div><span class="l">${t('foot')}</span><span class="v txt">${esc(lab('foot',p.foot)||'–')}</span></div>
+<div><span class="l">${t('gpa')}</span><span class="v">${gpaStr(p.gpa)}<small> / 4.0</small></span></div>
+<div><span class="l">${t('budget')}</span><span class="v">${budH(p)}</span></div>
+<div><span class="l">${t('elig')}</span><span class="v">${esc(eligStr(p))}</span></div></div>
+<dl class="facts" style="border-top:1px solid var(--line);padding-top:12px"><dt>${t('teamL')}</dt><dd>${esc(p.team||'–')}</dd><dt>${t('prev')}</dt><dd>${esc(p.prev||'–')}</dd><dt>${t('gender')}</dt><dd>${esc(lab('g',p.g))}</dd><dt>${t('nat')}</dt><dd>${esc(p.nat)}</dd><dt>${t('org')}</dt><dd>${esc(lab('org',p.org))}</dd><dt>${t('term')}</dt><dd>${esc(termStr(p.term))}</dd><dt>${t('track')}</dt><dd>${esc(lab('track',p.track))}</dd></dl></div>
+<footer>${pById(p.id)?`<button class="link w" type="button" data-editp="${esc(p.id)}" style="margin-right:auto">${t('edit')}</button><button class="btn ghost" type="button" data-save="${esc(p.id)}">${t(sv?'saveOn':'saveAdd')}</button><button class="btn" type="button" data-seltoggle="${esc(p.id)}">${t(on?'selOn':'selAdd')}</button>`:''}</footer>`;
+  }else{s.dlg=null;return renderDlg()}
+  b.innerHTML=h;if(!d.open)d.showModal();
+}
+
+/* ---------- 저장 ---------- */
+const numOr=v=>{const n=parseFloat(v);return isNaN(n)?null:n};
+async function saveForm(btn){
+  const f=s.form,v=f.v,err=$('ferr'),str=k=>String(v[k]??'').trim();
+  if(!str('name')||!str('main')){err.textContent=t('req',{x:t('fMain')});err.hidden=false;return}
+  const doc={name:str('name'),nameEn:str('nameEn'),dob:/^\d{4}-\d{2}-\d{2}$/.test(str('dob'))?str('dob'):'',team:str('team'),prev:str('prev'),main:str('main'),sub:arr(v.sub).filter(x=>x!==v.main),g:str('g'),h:numOr(v.h),foot:str('foot'),nat:str('nat'),org:str('org'),track:str('track'),term:/^\d{4}$/.test(str('termY'))&&str('termS')?str('termY')+str('termS'):'',budget:numOr(v.budget),budgetFlex:str('budgetFlex'),gpa:numOr(v.gpa),eligYears:numOr(v.eligYears),summary:str('summary'),video:link(str('video')),full:link(str('full'))};
+  btn.disabled=true;
+  const {error}=f.id?await sb.from('players').update({data:doc}).eq('id',f.id):await sb.from('players').insert({data:doc});
+  btn.disabled=false;
+  if(error)return toast(t('noPerm',{m:error.message}));
+  closeDlg();toast(t('savedOk'));await loadAll();
+}
+async function toggleFav(id){
+  const on=s.saved.includes(id);
+  if(on)s.saved=s.saved.filter(x=>x!==id);else s.saved.push(id);
+  render();if(s.dlg==='detail')renderDlg();
+  const {error}=on?await sb.from('favorites').delete().eq('user_id',user.id).eq('player_id',id):await sb.from('favorites').insert({player_id:id});
+  if(error)toast(t('noPerm',{m:error.message}));
+}
+
+/* ---------- 이벤트 ---------- */
+const tog=(a,v)=>{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)};
+const closeDlg=()=>{s.dlg=null;s.form=null;s.send=null;s.detail='';renderDlg()};
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='gateForm')submitGate();else if(e.target.id==='adminForm')submitAdmin()});
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('a[data-tab]');if(a){e.preventDefault();s.tab=a.dataset.tab;return render()}
+  const b=e.target.closest('button');if(!b||b.type==='submit')return;const d=b.dataset;
+  if(d.detail){s.detail=d.detail;s.dlg='detail';return renderDlg()}
+  if(d.save)return toggleFav(d.save);
+  if(d.pos)tog(s.pos,d.pos);
+  else if('div' in d)s.div=d.div;
+  else if(d.gate){gate=d.gate;gateErr=''}
+  else if(d.seltoggle){tog(s.sel,d.seltoggle);if(!s.sel.length)s.showCmp=false}
+  else if(d.lang)li=LANGS.indexOf(d.lang);
+  else if(b.id==='logout'){await sb.auth.signOut();user=null;me=null;isAdmin=false;PL=null;gate='coach';s.saved=[];s.sel=[]}
+  else if(b.id==='savedToggle')s.savedOnly=!s.savedOnly;
+  else if(b.id==='posClear')s.pos=[];
+  else if(b.id==='browse'){s.tab='players';scrollTo(0,0)}
+  else if(b.id==='selClear'){s.sel=[];s.showCmp=false}
+  else if(b.id==='cmpToggle')s.showCmp=!s.showCmp;
+  else if(b.id==='sendOpen')return openSend();
+  else if(b.id==='addPlayer')return openForm('player');
+  else if(d.editp)return openForm('player',d.editp);
+  else if('close' in d)return closeDlg();
+  else if(b.id==='formSave')return saveForm(b);
+  else if(b.id==='formDel'){
+    if(!d.armed){d.armed='1';b.textContent=t('delSure');return}
+    const id=s.form.id;b.disabled=true;
+    const {error}=await sb.from('players').delete().eq('id',id);
+    if(error){b.disabled=false;return toast(t('noPerm',{m:error.message}))}
+    s.sel=s.sel.filter(x=>x!==id);closeDlg();toast(t('deleted'));return loadAll();
+  }
+  else if(b.id==='linkMake')return makeLink(b);
+  else if(b.id==='linkCopy')return copyText($('linkOut').value);
+  else if(d.copylink)return copyText(HERE+'?list='+d.copylink);
+  else if(d.dellink){
+    if(!d.armed){d.armed='1';b.textContent=t('delSure');return}
+    b.disabled=true;const {error}=await sb.from('shares').delete().eq('id',d.dellink);
+    if(error){b.disabled=false;return toast(t('noPerm',{m:error.message}))}
+    toast(t('deleted'));await loadAdmin();
+  }
+  else return;
+  render();if(s.dlg==='detail')renderDlg();
+});
+document.addEventListener('change',e=>{
+  const x=e.target;
+  if(x.dataset.sel){tog(s.sel,x.dataset.sel);if(!s.sel.length)s.showCmp=false}
+  else if(x.id==='mainOnly')s.mainOnly=x.checked;
+  else if(x.id==='sort')s.sort=x.value;
+  else if(x.id==='sDiv'&&s.send){s.send.division=x.value;return}
+  else if(x.id==='sLang'&&s.send){s.send.lang=x.value;return}
+  else if(s.form&&x.id&&x.id.startsWith('f_')&&!x.dataset.multi){s.form.v[x.id.slice(2)]=x.value;return}
+  else return;
+  render();
+});
+document.addEventListener('input',e=>{
+  const x=e.target,m={sName:'name',sTeam:'team',sPhone:'phone',sEmail:'email',sNote:'note'};
+  if(s.send&&m[x.id])s.send[m[x.id]]=x.value;
+  else if(s.form&&x.dataset.multi)s.form.v[x.dataset.multi]=[...document.querySelectorAll(`[data-multi="${x.dataset.multi}"]:checked`)].map(c=>c.value);
+  else if(s.form&&x.id&&x.id.startsWith('f_'))s.form.v[x.id.slice(2)]=x.value;
+});
+$('dlg').addEventListener('close',()=>{s.dlg=null;s.form=null;s.send=null;s.detail=''});
+
+/* ---------- 시작 ---------- */
+(async function start(){
+  let lg='';try{lg=localStorage.getItem(LKEY)}catch(e){}
+  const hadLang=LANGS.includes(lg);
+  if(!LANGS.includes(lg)){const n=(navigator.language||'en').slice(0,2);lg=LANGS.includes(n)?n:'en'}
+  li=LANGS.indexOf(lg);gate='coach';render();
+  if(!sb)return;
+  const {data}=await sb.auth.getSession();
+  if(data&&data.session)await enter(data.session.user);
+  if(!hadLang&&shareDoc&&LANGS.includes(shareDoc.lang)){li=LANGS.indexOf(shareDoc.lang);render()}
+})();
+</script>
+</body>
+</html>
