@@ -190,8 +190,9 @@ body.gate .nav{visibility:hidden}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .pitem{padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
 .pbody{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
-.plogo{flex:none;width:52px;height:52px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font:700 22px var(--display);position:relative;overflow:hidden}
-.plogo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
+.plogo{flex:none;width:76px;height:76px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font:700 22px var(--display);position:relative;overflow:hidden}
+.plogo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:4px}
+@media(max-width:520px){.plogo{width:64px;height:64px}}
 .psch{font-weight:800;font-size:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;overflow-wrap:anywhere}
 #v-gate h2{margin:0 0 4px;font-size:20px}
 .gtabs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink);border-radius:10px;overflow:hidden;margin-bottom:18px}
