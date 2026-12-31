@@ -67,7 +67,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <a href="#" class="adm" data-tab="records" data-t="navRecords">보낸 기록</a>
     <a href="#" class="adm" data-tab="people" data-t="navPeople">감독</a>
   </nav>
-  <div style="display:flex;align-items:center;gap:10px"><button class="link" id="logout" type="button" data-t="logout" hidden>로그아웃</button><div class="lang" id="lang" aria-label="Language"><button type="button" data-lang="ko" aria-label="한국어"><img src="flags/kr.svg" alt="">KO</button><button type="button" data-lang="en" aria-label="English"><img src="flags/us.svg" alt="">EN</button><button type="button" data-lang="es" aria-label="Español"><img src="flags/es.svg" alt="">ES</button></div></div>
+  <div style="display:flex;align-items:center;gap:10px"><button class="link" id="logout" type="button" data-t="logout" hidden>로그아웃</button><div class="lang" id="lang" aria-label="Language"><button type="button" data-lang="en" aria-label="English"><img src="flags/us.svg" alt="">EN</button><button type="button" data-lang="es" aria-label="Español"><img src="flags/es.svg" alt="">ES</button><button type="button" data-lang="ko" aria-label="한국어"><img src="flags/kr.svg" alt="">KO</button></div></div>
 </header>
 <p class="note" id="note"></p>
 
@@ -374,7 +374,7 @@ noPerm:['저장하지 못했습니다: {m}','Could not save: {m}','No se pudo gu
 const CFG=window.SCOUT_CONFIG||{};
 const sb=(window.supabase&&CFG.SUPABASE_URL&&CFG.SUPABASE_KEY&&!/YOUR-/.test(CFG.SUPABASE_URL+CFG.SUPABASE_KEY))?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY):null;
 const LINK_MODE=CFG.LOGIN_MODE==='email-link';
-const LKEY='summit23-lang',PKEY='summit23-pending';
+const LKEY='summit23-lang-v2',PKEY='summit23-pending';
 const share=(()=>{const m=/^[a-z0-9]{6,40}$/.exec(new URLSearchParams(location.search).get('list')||'');return m?m[0]:''})();
 const HERE=location.origin+location.pathname;
 let s={tab:share?'share':'players',pos:[],mainOnly:false,sort:'recent',savedOnly:false,saved:[],sel:[],showCmp:false,div:'',detail:'',dlg:null,form:null,send:null};
@@ -586,7 +586,7 @@ function render(){
   document.body.classList.toggle('gate',gated);document.body.classList.toggle('admin',isAdmin&&!gated);
   $('logout').hidden=!user;$('note').hidden=true;
   $('gw').hidden=!gated;
-  if(gated){$('v-gate').innerHTML=gateHtml();const ph=sb&&gate!=='blocked'?portHtml(false):'';$('gw').classList.toggle('has',!!ph);$('portGate').hidden=!ph;$('portGate').innerHTML=ph?`<h2>${t('portTitle')}</h2><p class="hint">${t('portSub')}</p>${ph}`:'';for(const id of['v-players','v-records','v-people','v-share','v-port'])$(id).hidden=true;try{localStorage.setItem(LKEY,LANGS[li])}catch(e){}return}
+  if(gated){$('v-gate').innerHTML=gateHtml();const ph=sb&&gate!=='blocked'?portHtml(false):'';$('gw').classList.toggle('has',!!ph);$('portGate').hidden=!ph;$('portGate').innerHTML=ph?`<h2>${t('portTitle')}</h2><p class="hint">${t('portSub')}</p>${ph}`:'';for(const id of['v-players','v-records','v-people','v-share','v-port'])$(id).hidden=true;return}
   const hasShare=!!shareDoc;
   if(!isAdmin&&(s.tab==='records'||s.tab==='people'))s.tab='players';
   if(s.tab==='share'&&!hasShare&&shareState!=='loading')s.tab='players';
@@ -644,7 +644,7 @@ ${favs.length?`<div style="font-size:13px;margin-top:2px">★ ${t('pFavs')}: ${f
     $('blockedBox').hidden=!BL.length;
     $('blockedList').innerHTML=BL.map(c=>`<div class="lrow"><div><b>${esc(c.name||'–')}</b> · ${esc(c.school||'–')}<div class="hint">${esc([c.phone,c.email].filter(Boolean).join(' · '))} · ${esc(when(c.created_at))}</div></div><button class="btn ghost" type="button" data-unblock="${esc(c.user_id)}">${t('unblock')}</button></div>`).join('');
   }
-  try{localStorage.setItem(LKEY,LANGS[li])}catch(e){}
+  
 }
 
 /* ---------- 대화창 ---------- */
@@ -770,7 +770,7 @@ document.addEventListener('click',async e=>{
   else if('div' in d)s.div=d.div;
   else if(d.gate){gate=d.gate;if(d.role)gateRole=d.role;gateErr=''}
   else if(d.seltoggle){tog(s.sel,d.seltoggle);if(!s.sel.length)s.showCmp=false}
-  else if(d.lang)li=LANGS.indexOf(d.lang);
+  else if(d.lang){li=LANGS.indexOf(d.lang);try{localStorage.setItem(LKEY,d.lang)}catch(x){}}
   else if(b.id==='logout'){await sb.auth.signOut();user=null;me=null;isAdmin=false;PL=null;gate='coach';s.saved=[];s.sel=[]}
   else if(b.id==='savedToggle')s.savedOnly=!s.savedOnly;
   else if(b.id==='posClear')s.pos=[];
@@ -851,7 +851,7 @@ $('dlg').addEventListener('close',()=>{s.dlg=null;s.form=null;s.send=null;s.deta
 (async function start(){
   let lg='';try{lg=localStorage.getItem(LKEY)}catch(e){}
   const hadLang=LANGS.includes(lg);
-  if(!LANGS.includes(lg)){const n=(navigator.language||'en').slice(0,2);lg=LANGS.includes(n)?n:'en'}
+  if(!LANGS.includes(lg))lg='en'; // 처음 들어오면 영어. 방문자가 직접 고른 언어만 기억한다
   li=LANGS.indexOf(lg);gate='coach';render();
   if(!sb)return;
   loadPort().then(render);
