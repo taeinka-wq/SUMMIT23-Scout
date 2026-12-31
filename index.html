@@ -440,16 +440,16 @@ function portHtml(edit){
   if(!PO.length)return edit?`<p class="hint">${t('portNone')}</p>`:'';
   const schools=new Set(PO.map(x=>String(x.school||'').trim().toLowerCase()).filter(Boolean)).size;
   const divs=[...DIVO.filter(d=>PO.some(x=>x.division===d)),...(PO.some(x=>!DIVO.includes(x.division))?['']:[])];
-  const item=x=>{const lg=link(x.logo);return `<div class="panel pitem"><div class="plogo" aria-hidden="true">${esc(String(x.school||'?').trim()[0]||'?')}${lg?`<img src="${esc(lg)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="pbody"><div class="psch">${esc(x.school)}${has(x.year)?`<span class="lg">${esc(x.year)}</span>`:''}</div><div>${esc(nm(x))}${x.pos?` <span class="badge">${esc(x.pos)}</span>`:''}</div>${x.from?`<div class="hint">${t('prev')}: ${esc(x.from)}</div>`:''}${x.note?`<div class="hint">${esc(x.note)}</div>`:''}${edit?`<div><button class="link w" type="button" data-editpo="${esc(x.id)}" style="padding-left:0">${t('edit')}</button></div>`:''}</div></div>`};
+  const item=x=>{const lg=link(x.logo);return `<div class="panel pitem"><div class="plogo" aria-hidden="true">${esc(String(x.school||'?').trim()[0]||'?')}${lg?`<img src="${esc(lg)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="pbody"><div class="psch">${esc(x.school)}${has(x.year)?`<span class="lg">${esc(x.year)}</span>`:''}</div><div>${esc(nm(x))}</div>${x.from?`<div class="hint">${t('prev')}: ${esc(x.from)}</div>`:''}${x.note?`<div class="hint">${esc(x.note)}</div>`:''}${edit?`<div><button class="link w" type="button" data-editpo="${esc(x.id)}" style="padding-left:0">${t('edit')}</button></div>`:''}</div></div>`};
   return `<div class="pstat"><div><b>${PO.length}</b><span>${t('pPlayers')}</span></div><div><b>${schools}</b><span>${t('pSchools')}</span></div></div>`+
   divs.map(d=>{const rows=PO.filter(x=>d?x.division===d:!DIVO.includes(x.division)).sort((a,b)=>(+b.year||0)-(+a.year||0)||String(a.school).localeCompare(String(b.school)));
     return `<div class="pyear">${esc(d?lab('division',d):t('pOther'))}<span>${rows.length}</span></div><div class="pgrid">${rows.map(item).join('')}</div>`}).join('');
 }
-const POF=[['name','poName','text'],['nameEn','fNameEn','text'],['pos','posL','text'],['school','poSchool','text'],['division','rDiv','sel','division'],['year','poYear','num'],['from','poFrom','text'],['logo','poLogo','wide'],['note','poNote','wide']];
+const POF=[['name','poName','text'],['nameEn','fNameEn','text'],['school','poSchool','text'],['division','rDiv','sel','division'],['year','poYear','num'],['from','poFrom','text'],['logo','poLogo','wide'],['note','poNote','wide']];
 async function savePort(btn){
   const f=s.form,v=f.v,err=$('ferr'),str=k=>String(v[k]??'').trim();
   if(!str('name')||!str('school')){err.textContent=t('reqPort');err.hidden=false;return}
-  const doc={name:str('name'),nameEn:str('nameEn'),pos:str('pos'),school:str('school'),division:str('division'),year:numOr(v.year),from:str('from'),logo:link(str('logo')),note:str('note')};
+  const doc={name:str('name'),nameEn:str('nameEn'),school:str('school'),division:str('division'),year:numOr(v.year),from:str('from'),logo:link(str('logo')),note:str('note')};
   btn.disabled=true;
   const {error}=f.id?await sb.from('placements').update({data:doc}).eq('id',f.id):await sb.from('placements').insert({data:doc});
   btn.disabled=false;
