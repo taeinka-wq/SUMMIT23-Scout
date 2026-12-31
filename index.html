@@ -35,7 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 </head>
 <body>
 <div class="wrap">
@@ -374,7 +374,7 @@ noPerm:['저장하지 못했습니다: {m}','Could not save: {m}','No se pudo gu
 /* ---------- 설정과 상태 ---------- */
 const CFG=window.SCOUT_CONFIG||{};
 const sb=(window.supabase&&CFG.SUPABASE_URL&&CFG.SUPABASE_KEY&&!/YOUR-/.test(CFG.SUPABASE_URL+CFG.SUPABASE_KEY))?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY):null;
-const LINK_MODE=CFG.LOGIN_MODE==='email-link',CODE_MODE=CFG.LOGIN_MODE==='email-code';let codeEmail='';
+const LINK_MODE=CFG.LOGIN_MODE==='email-link',CODE_MODE=CFG.LOGIN_MODE==='email-code'||new URLSearchParams(location.search).get('login')==='code';let codeEmail='';
 const LKEY='summit23-lang-v2',PKEY='summit23-pending';
 const share=(()=>{const m=/^[a-z0-9]{6,40}$/.exec(new URLSearchParams(location.search).get('list')||'');return m?m[0]:''})();
 const HERE=location.origin+location.pathname;
