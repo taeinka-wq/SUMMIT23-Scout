@@ -49,7 +49,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav a{padding:8px 14px;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:700}
 .nav a[aria-current="page"]{background:var(--ink);color:var(--surface)}
 .lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.lang button{border:0;background:var(--surface);padding:6px 10px;font:600 14px var(--display);letter-spacing:.05em;cursor:pointer}
+.lang button img{width:20px;height:15px;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.lang button{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--surface);padding:6px 10px;font:600 14px var(--display);letter-spacing:.05em;cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .note{margin:0 0 14px;font-size:13px;color:var(--muted)}
 .sample{display:inline-block;padding:0 6px;border:1px dashed var(--muted);border-radius:4px;font-size:11px;font-weight:600;color:var(--muted)}
@@ -65,7 +66,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <a href="#" class="adm" data-tab="records" data-t="navRecords">보낸 기록</a>
     <a href="#" class="adm" data-tab="people" data-t="navPeople">감독</a>
   </nav>
-  <div style="display:flex;align-items:center;gap:10px"><button class="link" id="logout" type="button" data-t="logout" hidden>로그아웃</button><div class="lang" id="lang" aria-label="Language"><button type="button" data-lang="ko">KO</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button></div></div>
+  <div style="display:flex;align-items:center;gap:10px"><button class="link" id="logout" type="button" data-t="logout" hidden>로그아웃</button><div class="lang" id="lang" aria-label="Language"><button type="button" data-lang="ko" aria-label="한국어"><img src="flags/kr.svg" alt="">KO</button><button type="button" data-lang="en" aria-label="English"><img src="flags/us.svg" alt="">EN</button><button type="button" data-lang="es" aria-label="Español"><img src="flags/es.svg" alt="">ES</button></div></div>
 </header>
 <p class="note" id="note"></p>
 
