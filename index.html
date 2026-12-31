@@ -158,6 +158,8 @@ select,input[type=text],input[type=number],input[type=date],textarea{padding:7px
 .nmb:hover{text-decoration-color:var(--ink)}
 .dsec{display:flex;flex-direction:column;gap:6px}.dsec h4{margin:0;font-size:12px;font-weight:700;color:var(--muted)}
 .dvid{display:flex;flex-wrap:wrap;gap:8px}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:6px;align-items:center}
+@media (max-width:520px){.vrow{grid-template-columns:minmax(0,1fr) auto}.vrow input:first-child{grid-column:1/-1}}
 .cbar{margin-top:16px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .cbar b{display:block}
 body:not(.admin) .w,body:not(.admin) .adm{display:none}
@@ -318,7 +320,7 @@ team:{M:T.teamM,F:T.teamF},
 lang:{en:'English',es:'Español',ko:'한국어'}
 };
 Object.assign(T,{
-navPeople:['감독','Coaches','Entrenadores'],kick:['탈퇴시키기','Remove','Expulsar'],delRec:['기록 삭제','Delete record','Eliminar registro'],delRecSure:['정말 삭제','Confirm delete','Confirmar'],kickSure:['정말 탈퇴 (다시 못 들어옴)','Confirm removal','Confirmar expulsión'],kicked:['탈퇴시켰습니다.','Removed.','Expulsado.'],blockedTitle:['탈퇴시킨 사람','Removed people','Personas expulsadas'],unblock:['다시 허용','Allow again','Permitir de nuevo'],unblocked:['다시 들어올 수 있게 했습니다.','Access restored.','Acceso restablecido.'],blockedMsg:['이 사이트를 더 이상 이용할 수 없습니다. 문의: {m}','You no longer have access to this site. Contact: {m}','Ya no tienes acceso a este sitio. Contacto: {m}'],needSql:['이 기능은 Supabase에서 추가 설정을 한 번 실행해야 동작합니다.','This needs one extra database step in Supabase first.','Esto requiere un paso adicional en Supabase.'],fBudgetFlex:['예산 협의 가능 여부','Is the budget flexible?','¿Presupuesto flexible?'],flex:['협의 가능','Flexible','Flexible'],logout:['로그아웃','Sign out','Cerrar sesión'],
+navPeople:['감독','Coaches','Entrenadores'],fVideos:['하이라이트 영상 (여러 개 가능)','Highlight videos','Vídeos de highlights'],fFulls:['풀경기 영상 (여러 개 가능)','Full match videos','Partidos completos'],vLabel:['영상 이름 (예: CAM, 2025 시즌)','Label (e.g. CAM, 2025 season)','Nombre (p. ej. CAM, temporada 2025)'],vUrl:['영상 주소 (https://)','Video link (https://)','Enlace del vídeo (https://)'],vAdd:['+ 영상 추가','+ Add video','+ Añadir vídeo'],vDel:['이 영상 빼기','Remove this video','Quitar este vídeo'],kick:['탈퇴시키기','Remove','Expulsar'],delRec:['기록 삭제','Delete record','Eliminar registro'],delRecSure:['정말 삭제','Confirm delete','Confirmar'],kickSure:['정말 탈퇴 (다시 못 들어옴)','Confirm removal','Confirmar expulsión'],kicked:['탈퇴시켰습니다.','Removed.','Expulsado.'],blockedTitle:['탈퇴시킨 사람','Removed people','Personas expulsadas'],unblock:['다시 허용','Allow again','Permitir de nuevo'],unblocked:['다시 들어올 수 있게 했습니다.','Access restored.','Acceso restablecido.'],blockedMsg:['이 사이트를 더 이상 이용할 수 없습니다. 문의: {m}','You no longer have access to this site. Contact: {m}','Ya no tienes acceso a este sitio. Contacto: {m}'],needSql:['이 기능은 Supabase에서 추가 설정을 한 번 실행해야 동작합니다.','This needs one extra database step in Supabase first.','Esto requiere un paso adicional en Supabase.'],fBudgetFlex:['예산 협의 가능 여부','Is the budget flexible?','¿Presupuesto flexible?'],flex:['협의 가능','Flexible','Flexible'],logout:['로그아웃','Sign out','Cerrar sesión'],
 gTitle:['들어가기 전에 알려 주세요','Tell us who you are','Cuéntanos quién eres'],gSub:['선수 프로필을 보려면 아래 정보를 적어 주세요.','Enter your details to view the player profiles.','Introduce tus datos para ver los perfiles de jugadores.'],
 gName:['이름','Full name','Nombre completo'],gSchool:['학교 / 팀 이름','School / team','Universidad / equipo'],gPhone:['전화번호','Phone number','Teléfono'],gEmail:['이메일','Email','Correo electrónico'],
 gGo:['들어가기','Continue','Continuar'],gSend:['이메일로 로그인 링크 받기','Email me a sign-in link','Enviarme un enlace de acceso'],
@@ -362,6 +364,9 @@ const arr=v=>Array.isArray(v)?v:[];
 E.yn={y:['협의 가능','Yes, flexible','Sí, flexible']};
 const budH=p=>{const f=p.budgetFlex==='y';return has(p.budget)?'$'+Number(p.budget).toLocaleString('en-US')+(f?`<small> · ${t('flex')}</small>`:''):(f?`<span style="font:600 14px/1.4 var(--body)">${t('flex')}</span>`:'–')};
 const budT=(p,i=li)=>{const f=p.budgetFlex==='y';return has(p.budget)?money(p.budget,i)+(f?' · '+T.flex[i]:''):(f?T.flex[i]:'–')};
+const vlist=(p,k,old)=>{const a=arr(p[k]).filter(x=>x&&link(x.url));return a.length?a:(link(p[old])?[{label:'',url:p[old]}]:[])};
+const vidsOf=p=>vlist(p,'videos','video'),fullsOf=p=>vlist(p,'fulls','full');
+const vlinks=(p,cls)=>vidsOf(p).map(v=>`<a class="${cls}" href="${esc(v.url)}" target="_blank" rel="noopener">▶ ${t('video')}${v.label?' · '+esc(v.label):''}</a>`).join('')+fullsOf(p).map(v=>`<a class="${cls}" href="${esc(v.url)}" target="_blank" rel="noopener">▶ ${t('full')}${v.label?' · '+esc(v.label):''}</a>`).join('');
 const LG={juco:'NJCAA',four:'NCAA/NAIA',any:'NJCAA · NCAA/NAIA'};
 const nm=(p,i=li)=>p?(i===0?(p.name||p.nameEn||''):(p.nameEn||p.name||'')):'';
 function toast(m){const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,4000)}
@@ -375,12 +380,11 @@ const SORT={recent:(a,b)=>String(b.created||'').localeCompare(String(a.created||
 function card(p,ro){
   const sv=s.saved.includes(p.id),on=s.sel.includes(p.id);
   const pb=(x,c)=>`<span class="p"><span class="badge ${c}">${esc(x)}</span>${esc(posName(x))}</span>`;
-  const v1=link(p.video),v2=link(p.full);
-  const vids=(v1?`<a class="vid" href="${esc(v1)}" target="_blank" rel="noopener">▶ ${t('video')}</a>`:'')+(v2?`<a class="vid" href="${esc(v2)}" target="_blank" rel="noopener">▶ ${t('full')}</a>`:'')||`<span class="vid none">${t('noVideo')}</span>`;
+  const vids=vlinks(p,'vid')||`<span class="vid none">${t('noVideo')}</span>`;
   return `<article class="panel card">
-'<div class="chead"><div class="av" aria-hidden="true">${esc((nm(p)||'?')[0])}</div>
+<div class="chead"><div class="av" aria-hidden="true">${esc((nm(p)||'?')[0])}</div>
 <div class="who"><div class="name"><button class="nmb" type="button" data-detail="${esc(p.id)}">${esc(nm(p))}</button>${LG[p.track]?`<span class="lg">${LG[p.track]}</span>`:''}</div><div class="team">${esc(p.team)}</div></div>
-${ro?'':`<button class="star" type="button" data-save="${esc(p.id)}" aria-pressed="${sv}" aria-label="${t('saved')}">${sv?'★':'☆'}</button>`}</div>
+${ro||isAdmin?'':`<button class="star" type="button" data-save="${esc(p.id)}" aria-pressed="${sv}" aria-label="${t('saved')}">${sv?'★':'☆'}</button>`}</div>
 <div class="posl">${pb(p.main,'main')}${arr(p.sub).map(x=>pb(x,'')).join('')}</div>
 ${p.summary?`<p class="sum">${esc(p.summary)}</p>`:''}
 <div class="key">
@@ -502,7 +506,7 @@ function render(){
     b.querySelector('small').textContent=n;b.setAttribute('aria-label',`${b.dataset.pos} ${posName(b.dataset.pos)} ${n}`);
   });
   $('mainOnly').checked=s.mainOnly;$('sort').value=s.sort;
-  $('savedCount').textContent=s.saved.length;$('savedToggle').setAttribute('aria-pressed',s.savedOnly);$('posClear').hidden=!s.pos.length;
+  $('savedToggle').hidden=isAdmin;if(isAdmin)s.savedOnly=false;$('savedCount').textContent=s.saved.length;$('savedToggle').setAttribute('aria-pressed',s.savedOnly);$('posClear').hidden=!s.pos.length;
   const list=base.filter(p=>!s.pos.length||s.pos.some(x=>plays(p,x,s.mainOnly))).sort(SORT[s.sort]||SORT.recent);
   const label=s.pos.length?t('results'):(s.savedOnly?t('saved'):t('all'));
   $('heading').innerHTML=`${esc(label)} <span><span class="num">${P?list.length:'–'}</span> ${t('count')}</span>`;
@@ -537,9 +541,10 @@ ${favs.length?`<div style="font-size:13px;margin-top:2px">★ ${t('pFavs')}: ${f
 }
 
 /* ---------- 대화창 ---------- */
-const PF=[['name','fName','text'],['nameEn','fNameEn','text'],['dob','born','date'],['team','teamL','text'],['prev','prev','text'],['main','fMain','pos'],['sub','fSub','multi'],['g','gender','sel','g'],['h','fHeight','num'],['foot','foot','sel','foot'],['nat','nat','text'],['org','org','sel','org'],['track','track','sel','track'],['termY','fTermY','num'],['termS','fTermS','sel','termS'],['budget','budget','num'],['budgetFlex','fBudgetFlex','sel','yn'],['gpa','fGpa','num'],['eligYears','elig','sel','eligYears'],['summary','summary','area'],['video','fVideo','wide'],['full','fFull','wide']];
+const PF=[['name','fName','text'],['nameEn','fNameEn','text'],['dob','born','date'],['team','teamL','text'],['prev','prev','text'],['main','fMain','pos'],['sub','fSub','multi'],['g','gender','sel','g'],['h','fHeight','num'],['foot','foot','sel','foot'],['nat','nat','text'],['org','org','sel','org'],['track','track','sel','track'],['termY','fTermY','num'],['termS','fTermS','sel','termS'],['budget','budget','num'],['budgetFlex','fBudgetFlex','sel','yn'],['gpa','fGpa','num'],['eligYears','elig','sel','eligYears'],['summary','summary','area'],['videos','fVideos','links'],['fulls','fFulls','links']];
 function field([k,lk,ty,en],v){
   const id='f_'+k,val=v[k]??'',L=`<label for="${id}">${t(lk)}</label>`;
+  if(ty==='links'){const rows=arr(val).length?arr(val):[{label:'',url:''}];return `<div class="f wide"><span class="lab">${t(lk)}</span>${rows.map((r,i)=>`<div class="vrow"><input type="text" id="${id}_l${i}" data-lk="${k}" data-i="${i}" data-f="label" placeholder="${esc(t('vLabel'))}" value="${esc(r.label)}"><input type="text" id="${id}_u${i}" data-lk="${k}" data-i="${i}" data-f="url" inputmode="url" placeholder="${esc(t('vUrl'))}" value="${esc(r.url)}"><button class="link" type="button" data-vdel="${k}" data-i="${i}" aria-label="${esc(t('vDel'))}" title="${esc(t('vDel'))}">✕</button></div>`).join('')}<button class="link" type="button" data-vadd="${k}" style="align-self:flex-start">${t('vAdd')}</button></div>`}
   if(ty==='multi')return `<div class="f wide"><span class="lab">${t(lk)}</span><div class="multi">${PK.map(p=>`<label title="${esc(posName(p))}"><input type="checkbox" id="${id}_${p}" data-multi="${k}" value="${p}" ${arr(val).includes(p)?'checked':''}>${p}</label>`).join('')}</div></div>`;
   if(ty==='pos')return `<div class="f">${L}<select id="${id}"><option value=""></option>${PK.map(p=>`<option value="${p}" ${val===p?'selected':''}>${p} · ${esc(posName(p))}</option>`).join('')}</select></div>`;
   if(ty==='sel')return `<div class="f">${L}<select id="${id}"><option value=""></option>${Object.keys(E[en]).map(o=>`<option value="${esc(o)}" ${String(val)===o?'selected':''}>${esc(lab(en,o))}</option>`).join('')}</select></div>`;
@@ -549,7 +554,7 @@ function field([k,lk,ty,en],v){
 function openForm(kind,id){
   let v={};
   if(id){const src=(PL||[]).find(x=>x.id===id);if(!src)return;v={...src};
-    if(kind==='player'){const m=/^(\d{4})([SF])$/.exec(src.term||'');if(m){v.termY=m[1];v.termS=m[2]}}}
+    if(kind==='player'){const m=/^(\d{4})([SF])$/.exec(src.term||'');if(m){v.termY=m[1];v.termS=m[2]}v.videos=vidsOf(src).map(x=>({label:x.label||'',url:x.url}));v.fulls=fullsOf(src).map(x=>({label:x.label||'',url:x.url}))}}
   else v={g:'M',foot:'R',termS:'F'};
   s.form={kind,id:id||'',v};s.dlg='form';renderDlg();
 }
@@ -594,12 +599,12 @@ function renderDlg(){
 <p class="hint">${selected().map(p=>esc(nm(p))).join(', ')}</p><p class="hint">${t('linkHelp')}</p></div>
 <footer><button class="btn ghost" type="button" data-close>${t('cancel')}</button><button class="btn" type="button" id="linkMake">${t('linkB')}</button></footer>`);
   }else if(s.dlg==='detail'&&detailP()){
-    const p=detailP(),alt=li===0?p.nameEn:p.name,sv=s.saved.includes(p.id),on=s.sel.includes(p.id),v1=link(p.video),v2=link(p.full);
+    const p=detailP(),alt=li===0?p.nameEn:p.name,sv=s.saved.includes(p.id),on=s.sel.includes(p.id);
     const pb=(x,c)=>`<span class="p"><span class="badge ${c}">${esc(x)}</span>${esc(posName(x))}</span>`;
     h=`<header><div><h3>${esc(nm(p))}</h3><div class="team">${alt&&alt!==nm(p)?esc(alt)+' · ':''}${esc(p.team)}</div></div><button class="btn ghost" type="button" data-close>${t('cancel')}</button></header><div class="body">
 <div class="posl">${pb(p.main,'main')}${arr(p.sub).map(x=>pb(x,'')).join('')}</div>
 ${p.summary?`<div class="dsec"><h4>${t('summary')}</h4><p class="sum" style="font-size:15px">${esc(p.summary)}</p></div>`:''}
-<div class="dsec"><h4>${t('videos')}</h4><div class="dvid">${(v1?`<a class="btn" href="${esc(v1)}" target="_blank" rel="noopener">▶ ${t('video')}</a>`:'')+(v2?`<a class="btn" href="${esc(v2)}" target="_blank" rel="noopener">▶ ${t('full')}</a>`:'')||`<span class="hint">${t('noVideo')}</span>`}</div></div>
+<div class="dsec"><h4>${t('videos')}</h4><div class="dvid">${vlinks(p,'btn')||`<span class="hint">${t('noVideo')}</span>`}</div></div>
 ${isAdmin?'':`<div class="dsec"><h4>${t('contactP')}</h4><div class="dvid">${contactBtns([nm(p)])}</div><span class="hint">WhatsApp ${WA_TXT} · ${MAIL}</span></div>`}
 <div class="key" style="border-bottom:0;padding-bottom:0">
 <div><span class="l">${t('born')}</span><span class="v txt">${esc(dobStr(p))}</span></div>
@@ -609,7 +614,7 @@ ${isAdmin?'':`<div class="dsec"><h4>${t('contactP')}</h4><div class="dvid">${con
 <div><span class="l">${t('budget')}</span><span class="v">${budH(p)}</span></div>
 <div><span class="l">${t('elig')}</span><span class="v">${esc(eligStr(p))}</span></div></div>
 <dl class="facts" style="border-top:1px solid var(--line);padding-top:12px"><dt>${t('teamL')}</dt><dd>${esc(p.team||'–')}</dd><dt>${t('prev')}</dt><dd>${esc(p.prev||'–')}</dd><dt>${t('gender')}</dt><dd>${esc(lab('g',p.g))}</dd><dt>${t('nat')}</dt><dd>${esc(p.nat)}</dd><dt>${t('org')}</dt><dd>${esc(lab('org',p.org))}</dd><dt>${t('term')}</dt><dd>${esc(termStr(p.term))}</dd><dt>${t('track')}</dt><dd>${esc(lab('track',p.track))}</dd></dl></div>
-<footer>${pById(p.id)?`<button class="link w" type="button" data-editp="${esc(p.id)}" style="margin-right:auto">${t('edit')}</button><button class="btn ghost" type="button" data-save="${esc(p.id)}">${t(sv?'saveOn':'saveAdd')}</button><button class="btn" type="button" data-seltoggle="${esc(p.id)}">${t(on?'selOn':'selAdd')}</button>`:''}</footer>`;
+<footer>${pById(p.id)?`<button class="link w" type="button" data-editp="${esc(p.id)}" style="margin-right:auto">${t('edit')}</button>${isAdmin?'':`<button class="btn ghost" type="button" data-save="${esc(p.id)}">${t(sv?'saveOn':'saveAdd')}</button>`}<button class="btn" type="button" data-seltoggle="${esc(p.id)}">${t(on?'selOn':'selAdd')}</button>`:''}</footer>`;
   }else{s.dlg=null;return renderDlg()}
   b.innerHTML=h;if(!d.open)d.showModal();
 }
@@ -619,7 +624,9 @@ const numOr=v=>{const n=parseFloat(v);return isNaN(n)?null:n};
 async function saveForm(btn){
   const f=s.form,v=f.v,err=$('ferr'),str=k=>String(v[k]??'').trim();
   if(!str('name')||!str('main')){err.textContent=t('req',{x:t('fMain')});err.hidden=false;return}
-  const doc={name:str('name'),nameEn:str('nameEn'),dob:/^\d{4}-\d{2}-\d{2}$/.test(str('dob'))?str('dob'):'',team:str('team'),prev:str('prev'),main:str('main'),sub:arr(v.sub).filter(x=>x!==v.main),g:str('g'),h:numOr(v.h),foot:str('foot'),nat:str('nat'),org:str('org'),track:str('track'),term:/^\d{4}$/.test(str('termY'))&&str('termS')?str('termY')+str('termS'):'',budget:numOr(v.budget),budgetFlex:str('budgetFlex'),gpa:numOr(v.gpa),eligYears:numOr(v.eligYears),summary:str('summary'),video:link(str('video')),full:link(str('full'))};
+  const doc={name:str('name'),nameEn:str('nameEn'),dob:/^\d{4}-\d{2}-\d{2}$/.test(str('dob'))?str('dob'):'',team:str('team'),prev:str('prev'),main:str('main'),sub:arr(v.sub).filter(x=>x!==v.main),g:str('g'),h:numOr(v.h),foot:str('foot'),nat:str('nat'),org:str('org'),track:str('track'),term:/^\d{4}$/.test(str('termY'))&&str('termS')?str('termY')+str('termS'):'',budget:numOr(v.budget),budgetFlex:str('budgetFlex'),gpa:numOr(v.gpa),eligYears:numOr(v.eligYears),summary:str('summary')};
+  const clean=k=>arr(v[k]).map(x=>({label:String(x.label||'').trim(),url:String(x.url||'').trim()})).filter(x=>link(x.url));
+  doc.videos=clean('videos');doc.fulls=clean('fulls');doc.video=doc.videos[0]?doc.videos[0].url:'';doc.full=doc.fulls[0]?doc.fulls[0].url:'';
   btn.disabled=true;
   const {error}=f.id?await sb.from('players').update({data:doc}).eq('id',f.id):await sb.from('players').insert({data:doc});
   btn.disabled=false;
@@ -643,6 +650,8 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||b.type==='submit')return;const d=b.dataset;
   if(d.detail){s.detail=d.detail;s.dlg='detail';return renderDlg()}
   if(d.save)return toggleFav(d.save);
+  if(d.vadd&&s.form){const a=arr(s.form.v[d.vadd]).length?s.form.v[d.vadd]:[{label:'',url:''}];a.push({label:'',url:''});s.form.v[d.vadd]=a;return renderDlg()}
+  if(d.vdel&&s.form){const a=arr(s.form.v[d.vdel]).slice();a.splice(+d.i,1);s.form.v[d.vdel]=a;return renderDlg()}
   if(d.pos)tog(s.pos,d.pos);
   else if('div' in d)s.div=d.div;
   else if(d.gate){gate=d.gate;gateErr=''}
@@ -702,13 +711,14 @@ document.addEventListener('change',e=>{
   else if(x.id==='sort')s.sort=x.value;
   else if(x.id==='sDiv'&&s.send){s.send.division=x.value;return}
   else if(x.id==='sLang'&&s.send){s.send.lang=x.value;return}
-  else if(s.form&&x.id&&x.id.startsWith('f_')&&!x.dataset.multi){s.form.v[x.id.slice(2)]=x.value;return}
+  else if(s.form&&x.id&&x.id.startsWith('f_')&&!x.dataset.multi&&!x.dataset.lk){s.form.v[x.id.slice(2)]=x.value;return}
   else return;
   render();
 });
 document.addEventListener('input',e=>{
   const x=e.target,m={sName:'name',sTeam:'team',sPhone:'phone',sEmail:'email',sNote:'note'};
   if(s.send&&m[x.id])s.send[m[x.id]]=x.value;
+  else if(s.form&&x.dataset.lk){const k=x.dataset.lk,a=arr(s.form.v[k]).length?s.form.v[k]:[{label:'',url:''}];a[+x.dataset.i]=a[+x.dataset.i]||{label:'',url:''};a[+x.dataset.i][x.dataset.f]=x.value;s.form.v[k]=a}
   else if(s.form&&x.dataset.multi)s.form.v[x.dataset.multi]=[...document.querySelectorAll(`[data-multi="${x.dataset.multi}"]:checked`)].map(c=>c.value);
   else if(s.form&&x.id&&x.id.startsWith('f_'))s.form.v[x.id.slice(2)]=x.value;
 });
