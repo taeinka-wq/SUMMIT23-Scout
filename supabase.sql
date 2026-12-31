@@ -162,3 +162,6 @@ create policy placements_write on public.placements for all to authenticated usi
 grant usage on schema public to anon;
 grant select on public.placements to anon, authenticated;
 grant insert, update, delete on public.placements to authenticated;
+
+-- 11) 가입 구분: 감독(head) · 코치(asst) · 관리자(staff)
+alter table public.profiles add column if not exists role text;

@@ -194,6 +194,10 @@ body.gate .nav{visibility:hidden}
 .plogo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
 .psch{font-weight:800;font-size:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;overflow-wrap:anywhere}
 #v-gate h2{margin:0 0 4px;font-size:20px}
+.gtabs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.gtabs button{border:0;background:var(--surface);padding:10px 6px;font-weight:700;cursor:pointer;color:var(--ink)}
+.gtabs button+button{border-left:1px solid var(--line)}
+.gtabs button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 #v-gate form{display:flex;flex-direction:column;gap:12px;margin-top:16px}
 .prow2{padding:12px 0;border-top:1px solid var(--line)}.prow2:first-child{border-top:0}
 .lrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
@@ -352,7 +356,7 @@ team:{M:T.teamM,F:T.teamF},
 lang:{en:'English',es:'Español',ko:'한국어'}
 };
 Object.assign(T,{
-navPeople:['감독','Coaches','Entrenadores'],navPort:['포트폴리오','Portfolio','Portafolio'],poLogo:['학교 로고 이미지 주소 (https://, 선택)','School logo image link (https://, optional)','Enlace del logo (https://, opcional)'],pOther:['기타','Other','Otros'],portTitle:['SUMMIT 23 진학 실적','SUMMIT 23 placements','Fichajes de SUMMIT 23'],portSub:['SUMMIT 23을 통해 미국 대학에 진학한 선수들입니다.','Players placed at US colleges through SUMMIT 23.','Jugadores colocados en universidades de EE. UU. a través de SUMMIT 23.'],pPlayers:['진학 선수','Players placed','Jugadores colocados'],pSchools:['학교 · 팀','Schools & teams','Universidades y equipos'],addPort:['진학 실적 추가','Add placement','Añadir fichaje'],portForm:['진학 실적','Placement','Fichaje'],poName:['선수 이름','Player name','Nombre del jugador'],poSchool:['진학한 학교','School joined','Universidad'],poYear:['진학 연도','Year','Año'],poFrom:['이전 소속 (선택)','Previous team (optional)','Equipo anterior (opcional)'],poFromEn:['이전 소속 영문 표기 (선택)','Previous team in English (optional)','Equipo anterior en inglés (opcional)'],poNoteEn:['한 줄 설명 영어 (선택)','Short note in English (optional)','Nota breve en inglés (opcional)'],poNoteEs:['한 줄 설명 스페인어 (선택)','Short note in Spanish (optional)','Nota breve en español (opcional)'],poNote:['한 줄 설명 (선택)','Short note (optional)','Nota breve (opcional)'],portNone:['아직 등록된 진학 실적이 없습니다.','No placements yet.','Aún no hay fichajes.'],reqPort:['선수 이름과 진학한 학교는 꼭 입력해 주세요.','Player name and school are required.','El nombre y la universidad son obligatorios.'],sStars:['별표 많은 순','Most starred','Más favoritos'],sPick:['SUMMIT 23 추천순','SUMMIT 23 picks first','Recomendados primero'],pickTag:['SUMMIT 23 추천','SUMMIT 23 pick','Recomendado'],fPick:['추천 순위 (1이 맨 위, 비우면 추천 아님)','Pick rank (1 = top, empty = not a pick)','Orden de recomendación (1 = primero)'],fStatus:['계약 상태','Status','Estado'],doneTag:['계약 완료','Signed','Fichado'],doneNote:['이 선수는 계약이 완료되어 프로필만 볼 수 있습니다. 별표와 문의는 받지 않습니다.','This player has signed. The profile is shown for reference only; starring and inquiries are closed.','Este jugador ya ha fichado. El perfil es solo de consulta; no se aceptan favoritos ni consultas.'],markDone:['계약 완료 처리','Mark as signed','Marcar como fichado'],unDone:['계약 완료 해제','Undo signed','Quitar fichado'],starsN:['감독 {n}명이 별표','Starred by {n} coaches','{n} entrenadores lo marcaron'],fVideos:['하이라이트 영상 (여러 개 가능)','Highlight videos','Vídeos de highlights'],fFulls:['풀경기 영상 (여러 개 가능)','Full match videos','Partidos completos'],vLabel:['영상 이름 (예: CAM, 2025 시즌)','Label (e.g. CAM, 2025 season)','Nombre (p. ej. CAM, temporada 2025)'],vUrl:['영상 주소 (https://)','Video link (https://)','Enlace del vídeo (https://)'],vAdd:['+ 영상 추가','+ Add video','+ Añadir vídeo'],vDel:['이 영상 빼기','Remove this video','Quitar este vídeo'],kick:['탈퇴시키기','Remove','Expulsar'],delRec:['기록 삭제','Delete record','Eliminar registro'],delRecSure:['정말 삭제','Confirm delete','Confirmar'],kickSure:['정말 탈퇴 (다시 못 들어옴)','Confirm removal','Confirmar expulsión'],kicked:['탈퇴시켰습니다.','Removed.','Expulsado.'],blockedTitle:['탈퇴시킨 사람','Removed people','Personas expulsadas'],unblock:['다시 허용','Allow again','Permitir de nuevo'],unblocked:['다시 들어올 수 있게 했습니다.','Access restored.','Acceso restablecido.'],blockedMsg:['이 사이트를 더 이상 이용할 수 없습니다. 문의: {m}','You no longer have access to this site. Contact: {m}','Ya no tienes acceso a este sitio. Contacto: {m}'],needSql:['이 기능은 Supabase에서 추가 설정을 한 번 실행해야 동작합니다.','This needs one extra database step in Supabase first.','Esto requiere un paso adicional en Supabase.'],fBudgetFlex:['예산 협의 가능 여부','Is the budget flexible?','¿Presupuesto flexible?'],flex:['협의 가능','Flexible','Flexible'],logout:['로그아웃','Sign out','Cerrar sesión'],
+navPeople:['감독','Coaches','Entrenadores'],roleHead:['감독','Head coach','Entrenador'],roleAsst:['코치','Assistant coach','Asistente'],roleStaff:['관리자','Staff','Personal'],gTitleHead:['감독 로그인','Head coach sign-in','Acceso de entrenadores'],gTitleAsst:['코치 로그인','Assistant coach sign-in','Acceso de asistentes'],navPort:['포트폴리오','Portfolio','Portafolio'],poLogo:['학교 로고 이미지 주소 (https://, 선택)','School logo image link (https://, optional)','Enlace del logo (https://, opcional)'],pOther:['기타','Other','Otros'],portTitle:['SUMMIT 23 진학 실적','SUMMIT 23 placements','Fichajes de SUMMIT 23'],portSub:['SUMMIT 23을 통해 미국 대학에 진학한 선수들입니다.','Players placed at US colleges through SUMMIT 23.','Jugadores colocados en universidades de EE. UU. a través de SUMMIT 23.'],pPlayers:['진학 선수','Players placed','Jugadores colocados'],pSchools:['학교 · 팀','Schools & teams','Universidades y equipos'],addPort:['진학 실적 추가','Add placement','Añadir fichaje'],portForm:['진학 실적','Placement','Fichaje'],poName:['선수 이름','Player name','Nombre del jugador'],poSchool:['진학한 학교','School joined','Universidad'],poYear:['진학 연도','Year','Año'],poFrom:['이전 소속 (선택)','Previous team (optional)','Equipo anterior (opcional)'],poFromEn:['이전 소속 영문 표기 (선택)','Previous team in English (optional)','Equipo anterior en inglés (opcional)'],poNoteEn:['한 줄 설명 영어 (선택)','Short note in English (optional)','Nota breve en inglés (opcional)'],poNoteEs:['한 줄 설명 스페인어 (선택)','Short note in Spanish (optional)','Nota breve en español (opcional)'],poNote:['한 줄 설명 (선택)','Short note (optional)','Nota breve (opcional)'],portNone:['아직 등록된 진학 실적이 없습니다.','No placements yet.','Aún no hay fichajes.'],reqPort:['선수 이름과 진학한 학교는 꼭 입력해 주세요.','Player name and school are required.','El nombre y la universidad son obligatorios.'],sStars:['별표 많은 순','Most starred','Más favoritos'],sPick:['SUMMIT 23 추천순','SUMMIT 23 picks first','Recomendados primero'],pickTag:['SUMMIT 23 추천','SUMMIT 23 pick','Recomendado'],fPick:['추천 순위 (1이 맨 위, 비우면 추천 아님)','Pick rank (1 = top, empty = not a pick)','Orden de recomendación (1 = primero)'],fStatus:['계약 상태','Status','Estado'],doneTag:['계약 완료','Signed','Fichado'],doneNote:['이 선수는 계약이 완료되어 프로필만 볼 수 있습니다. 별표와 문의는 받지 않습니다.','This player has signed. The profile is shown for reference only; starring and inquiries are closed.','Este jugador ya ha fichado. El perfil es solo de consulta; no se aceptan favoritos ni consultas.'],markDone:['계약 완료 처리','Mark as signed','Marcar como fichado'],unDone:['계약 완료 해제','Undo signed','Quitar fichado'],starsN:['감독 {n}명이 별표','Starred by {n} coaches','{n} entrenadores lo marcaron'],fVideos:['하이라이트 영상 (여러 개 가능)','Highlight videos','Vídeos de highlights'],fFulls:['풀경기 영상 (여러 개 가능)','Full match videos','Partidos completos'],vLabel:['영상 이름 (예: CAM, 2025 시즌)','Label (e.g. CAM, 2025 season)','Nombre (p. ej. CAM, temporada 2025)'],vUrl:['영상 주소 (https://)','Video link (https://)','Enlace del vídeo (https://)'],vAdd:['+ 영상 추가','+ Add video','+ Añadir vídeo'],vDel:['이 영상 빼기','Remove this video','Quitar este vídeo'],kick:['탈퇴시키기','Remove','Expulsar'],delRec:['기록 삭제','Delete record','Eliminar registro'],delRecSure:['정말 삭제','Confirm delete','Confirmar'],kickSure:['정말 탈퇴 (다시 못 들어옴)','Confirm removal','Confirmar expulsión'],kicked:['탈퇴시켰습니다.','Removed.','Expulsado.'],blockedTitle:['탈퇴시킨 사람','Removed people','Personas expulsadas'],unblock:['다시 허용','Allow again','Permitir de nuevo'],unblocked:['다시 들어올 수 있게 했습니다.','Access restored.','Acceso restablecido.'],blockedMsg:['이 사이트를 더 이상 이용할 수 없습니다. 문의: {m}','You no longer have access to this site. Contact: {m}','Ya no tienes acceso a este sitio. Contacto: {m}'],needSql:['이 기능은 Supabase에서 추가 설정을 한 번 실행해야 동작합니다.','This needs one extra database step in Supabase first.','Esto requiere un paso adicional en Supabase.'],fBudgetFlex:['예산 협의 가능 여부','Is the budget flexible?','¿Presupuesto flexible?'],flex:['협의 가능','Flexible','Flexible'],logout:['로그아웃','Sign out','Cerrar sesión'],
 gTitle:['들어가기 전에 알려 주세요','Tell us who you are','Cuéntanos quién eres'],gSub:['선수 프로필을 보려면 아래 정보를 적어 주세요.','Enter your details to view the player profiles.','Introduce tus datos para ver los perfiles de jugadores.'],
 gName:['이름','Full name','Nombre completo'],gSchool:['학교 / 팀 이름','School / team','Universidad / equipo'],gPhone:['전화번호','Phone number','Teléfono'],gEmail:['이메일','Email','Correo electrónico'],
 gGo:['들어가기','Continue','Continuar'],gSend:['이메일로 로그인 링크 받기','Email me a sign-in link','Enviarme un enlace de acceso'],
@@ -498,35 +502,36 @@ async function savePort(btn){
 }
 
 /* ---------- 들어가기 화면 ---------- */
+let gateRole='head';
+const gateTabs=()=>user?'':`<div class="gtabs" role="tablist"><button type="button" data-gate="coach" data-role="head" aria-pressed="${gate==='coach'&&gateRole==='head'}">${t('roleHead')}</button><button type="button" data-gate="coach" data-role="asst" aria-pressed="${gate==='coach'&&gateRole==='asst'}">${t('roleAsst')}</button><button type="button" data-gate="admin" aria-pressed="${gate==='admin'}">${t('roleStaff')}</button></div>`;
 function gateHtml(){
   if(!sb)return `<h2>SUMMIT 23</h2><p class="err">${t('setup')}</p>`;
   if(gate==='blocked')return `<h2>SUMMIT 23</h2><p>${esc(t('blockedMsg',{m:MAIL}))}</p>`;
   if(gate==='sent')return `<h2>${t('gTitle')}</h2><p>${esc(gateMsg)}</p><p><button class="link" type="button" data-gate="coach">${t('gBack')}</button></p>`;
-  if(gate==='admin')return `<h2>${t('gAdmin')}</h2><form id="adminForm" autocomplete="on">
+  if(gate==='admin')return `${gateTabs()}<h2>${t('gAdmin')}</h2><form id="adminForm" autocomplete="on">
 <div class="f"><label for="aEmail">${t('gEmail')}</label><input id="aEmail" type="text" inputmode="email" autocomplete="username"></div>
 <div class="f"><label for="aPw">${t('gPw')}</label><input id="aPw" type="password" autocomplete="current-password" style="padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg)"></div>
-${gateErr?`<p class="err">${esc(gateErr)}</p>`:''}<button class="btn" type="submit">${t('gLogin')}</button></form>
-<p style="margin:14px 0 0"><button class="link" type="button" data-gate="coach">${t('gBack')}</button></p>`;
+${gateErr?`<p class="err">${esc(gateErr)}</p>`:''}<button class="btn" type="submit">${t('gLogin')}</button></form>`;
   const m=me||{};
-  return `<h2>${t('gTitle')}</h2><p class="hint">${t('gSub')}</p><form id="gateForm">
+  return `${gateTabs()}<h2>${t(gateRole==='asst'?'gTitleAsst':'gTitleHead')}</h2><p class="hint">${t('gSub')}</p><form id="gateForm">
 <div class="f"><label for="gName">${t('gName')}</label><input id="gName" type="text" autocomplete="name" value="${esc(m.name)}"></div>
 <div class="f"><label for="gSchool">${t('gSchool')}</label><input id="gSchool" type="text" autocomplete="organization" value="${esc(m.school)}"></div>
 <div class="f"><label for="gPhone">${t('gPhone')}</label><input id="gPhone" type="text" inputmode="tel" autocomplete="tel" value="${esc(m.phone)}"></div>
 <div class="f"><label for="gEmail">${t('gEmail')}</label><input id="gEmail" type="text" inputmode="email" autocomplete="email" value="${esc(m.email)}"></div>
 ${gateErr?`<p class="err">${esc(gateErr)}</p>`:''}<button class="btn" type="submit">${t(LINK_MODE&&!user?'gSend':'gGo')}</button></form>
-${user?'':`<p style="margin:14px 0 0"><button class="link" type="button" data-gate="admin">${t('gAdmin')}</button></p>`}`;
+`;
 }
 async function submitGate(){
-  const v=id=>$(id).value.trim(),p={name:v('gName'),school:v('gSchool'),phone:v('gPhone'),email:v('gEmail')};
+  const v=id=>$(id).value.trim(),p={name:v('gName'),school:v('gSchool'),phone:v('gPhone'),email:v('gEmail'),role:gateRole};
   if(!p.name||!p.school||!p.phone||!/^\S+@\S+\.\S+$/.test(p.email)){gateErr=t('gReq');return render()}
   gateErr='';try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}
   if(user)return enter(user);
   if(LINK_MODE){
-    const {error}=await sb.auth.signInWithOtp({email:p.email,options:{emailRedirectTo:HERE+location.search,data:{name:p.name,school:p.school,phone:p.phone}}});
+    const {error}=await sb.auth.signInWithOtp({email:p.email,options:{emailRedirectTo:HERE+location.search,data:{name:p.name,school:p.school,phone:p.phone,role:p.role}}});
     if(error){gateErr=t('gErr',{m:error.message});return render()}
     gate='sent';gateMsg=t('gSent',{e:p.email});return render();
   }
-  const {data,error}=await sb.auth.signInAnonymously({options:{data:{name:p.name,school:p.school,phone:p.phone,contact_email:p.email}}});
+  const {data,error}=await sb.auth.signInAnonymously({options:{data:{name:p.name,school:p.school,phone:p.phone,contact_email:p.email,role:p.role}}});
   if(error||!data.user){gateErr=t('gErr',{m:error?error.message:'?'});return render()}
   enter(data.user);
 }
@@ -544,9 +549,12 @@ async function enter(u){
   const got=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();
   let pend=null;try{pend=JSON.parse(localStorage.getItem(PKEY)||'null')}catch(e){}
   const old=got.data||{},md=u.user_metadata||{},pick=k=>(pend&&pend[k])||old[k]||md[k]||'';
-  me={id:u.id,name:pick('name'),school:pick('school'),phone:pick('phone'),email:u.email||(pend&&pend.email)||old.email||md.contact_email||''};
+  me={id:u.id,name:pick('name'),school:pick('school'),phone:pick('phone'),email:u.email||(pend&&pend.email)||old.email||md.contact_email||'',role:isAdmin?'staff':(pick('role')==='asst'?'asst':'head')};
   if(!isAdmin&&!(me.name&&me.school&&me.phone&&me.email)){gate='coach';return render()}
-  await sb.from('profiles').upsert({...me,last_seen:new Date().toISOString()});
+  { // role 칸이 아직 없는 저장소에서도 들어올 수 있게, 실패하면 role 없이 한 번 더 저장한다
+    const now=new Date().toISOString(),r=await sb.from('profiles').upsert({...me,last_seen:now});
+    if(r.error){const {role,...rest}=me;await sb.from('profiles').upsert({...rest,last_seen:now})}
+  }
   try{localStorage.removeItem(PKEY)}catch(e){}
   if(!isAdmin)sb.from('visits').insert({share_id:share||null}).then(()=>{});
   render();await loadAll();
@@ -626,10 +634,10 @@ function render(){
   }
   if(isAdmin){
     $('linkList').innerHTML=SH.length?SH.map(x=>`<div class="lrow"><div><b>${esc(x.coach||'–')}</b>${x.team?' · '+esc(x.team):''}${x.division?' · '+esc(x.division):''} <span class="hint">· ${esc(when(x.created))}</span>${arr(x.positions).length?`<div class="needs" style="margin:4px 0">${arr(x.positions).map(q=>`<span class="badge main">${esc(q)}</span>`).join('')}</div>`:''}<div class="hint">${arr(x.players).length} ${t('count')}: ${arr(x.players).map(p=>esc(nm(p))+' ('+esc(p&&p.main)+')').join(', ')}</div>${x.contact.phone||x.contact.email?`<div class="hint">${esc([x.contact.phone,x.contact.email].filter(Boolean).join(' · '))}</div>`:''}${x.note?`<div class="hint">${esc(x.note)}</div>`:''}</div><div class="acts"><button class="btn ghost" type="button" data-copylink="${esc(x.id)}">${t('copyLink')}</button><button class="link" type="button" data-dellink="${esc(x.id)}" style="color:var(--bad)">${t('delLink')}</button></div></div>`).join(''):`<p class="hint" style="padding:10px 0">${t('noLinks')}</p>`;
-    const coaches=PR.filter(p=>p.id!==user.id);
+    const coaches=PR.filter(p=>p.id!==user.id&&p.role!=='staff'&&(p.name||p.school));
     $('peopleList').innerHTML=coaches.length?coaches.map(c=>{
       const vs=VI.filter(v=>v.user_id===c.id),links=[...new Set(vs.map(v=>v.share_id).filter(Boolean))].map(id=>SH.find(x=>x.id===id)).filter(Boolean),favs=FA.filter(f=>f.user_id===c.id).map(f=>pById(f.player_id)).filter(Boolean);
-      return `<div class="prow2 lrow" style="align-items:flex-start"><div><div><b>${esc(c.name||'–')}</b> · ${esc(c.school||'–')}</div><div class="hint">${esc([c.phone,c.email].filter(Boolean).join(' · '))}</div>
+      return `<div class="prow2 lrow" style="align-items:flex-start"><div><div><b>${esc(c.name||'–')}</b> <span class="lg">${t(c.role==='asst'?'roleAsst':'roleHead')}</span> · ${esc(c.school||'–')}</div><div class="hint">${esc([c.phone,c.email].filter(Boolean).join(' · '))}</div>
 <div class="hint">${t('pJoined')} ${esc(when(c.created_at))} · ${t('pSeen')} ${esc(when(c.last_seen))} · ${esc(t('pVisits',{n:vs.length}))}</div>
 ${links.length?`<div class="hint">${t('pLinks')}: ${links.map(x=>esc([x.coach,x.team].filter(Boolean).join(' / ')||x.id)).join(', ')}</div>`:''}
 ${favs.length?`<div style="font-size:13px;margin-top:2px">★ ${t('pFavs')}: ${favs.map(p=>esc(nm(p))+' ('+esc(p.main)+')').join(', ')}</div>`:''}</div><div class="acts"><button class="link" type="button" data-delrec="${esc(c.id)}">${t('delRec')}</button><button class="link" type="button" data-kick="${esc(c.id)}" style="color:var(--bad)">${t('kick')}</button></div></div>`}).join(''):`<p class="hint" style="padding:10px 0">${t('pNone')}</p>`;
@@ -760,7 +768,7 @@ document.addEventListener('click',async e=>{
   if(d.pdiv){pdiv=d.pdiv;return render()}
   if(d.pos)tog(s.pos,d.pos);
   else if('div' in d)s.div=d.div;
-  else if(d.gate){gate=d.gate;gateErr=''}
+  else if(d.gate){gate=d.gate;if(d.role)gateRole=d.role;gateErr=''}
   else if(d.seltoggle){tog(s.sel,d.seltoggle);if(!s.sel.length)s.showCmp=false}
   else if(d.lang)li=LANGS.indexOf(d.lang);
   else if(b.id==='logout'){await sb.auth.signOut();user=null;me=null;isAdmin=false;PL=null;gate='coach';s.saved=[];s.sel=[]}
