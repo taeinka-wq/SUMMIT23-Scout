@@ -318,7 +318,7 @@ team:{M:T.teamM,F:T.teamF},
 lang:{en:'English',es:'Español',ko:'한국어'}
 };
 Object.assign(T,{
-navPeople:['감독','Coaches','Entrenadores'],kick:['탈퇴시키기','Remove','Expulsar'],kickSure:['정말 탈퇴 (다시 못 들어옴)','Confirm removal','Confirmar expulsión'],kicked:['탈퇴시켰습니다.','Removed.','Expulsado.'],blockedTitle:['탈퇴시킨 사람','Removed people','Personas expulsadas'],unblock:['다시 허용','Allow again','Permitir de nuevo'],unblocked:['다시 들어올 수 있게 했습니다.','Access restored.','Acceso restablecido.'],blockedMsg:['이 사이트를 더 이상 이용할 수 없습니다. 문의: {m}','You no longer have access to this site. Contact: {m}','Ya no tienes acceso a este sitio. Contacto: {m}'],needSql:['이 기능은 Supabase에서 추가 설정을 한 번 실행해야 동작합니다.','This needs one extra database step in Supabase first.','Esto requiere un paso adicional en Supabase.'],fBudgetFlex:['예산 협의 가능 여부','Is the budget flexible?','¿Presupuesto flexible?'],flex:['협의 가능','Flexible','Flexible'],logout:['로그아웃','Sign out','Cerrar sesión'],
+navPeople:['감독','Coaches','Entrenadores'],kick:['탈퇴시키기','Remove','Expulsar'],delRec:['기록 삭제','Delete record','Eliminar registro'],delRecSure:['정말 삭제','Confirm delete','Confirmar'],kickSure:['정말 탈퇴 (다시 못 들어옴)','Confirm removal','Confirmar expulsión'],kicked:['탈퇴시켰습니다.','Removed.','Expulsado.'],blockedTitle:['탈퇴시킨 사람','Removed people','Personas expulsadas'],unblock:['다시 허용','Allow again','Permitir de nuevo'],unblocked:['다시 들어올 수 있게 했습니다.','Access restored.','Acceso restablecido.'],blockedMsg:['이 사이트를 더 이상 이용할 수 없습니다. 문의: {m}','You no longer have access to this site. Contact: {m}','Ya no tienes acceso a este sitio. Contacto: {m}'],needSql:['이 기능은 Supabase에서 추가 설정을 한 번 실행해야 동작합니다.','This needs one extra database step in Supabase first.','Esto requiere un paso adicional en Supabase.'],fBudgetFlex:['예산 협의 가능 여부','Is the budget flexible?','¿Presupuesto flexible?'],flex:['협의 가능','Flexible','Flexible'],logout:['로그아웃','Sign out','Cerrar sesión'],
 gTitle:['들어가기 전에 알려 주세요','Tell us who you are','Cuéntanos quién eres'],gSub:['선수 프로필을 보려면 아래 정보를 적어 주세요.','Enter your details to view the player profiles.','Introduce tus datos para ver los perfiles de jugadores.'],
 gName:['이름','Full name','Nombre completo'],gSchool:['학교 / 팀 이름','School / team','Universidad / equipo'],gPhone:['전화번호','Phone number','Teléfono'],gEmail:['이메일','Email','Correo electrónico'],
 gGo:['들어가기','Continue','Continuar'],gSend:['이메일로 로그인 링크 받기','Email me a sign-in link','Enviarme un enlace de acceso'],
@@ -529,7 +529,7 @@ function render(){
       return `<div class="prow2 lrow" style="align-items:flex-start"><div><div><b>${esc(c.name||'–')}</b> · ${esc(c.school||'–')}</div><div class="hint">${esc([c.phone,c.email].filter(Boolean).join(' · '))}</div>
 <div class="hint">${t('pJoined')} ${esc(when(c.created_at))} · ${t('pSeen')} ${esc(when(c.last_seen))} · ${esc(t('pVisits',{n:vs.length}))}</div>
 ${links.length?`<div class="hint">${t('pLinks')}: ${links.map(x=>esc([x.coach,x.team].filter(Boolean).join(' / ')||x.id)).join(', ')}</div>`:''}
-${favs.length?`<div style="font-size:13px;margin-top:2px">★ ${t('pFavs')}: ${favs.map(p=>esc(nm(p))+' ('+esc(p.main)+')').join(', ')}</div>`:''}</div><button class="link" type="button" data-kick="${esc(c.id)}" style="color:var(--bad)">${t('kick')}</button></div>`}).join(''):`<p class="hint" style="padding:10px 0">${t('pNone')}</p>`;
+${favs.length?`<div style="font-size:13px;margin-top:2px">★ ${t('pFavs')}: ${favs.map(p=>esc(nm(p))+' ('+esc(p.main)+')').join(', ')}</div>`:''}</div><div class="acts"><button class="link" type="button" data-delrec="${esc(c.id)}">${t('delRec')}</button><button class="link" type="button" data-kick="${esc(c.id)}" style="color:var(--bad)">${t('kick')}</button></div></div>`}).join(''):`<p class="hint" style="padding:10px 0">${t('pNone')}</p>`;
     $('blockedBox').hidden=!BL.length;
     $('blockedList').innerHTML=BL.map(c=>`<div class="lrow"><div><b>${esc(c.name||'–')}</b> · ${esc(c.school||'–')}<div class="hint">${esc([c.phone,c.email].filter(Boolean).join(' · '))} · ${esc(when(c.created_at))}</div></div><button class="btn ghost" type="button" data-unblock="${esc(c.user_id)}">${t('unblock')}</button></div>`).join('');
   }
@@ -673,6 +673,14 @@ document.addEventListener('click',async e=>{
     if(error){b.disabled=false;return toast(t('needSql')+' ('+error.message+')')}
     await sb.from('favorites').delete().eq('user_id',c.id);await sb.from('visits').delete().eq('user_id',c.id);await sb.from('profiles').delete().eq('id',c.id);
     toast(t('kicked'));await loadAdmin();
+  }
+  else if(d.delrec){
+    if(!d.armed){d.armed='1';b.textContent=t('delRecSure');return}
+    b.disabled=true;
+    await sb.from('favorites').delete().eq('user_id',d.delrec);await sb.from('visits').delete().eq('user_id',d.delrec);
+    const {error}=await sb.from('profiles').delete().eq('id',d.delrec);
+    if(error){b.disabled=false;return toast(t('noPerm',{m:error.message}))}
+    toast(t('deleted'));await loadAdmin();
   }
   else if(d.unblock){b.disabled=true;const {error}=await sb.from('blocked').delete().eq('user_id',d.unblock);if(error){b.disabled=false;return toast(t('noPerm',{m:error.message}))}toast(t('unblocked'));await loadAdmin()}
   else if(b.id==='linkMake')return makeLink(b);
