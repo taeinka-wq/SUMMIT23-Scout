@@ -139,3 +139,11 @@ grant select, insert, update, delete on public.blocked to authenticated;
 grant delete on public.visits to authenticated;
 revoke all on function public.is_blocked() from public;
 grant execute on function public.is_blocked() to authenticated;
+
+-- 9) 별표 수: 누가 눌렀는지는 숨기고, 선수별 합계만 로그인한 사람에게 알려 줍니다.
+create or replace function public.star_counts()
+returns table (player_id text, stars bigint) language sql stable security definer set search_path = public as $$
+  select f.player_id, count(*) from public.favorites f group by f.player_id;
+$$;
+revoke all on function public.star_counts() from public;
+grant execute on function public.star_counts() to authenticated;
