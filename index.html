@@ -347,7 +347,7 @@ org:{juco:['전문대 (JUCO)','Junior college (JUCO)','Junior college (JUCO)'],h
 track:{juco:['NJCAA (2년제)','NJCAA (2-year)','NJCAA (2 años)'],four:['NCAA/NAIA (4년제)','NCAA/NAIA (4-year)','NCAA/NAIA (4 años)'],any:['NJCAA · NCAA/NAIA 모두','NJCAA or NCAA/NAIA','NJCAA o NCAA/NAIA']},
 eligYears:{'5':yr(5),'4':yr(4),'3':yr(3),'2':yr(2),'1':yr(1)},
 termS:{S:['봄학기','Spring','Primavera'],F:['가을학기','Fall','Otoño']},
-division:{'NCAA D1':'NCAA D1','NCAA D2':'NCAA D2','NCAA D3':'NCAA D3','NAIA':'NAIA','NJCAA D1':'NJCAA D1','NJCAA D2':'NJCAA D2','NJCAA D3':'NJCAA D3','NJCAA':'NJCAA','JUCO':['2년제 대학 (CCCAA 등)','Junior College (CCCAA and other)','Junior College (CCCAA y otros)'],'Prep':['프렙 스쿨 (Prep School)','Prep School','Prep School'],'Pro':['프로','Professional','Profesional']},
+division:{'NCAA D1':'NCAA D1','NCAA D2':'NCAA D2','NCAA D3':'NCAA D3','NAIA':'NAIA','NJCAA D1':'NJCAA D1','NJCAA D2':'NJCAA D2','NJCAA D3':'NJCAA D3','NJCAA':'NJCAA','JUCO':['CCCAA (캘리포니아 2년제)','CCCAA (California junior colleges)','CCCAA (junior colleges de California)'],'Prep':['프렙 스쿨 (Prep School)','Prep School','Prep School'],'Pro':['프로','Professional','Profesional']},
 team:{M:T.teamM,F:T.teamF},
 lang:{en:'English',es:'Español',ko:'한국어'}
 };
@@ -403,7 +403,19 @@ const vlist=(p,k,old)=>{const a=arr(p[k]).filter(x=>x&&link(x.url));return a.len
 const vidsOf=p=>vlist(p,'videos','video'),fullsOf=p=>vlist(p,'fulls','full');
 const vlinks=(p,cls)=>vidsOf(p).map(v=>`<a class="${cls}" href="${esc(v.url)}" target="_blank" rel="noopener">▶ ${t('video')}${v.label?' · '+esc(v.label):''}</a>`).join('')+fullsOf(p).map(v=>`<a class="${cls}" href="${esc(v.url)}" target="_blank" rel="noopener">▶ ${t('full')}${v.label?' · '+esc(v.label):''}</a>`).join('');
 const LG={juco:'NJCAA',four:'NCAA/NAIA',any:'NJCAA · NCAA/NAIA'};
-const nm=(p,i=li)=>p?(i===0?(p.name||p.nameEn||''):(p.nameEn||p.name||'')):'';
+/* 한글 이름 → 영문 표기 (영문 이름 칸이 비어 있을 때만 쓴다) */
+const SUR={김:'Kim',이:'Lee',박:'Park',최:'Choi',정:'Jung',강:'Kang',조:'Cho',윤:'Yoon',장:'Jang',임:'Lim',한:'Han',오:'Oh',서:'Seo',신:'Shin',권:'Kwon',황:'Hwang',안:'Ahn',송:'Song',류:'Ryu',유:'Yoo',전:'Jeon',홍:'Hong',고:'Ko',문:'Moon',양:'Yang',손:'Son',배:'Bae',백:'Baek',허:'Heo',남:'Nam',심:'Shim',노:'Noh',하:'Ha',곽:'Kwak',성:'Sung',차:'Cha',주:'Joo',우:'Woo',구:'Koo',민:'Min',나:'Na',진:'Jin',지:'Ji',엄:'Um',채:'Chae',원:'Won',천:'Cheon',방:'Bang',공:'Kong',현:'Hyun',함:'Ham',변:'Byun',염:'Yeom',여:'Yeo',추:'Choo',도:'Do',소:'So',석:'Seok',선:'Sun',설:'Seol',마:'Ma',길:'Gil',연:'Yeon',위:'Wi',표:'Pyo',명:'Myung',기:'Ki',반:'Ban',라:'Ra',왕:'Wang',금:'Keum',옥:'Ok',육:'Yook',인:'In',맹:'Maeng',제:'Je',모:'Mo',탁:'Tak',국:'Kook',어:'Eo',은:'Eun',편:'Pyeon',용:'Yong',시:'Si',남궁:'Namgung',황보:'Hwangbo',제갈:'Jegal',선우:'Sunwoo',독고:'Dokgo'};
+const R_I=['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'],R_V=['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'],R_F=['','k','k','k','n','n','n','t','l','k','m','l','l','l','p','l','m','p','p','t','t','ng','t','t','k','t','p','t'];
+const romSyl=ch=>{const c=ch.charCodeAt(0)-0xAC00;return c<0||c>11171?ch:R_I[Math.floor(c/588)]+R_V[Math.floor(c%588/28)]+R_F[c%28]};
+const GIV={우:'woo',희:'hee',웅:'woong',욱:'wook',윤:'yoon',훈:'hoon',혁:'hyuk',순:'soon',현:'hyun',영:'young',성:'sung',정:'jung',경:'kyung',병:'byung',명:'myung',형:'hyung',수:'soo',규:'kyu',기:'ki',광:'kwang',근:'keun',구:'koo',강:'kang',국:'kook',선:'sun'};
+function romName(n){
+  n=String(n||'').trim();if(!/^[가-힣]{2,5}$/.test(n))return n;
+  const k=SUR[n.slice(0,2)]&&n.length>2?2:1,sur=SUR[n.slice(0,k)]||romSyl(n.slice(0,k));
+  const g=[...n.slice(k)].map(c=>GIV[c]||romSyl(c)).join('');
+  const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+  return cap(g)+' '+cap(sur);
+}
+const nm=(p,i=li)=>p?(i===0?(p.name||p.nameEn||''):(p.nameEn||romName(p.name)||'')):'';
 function toast(m){const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,4000)}
 const players=()=>PL;
 const pById=id=>(PL||[]).find(p=>p.id===id);
@@ -444,7 +456,7 @@ async function loadPort(){
   PO=(r.data||[]).map(x=>({...x.data,id:x.id,created:x.created_at}));
 }
 const DIVO=['NCAA D1','NCAA D2','NCAA D3','NAIA','NJCAA D1','NJCAA D2','NJCAA D3','NJCAA','JUCO','Prep','Pro'];
-const PGROUPS=[['NCAA',['NCAA D1','NCAA D2','NCAA D3']],['NAIA',['NAIA']],['NJCAA',['NJCAA D1','NJCAA D2','NJCAA D3','NJCAA']],['JUCO',['JUCO']],['Prep',['Prep']],['Pro',['Pro']],['',['']]];
+const PGROUPS=[['NCAA',['NCAA D1','NCAA D2','NCAA D3']],['NAIA',['NAIA']],['NJCAA',['NJCAA D1','NJCAA D2','NJCAA D3','JUCO','NJCAA']],['Prep',['Prep']],['Pro',['Pro']],['',['']]];
 const PALWAYS=['NCAA','NJCAA','Prep','Pro','NCAA D1','NCAA D2','NCAA D3','NJCAA D1','NJCAA D2','NJCAA D3'];
 const PSHORT={JUCO:['CCCAA 등','CCCAA & other','CCCAA y otros'],Prep:['프렙 스쿨','Prep School','Prep School'],Pro:['프로','Pro','Pro']};
 let pgrp=null,pdiv=null;
@@ -458,7 +470,7 @@ function portHtml(edit){
   if(!g[1].includes(pdiv)||!cnt(pdiv))pdiv=g[1].find(d=>cnt(d))??g[1][0];
   const top=PGROUPS.map(x=>{const n=gcnt(x),k=x[0];if(!n&&!PALWAYS.includes(k))return '';const l=k?(PSHORT[k]?PSHORT[k][li]:k):t('pOther');return `<button class="ptab" type="button" data-pgrp="${esc(k||'other')}" aria-pressed="${k===pgrp}" ${n?'':'disabled'}>${esc(l)}<small>${n}</small></button>`}).join('');
   const subs=g[1].filter(d=>cnt(d)||(d!==g[0]&&PALWAYS.includes(d)));
-  const sub=subs.length>1?`<div class="ptabs sub">${subs.map(d=>{const n=cnt(d),l=d===g[0]?t('pOther'):d.replace(g[0]+' ','');return `<button class="ptab" type="button" data-pdiv="${esc(d)}" aria-pressed="${d===pdiv}" ${n?'':'disabled'}>${esc(l)}<small>${n}</small></button>`}).join('')}</div>`:'';
+  const sub=subs.length>1?`<div class="ptabs sub">${subs.map(d=>{const n=cnt(d),l=d===g[0]?t('pOther'):d==='JUCO'?'CCCAA':d.replace(g[0]+' ','');return `<button class="ptab" type="button" data-pdiv="${esc(d)}" aria-pressed="${d===pdiv}" ${n?'':'disabled'}>${esc(l)}<small>${n}</small></button>`}).join('')}</div>`:'';
   const item=x=>{const lg=link(x.logo);return `<div class="panel pitem"><div class="plogo" aria-hidden="true">${esc(String(x.school||'?').trim()[0]||'?')}${lg?`<img src="${esc(lg)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="pbody"><div class="psch">${esc(x.school)}${has(x.year)?`<span class="lg">${esc(x.year)}</span>`:''}</div><div>${esc(nm(x))}</div>${x.from||x.fromEn?`<div class="hint">${t('prev')}: ${esc(li===0?(x.from||x.fromEn):(x.fromEn||x.from))}</div>`:''}${x.note?`<div class="hint">${esc(x.note)}</div>`:''}${edit?`<div><button class="link w" type="button" data-editpo="${esc(x.id)}" style="padding-left:0">${t('edit')}</button></div>`:''}</div></div>`};
   const rows=PO.filter(x=>inDiv(x,pdiv)).sort((a,b)=>(+b.year||0)-(+a.year||0)||String(a.school).localeCompare(String(b.school)));
   return `<div class="pstat"><div><b>${PO.length}</b><span>${t('pPlayers')}</span></div><div><b>${schools}</b><span>${t('pSchools')}</span></div></div>`+
