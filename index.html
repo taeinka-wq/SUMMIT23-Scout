@@ -234,6 +234,10 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <section id="v-people" hidden>
   <div class="chd"><div><h2 data-t="peopleTitle">가입한 감독 · 코치</h2><p class="hint" data-t="peopleSub"></p></div></div>
   <div class="panel" id="peopleList" style="padding:6px 14px"></div>
+  <div id="blockedBox" hidden>
+    <div class="chd" style="margin-top:24px"><h2 data-t="blockedTitle">탈퇴시킨 사람</h2></div>
+    <div class="panel" id="blockedList" style="padding:6px 14px"></div>
+  </div>
 </section>
 <section id="v-records" hidden>
   <div class="chd"><div><h2 data-t="links">보낸 기록</h2><p class="hint" data-t="linksSub"></p></div></div>
@@ -314,7 +318,7 @@ team:{M:T.teamM,F:T.teamF},
 lang:{en:'English',es:'Español',ko:'한국어'}
 };
 Object.assign(T,{
-navPeople:['감독','Coaches','Entrenadores'],fBudgetFlex:['예산 협의 가능 여부','Is the budget flexible?','¿Presupuesto flexible?'],flex:['협의 가능','Flexible','Flexible'],logout:['로그아웃','Sign out','Cerrar sesión'],
+navPeople:['감독','Coaches','Entrenadores'],kick:['탈퇴시키기','Remove','Expulsar'],kickSure:['정말 탈퇴 (다시 못 들어옴)','Confirm removal','Confirmar expulsión'],kicked:['탈퇴시켰습니다.','Removed.','Expulsado.'],blockedTitle:['탈퇴시킨 사람','Removed people','Personas expulsadas'],unblock:['다시 허용','Allow again','Permitir de nuevo'],unblocked:['다시 들어올 수 있게 했습니다.','Access restored.','Acceso restablecido.'],blockedMsg:['이 사이트를 더 이상 이용할 수 없습니다. 문의: {m}','You no longer have access to this site. Contact: {m}','Ya no tienes acceso a este sitio. Contacto: {m}'],needSql:['이 기능은 Supabase에서 추가 설정을 한 번 실행해야 동작합니다.','This needs one extra database step in Supabase first.','Esto requiere un paso adicional en Supabase.'],fBudgetFlex:['예산 협의 가능 여부','Is the budget flexible?','¿Presupuesto flexible?'],flex:['협의 가능','Flexible','Flexible'],logout:['로그아웃','Sign out','Cerrar sesión'],
 gTitle:['들어가기 전에 알려 주세요','Tell us who you are','Cuéntanos quién eres'],gSub:['선수 프로필을 보려면 아래 정보를 적어 주세요.','Enter your details to view the player profiles.','Introduce tus datos para ver los perfiles de jugadores.'],
 gName:['이름','Full name','Nombre completo'],gSchool:['학교 / 팀 이름','School / team','Universidad / equipo'],gPhone:['전화번호','Phone number','Teléfono'],gEmail:['이메일','Email','Correo electrónico'],
 gGo:['들어가기','Continue','Continuar'],gSend:['이메일로 로그인 링크 받기','Email me a sign-in link','Enviarme un enlace de acceso'],
@@ -337,7 +341,7 @@ const share=(()=>{const m=/^[a-z0-9]{6,40}$/.exec(new URLSearchParams(location.s
 const HERE=location.origin+location.pathname;
 let s={tab:share?'share':'players',pos:[],mainOnly:false,sort:'recent',savedOnly:false,saved:[],sel:[],showCmp:false,div:'',detail:'',dlg:null,form:null,send:null};
 let li=0,user=null,me=null,isAdmin=false,gate='',gateMsg='',gateErr='';
-let PL=null,SH=[],PR=[],VI=[],FA=[],shareDoc=null,shareState='loading';
+let PL=null,SH=[],PR=[],VI=[],FA=[],BL=[],shareDoc=null,shareState='loading';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -396,6 +400,7 @@ ${p.summary?`<p class="sum">${esc(p.summary)}</p>`:''}
 /* ---------- 들어가기 화면 ---------- */
 function gateHtml(){
   if(!sb)return `<h2>SUMMIT 23</h2><p class="err">${t('setup')}</p>`;
+  if(gate==='blocked')return `<h2>SUMMIT 23</h2><p>${esc(t('blockedMsg',{m:MAIL}))}</p>`;
   if(gate==='sent')return `<h2>${t('gTitle')}</h2><p>${esc(gateMsg)}</p><p><button class="link" type="button" data-gate="coach">${t('gBack')}</button></p>`;
   if(gate==='admin')return `<h2>${t('gAdmin')}</h2><form id="adminForm" autocomplete="on">
 <div class="f"><label for="aEmail">${t('gEmail')}</label><input id="aEmail" type="text" inputmode="email" autocomplete="username"></div>
@@ -435,6 +440,7 @@ async function submitAdmin(){
 async function enter(u){
   user=u;gate='';
   const adm=await sb.rpc('is_admin');isAdmin=adm.data===true;
+  if(!isAdmin){const bl=await sb.rpc('is_blocked');if(bl.data===true){gate='blocked';return render()}}
   const got=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();
   let pend=null;try{pend=JSON.parse(localStorage.getItem(PKEY)||'null')}catch(e){}
   const old=got.data||{},md=u.user_metadata||{},pick=k=>(pend&&pend[k])||old[k]||md[k]||'';
@@ -458,6 +464,7 @@ async function loadAdmin(){
   const [sh,pr,vi,fa]=await Promise.all([sb.from('shares').select('*').order('created_at',{ascending:false}),sb.from('profiles').select('*').order('last_seen',{ascending:false}),sb.from('visits').select('*').order('at',{ascending:false}).limit(2000),sb.from('favorites').select('*')]);
   SH=(sh.data||[]).map(r=>({...r.data,contact:r.private||{},id:r.id,created:r.created_at}));
   PR=pr.data||[];VI=vi.data||[];FA=fa.data||[];
+  const bl=await sb.from('blocked').select('*').order('created_at',{ascending:false});BL=bl.data||[];
 }
 
 /* ---------- 화면 그리기 ---------- */
@@ -519,10 +526,12 @@ function render(){
     const coaches=PR.filter(p=>p.id!==user.id);
     $('peopleList').innerHTML=coaches.length?coaches.map(c=>{
       const vs=VI.filter(v=>v.user_id===c.id),links=[...new Set(vs.map(v=>v.share_id).filter(Boolean))].map(id=>SH.find(x=>x.id===id)).filter(Boolean),favs=FA.filter(f=>f.user_id===c.id).map(f=>pById(f.player_id)).filter(Boolean);
-      return `<div class="prow2"><div><b>${esc(c.name||'–')}</b> · ${esc(c.school||'–')}</div><div class="hint">${esc([c.phone,c.email].filter(Boolean).join(' · '))}</div>
+      return `<div class="prow2 lrow" style="align-items:flex-start"><div><div><b>${esc(c.name||'–')}</b> · ${esc(c.school||'–')}</div><div class="hint">${esc([c.phone,c.email].filter(Boolean).join(' · '))}</div>
 <div class="hint">${t('pJoined')} ${esc(when(c.created_at))} · ${t('pSeen')} ${esc(when(c.last_seen))} · ${esc(t('pVisits',{n:vs.length}))}</div>
 ${links.length?`<div class="hint">${t('pLinks')}: ${links.map(x=>esc([x.coach,x.team].filter(Boolean).join(' / ')||x.id)).join(', ')}</div>`:''}
-${favs.length?`<div style="font-size:13px;margin-top:2px">★ ${t('pFavs')}: ${favs.map(p=>esc(nm(p))+' ('+esc(p.main)+')').join(', ')}</div>`:''}</div>`}).join(''):`<p class="hint" style="padding:10px 0">${t('pNone')}</p>`;
+${favs.length?`<div style="font-size:13px;margin-top:2px">★ ${t('pFavs')}: ${favs.map(p=>esc(nm(p))+' ('+esc(p.main)+')').join(', ')}</div>`:''}</div><button class="link" type="button" data-kick="${esc(c.id)}" style="color:var(--bad)">${t('kick')}</button></div>`}).join(''):`<p class="hint" style="padding:10px 0">${t('pNone')}</p>`;
+    $('blockedBox').hidden=!BL.length;
+    $('blockedList').innerHTML=BL.map(c=>`<div class="lrow"><div><b>${esc(c.name||'–')}</b> · ${esc(c.school||'–')}<div class="hint">${esc([c.phone,c.email].filter(Boolean).join(' · '))} · ${esc(when(c.created_at))}</div></div><button class="btn ghost" type="button" data-unblock="${esc(c.user_id)}">${t('unblock')}</button></div>`).join('');
   }
   try{localStorage.setItem(LKEY,LANGS[li])}catch(e){}
 }
@@ -657,6 +666,15 @@ document.addEventListener('click',async e=>{
     if(error){b.disabled=false;return toast(t('noPerm',{m:error.message}))}
     s.sel=s.sel.filter(x=>x!==id);closeDlg();toast(t('deleted'));return loadAll();
   }
+  else if(d.kick){
+    if(!d.armed){d.armed='1';b.textContent=t('kickSure');return}
+    const c=PR.find(x=>x.id===d.kick);if(!c)return;b.disabled=true;
+    const {error}=await sb.from('blocked').upsert({user_id:c.id,name:c.name,school:c.school,phone:c.phone,email:c.email});
+    if(error){b.disabled=false;return toast(t('needSql')+' ('+error.message+')')}
+    await sb.from('favorites').delete().eq('user_id',c.id);await sb.from('visits').delete().eq('user_id',c.id);await sb.from('profiles').delete().eq('id',c.id);
+    toast(t('kicked'));await loadAdmin();
+  }
+  else if(d.unblock){b.disabled=true;const {error}=await sb.from('blocked').delete().eq('user_id',d.unblock);if(error){b.disabled=false;return toast(t('noPerm',{m:error.message}))}toast(t('unblocked'));await loadAdmin()}
   else if(b.id==='linkMake')return makeLink(b);
   else if(b.id==='linkCopy')return copyText($('linkOut').value);
   else if(d.copylink)return copyText(HERE+'?list='+d.copylink);

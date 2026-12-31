@@ -102,3 +102,40 @@ revoke all on function public.is_admin() from public;
 revoke all on function public.get_share(text) from public;
 grant execute on function public.is_admin() to authenticated;
 grant execute on function public.get_share(text) to authenticated;
+
+-- 8) 탈퇴시킨 사람: 관리자가 내보낸 계정은 선수와 추천 목록을 더 볼 수 없습니다.
+create table if not exists public.blocked (
+  user_id uuid primary key,
+  name text, school text, phone text, email text,
+  created_at timestamptz not null default now()
+);
+alter table public.blocked enable row level security;
+drop policy if exists blocked_admin on public.blocked;
+create policy blocked_admin on public.blocked for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create or replace function public.is_blocked()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.blocked where user_id = auth.uid());
+$$;
+
+drop policy if exists players_select on public.players;
+create policy players_select on public.players for select to authenticated using (not public.is_blocked());
+drop policy if exists profiles_insert on public.profiles;
+create policy profiles_insert on public.profiles for insert to authenticated with check (id = auth.uid() and not public.is_blocked());
+drop policy if exists profiles_update on public.profiles;
+create policy profiles_update on public.profiles for update to authenticated using (id = auth.uid() and not public.is_blocked()) with check (id = auth.uid() and not public.is_blocked());
+
+create or replace function public.get_share(p_id text)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select data from public.shares where id = p_id and not public.is_blocked();
+$$;
+
+drop policy if exists favorites_admin_delete on public.favorites;
+create policy favorites_admin_delete on public.favorites for delete to authenticated using (public.is_admin());
+drop policy if exists visits_admin_delete on public.visits;
+create policy visits_admin_delete on public.visits for delete to authenticated using (public.is_admin());
+
+grant select, insert, update, delete on public.blocked to authenticated;
+grant delete on public.visits to authenticated;
+revoke all on function public.is_blocked() from public;
+grant execute on function public.is_blocked() to authenticated;
