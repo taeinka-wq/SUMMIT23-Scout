@@ -407,9 +407,11 @@ const LG={juco:'NJCAA',four:'NCAA/NAIA',any:'NJCAA · NCAA/NAIA'};
 const SUR={김:'Kim',이:'Lee',박:'Park',최:'Choi',정:'Jung',강:'Kang',조:'Cho',윤:'Yoon',장:'Jang',임:'Lim',한:'Han',오:'Oh',서:'Seo',신:'Shin',권:'Kwon',황:'Hwang',안:'Ahn',송:'Song',류:'Ryu',유:'Yoo',전:'Jeon',홍:'Hong',고:'Ko',문:'Moon',양:'Yang',손:'Son',배:'Bae',백:'Baek',허:'Heo',남:'Nam',심:'Shim',노:'Noh',하:'Ha',곽:'Kwak',성:'Sung',차:'Cha',주:'Joo',우:'Woo',구:'Koo',민:'Min',나:'Na',진:'Jin',지:'Ji',엄:'Um',채:'Chae',원:'Won',천:'Cheon',방:'Bang',공:'Kong',현:'Hyun',함:'Ham',변:'Byun',염:'Yeom',여:'Yeo',추:'Choo',도:'Do',소:'So',석:'Seok',선:'Sun',설:'Seol',마:'Ma',길:'Gil',연:'Yeon',위:'Wi',표:'Pyo',명:'Myung',기:'Ki',반:'Ban',라:'Ra',왕:'Wang',금:'Keum',옥:'Ok',육:'Yook',인:'In',맹:'Maeng',제:'Je',모:'Mo',탁:'Tak',국:'Kook',어:'Eo',은:'Eun',편:'Pyeon',용:'Yong',시:'Si',남궁:'Namgung',황보:'Hwangbo',제갈:'Jegal',선우:'Sunwoo',독고:'Dokgo'};
 const R_I=['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'],R_V=['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'],R_F=['','k','k','k','n','n','n','t','l','k','m','l','l','l','p','l','m','p','p','t','t','ng','t','t','k','t','p','t'];
 const romSyl=ch=>{const c=ch.charCodeAt(0)-0xAC00;return c<0||c>11171?ch:R_I[Math.floor(c/588)]+R_V[Math.floor(c%588/28)]+R_F[c%28]};
-const GIV={우:'woo',희:'hee',웅:'woong',욱:'wook',윤:'yoon',훈:'hoon',혁:'hyuk',순:'soon',현:'hyun',영:'young',성:'sung',정:'jung',경:'kyung',병:'byung',명:'myung',형:'hyung',수:'soo',규:'kyu',기:'ki',광:'kwang',근:'keun',구:'koo',강:'kang',국:'kook',선:'sun'};
+const GIV={우:'woo',희:'hee',웅:'woong',욱:'wook',윤:'yoon',훈:'hoon',혁:'hyuk',순:'soon',현:'hyun',영:'young',성:'sung',정:'jung',경:'kyung',병:'byung',명:'myung',형:'hyung',수:'soo',규:'kyu',기:'ki',광:'kwang',근:'keun',구:'koo',강:'kang',국:'kook',선:'sun',건:'gun',오:'oh'};
+// 선수 본인이 쓰는 철자를 알고 있는 이름은 여기에 적는다 (자동 표기보다 우선)
+const NAMEFIX={민요셉:'Joseph Min',염로이:'Roy Yeom',이준의:'Junee Lee',이형오:'Hyungoh Lee',이건하:'Gunha Lee'};
 function romName(n){
-  n=String(n||'').trim();if(!/^[가-힣]{2,5}$/.test(n))return n;
+  n=String(n||'').trim();if(NAMEFIX[n])return NAMEFIX[n];if(!/^[가-힣]{2,5}$/.test(n))return n;
   const k=SUR[n.slice(0,2)]&&n.length>2?2:1,sur=SUR[n.slice(0,k)]||romSyl(n.slice(0,k));
   const g=[...n.slice(k)].map(c=>GIV[c]||romSyl(c)).join('');
   const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
