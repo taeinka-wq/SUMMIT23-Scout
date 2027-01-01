@@ -334,7 +334,7 @@ shareNone:['이 목록을 찾을 수 없습니다. 링크가 삭제되었을 수
 save:['저장','Save','Guardar'],cancel:['닫기','Close','Cerrar'],copy:['복사','Copy','Copiar'],copied:['복사했습니다.','Copied.','Copiado.'],copyFail:['복사하지 못했습니다. 직접 선택해 복사해 주세요.','Could not copy. Select the text and copy it.','No se pudo copiar. Selecciona el texto y cópialo.'],
 pTitle:['선수 프로필','Player profile','Perfil de jugador'],cTitle:['감독 프로필','Coach profile','Perfil de entrenador'],
 fName:['이름','Name','Nombre'],fMain:['주 포지션','Primary position','Posición principal'],fSub:['보조 포지션','Other positions','Otras posiciones'],
-fTermY:['입학 희망 연도','Enrollment year','Año de ingreso'],fTermS:['학기','Term','Periodo'],fClass:['Class of (졸업 연도 · 비우면 입학 희망 연도로 표시)','Class of (graduation year)','Class of (año de graduación)'],fGpa:['GPA (4.0 만점)','GPA (4.0 scale)','GPA (escala 4.0)'],
+fTermY:['입학 희망 연도','Enrollment year','Año de ingreso'],fTermS:['학기','Term','Periodo'],fClass2:['Class of 두 번째 (두 해를 같이 준비할 때만)','Class of — second year (if open to two)','Class of — segundo año (si aplica)'],fClass:['Class of (졸업 연도 · 비우면 입학 희망 연도로 표시)','Class of (graduation year)','Class of (año de graduación)'],fGpa:['GPA (4.0 만점)','GPA (4.0 scale)','GPA (escala 4.0)'],
 fVideo:['하이라이트 영상 주소 (https://)','Highlight video link (https://)','Enlace al vídeo de highlights (https://)'],fFull:['풀경기 영상 주소 (https://)','Full match video link (https://)','Enlace al partido completo (https://)'],fHeight:['신장 (cm)','Height (cm)','Altura (cm)'],
 cSchool:['학교 / 팀','School / team','Universidad / equipo'],cDiv:['리그','Division','División'],cTeam:['팀','Team','Equipo'],cLoc:['지역','Location','Ubicación'],cLang:['사용 언어','Language','Idioma'],
 req:['이름과 {x}은(는) 꼭 입력해 주세요.','Name and {x} are required.','El nombre y {x} son obligatorios.'],
@@ -429,7 +429,7 @@ const players=()=>PL;
 const pById=id=>(PL||[]).find(p=>p.id===id);
 const selected=()=>s.sel.map(pById).filter(Boolean);
 const plays=(p,pos,mainOnly)=>p.main===pos||(!mainOnly&&arr(p.sub).includes(pos));
-const clsOf=p=>String(p&&(p.classOf||(/^(\d{4})/.exec(p.term||'')||[])[1])||'');
+const clsOf=p=>{if(!p)return [];const a=[p.classOf,p.classOf2].filter(Boolean).map(String);if(!a.length){const m=/^(\d{4})/.exec(p.term||'');if(m)a.push(m[1])}return [...new Set(a)].sort()};
 const SORT={recent:(a,b)=>String(b.created||'').localeCompare(String(a.created||'')),name:(a,b)=>nm(a).localeCompare(nm(b),LANGS[li]),gpa:(a,b)=>(b.gpa||0)-(a.gpa||0),budget:(a,b)=>(b.budget||0)-(a.budget||0),tall:(a,b)=>(b.h||0)-(a.h||0),young:(a,b)=>String(b.dob||'').localeCompare(String(a.dob||'')),stars:(a,b)=>starN(b)-starN(a)||String(b.created||'').localeCompare(String(a.created||'')),pick:(a,b)=>(has(a.pick)?+a.pick:1e9)-(has(b.pick)?+b.pick:1e9)||String(b.created||'').localeCompare(String(a.created||''))};
 
 /* ---------- 선수 카드 ---------- */
@@ -440,7 +440,7 @@ function card(p,ro){
   const dn=isDone(p),sn=starN(p);
   return `<article class="panel card${dn?' done':''}">
 <div class="chead"><div class="av" aria-hidden="true">${esc((nm(p)||'?')[0])}</div>
-<div class="who"><div class="name"><button class="nmb" type="button" data-detail="${esc(p.id)}">${esc(nm(p))}</button>${LG[p.track]?`<span class="lg">${LG[p.track]}</span>`:''}${clsOf(p)?`<span class="lg">Class of ${esc(clsOf(p))}</span>`:''}${dn?`<span class="lg dn">${t('doneTag')}</span>`:''}${false?`<span class="lg pk">${t('pickTag')}</span>`:''}${sn?`<span class="lg" title="${esc(t('starsN',{n:sn}))}">★ ${sn}</span>`:''}</div><div class="team">${esc(p.team)}</div></div>
+<div class="who"><div class="name"><button class="nmb" type="button" data-detail="${esc(p.id)}">${esc(nm(p))}</button>${LG[p.track]?`<span class="lg">${LG[p.track]}</span>`:''}${clsOf(p).length?`<span class="lg">Class of ${esc(clsOf(p).join(' / '))}</span>`:''}${dn?`<span class="lg dn">${t('doneTag')}</span>`:''}${false?`<span class="lg pk">${t('pickTag')}</span>`:''}${sn?`<span class="lg" title="${esc(t('starsN',{n:sn}))}">★ ${sn}</span>`:''}</div><div class="team">${esc(p.team)}</div></div>
 ${ro||isAdmin||dn?'':`<button class="star" type="button" data-save="${esc(p.id)}" aria-pressed="${sv}" aria-label="${t('saved')}">${sv?'★':'☆'}</button>`}</div>
 <div class="posl">${pb(p.main,'main')}${arr(p.sub).map(x=>pb(x,'')).join('')}</div>
 ${p.summary?`<p class="sum">${esc(p.summary)}</p>`:''}
@@ -640,9 +640,9 @@ function render(){
   }
   const P=players();
   const base0=(P||[]).filter(p=>(!s.savedOnly||s.saved.includes(p.id))&&(!s.div||!p.track||p.track==='any'||p.track===s.div));
-  const yrs=[...new Set(base0.map(clsOf).filter(Boolean))].sort();if(s.cls&&!yrs.includes(s.cls))s.cls='';
-  $('clsRow').hidden=!yrs.length;$('clsSeg').innerHTML=`<button type="button" data-cls="" aria-pressed="${!s.cls}">${t('lgAll')}</button>`+yrs.map(y=>`<button type="button" data-cls="${y}" aria-pressed="${s.cls===y}">${y} <small style="opacity:.6;font-weight:600">${base0.filter(p=>clsOf(p)===y).length}</small></button>`).join('');
-  const base=base0.filter(p=>!s.cls||clsOf(p)===s.cls);
+  const yrs=[...new Set(base0.flatMap(clsOf))].sort();if(s.cls&&!yrs.includes(s.cls))s.cls='';
+  $('clsRow').hidden=!yrs.length;$('clsSeg').innerHTML=`<button type="button" data-cls="" aria-pressed="${!s.cls}">${t('lgAll')}</button>`+yrs.map(y=>`<button type="button" data-cls="${y}" aria-pressed="${s.cls===y}">${y} <small style="opacity:.6;font-weight:600">${base0.filter(p=>clsOf(p).includes(y)).length}</small></button>`).join('');
+  const base=base0.filter(p=>!s.cls||clsOf(p).includes(s.cls));
   document.querySelectorAll('#lgSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.div===s.div));
   document.querySelectorAll('.pchip').forEach(b=>{
     const n=base.filter(p=>plays(p,b.dataset.pos,s.mainOnly)).length;
@@ -685,7 +685,7 @@ ${favs.length?`<div style="font-size:13px;margin-top:2px">★ ${t('pFavs')}: ${f
 }
 
 /* ---------- 대화창 ---------- */
-const PF=[['name','fName','text'],['nameEn','fNameEn','text'],['dob','born','date'],['team','teamL','text'],['prev','prev','text'],['main','fMain','pos'],['sub','fSub','multi'],['g','gender','sel','g'],['h','fHeight','num'],['foot','foot','sel','foot'],['nat','nat','text'],['org','org','sel','org'],['track','track','sel','track'],['termY','fTermY','num'],['termS','fTermS','sel','termS'],['classOf','fClass','num'],['budget','budget','num'],['budgetFlex','fBudgetFlex','sel','yn'],['gpa','fGpa','num'],['eligYears','fElig','sel','eligYears'],['status','fStatus','sel','status'],['summary','summary','area'],['videos','fVideos','links'],['fulls','fFulls','links']];
+const PF=[['name','fName','text'],['nameEn','fNameEn','text'],['dob','born','date'],['team','teamL','text'],['prev','prev','text'],['main','fMain','pos'],['sub','fSub','multi'],['g','gender','sel','g'],['h','fHeight','num'],['foot','foot','sel','foot'],['nat','nat','text'],['org','org','sel','org'],['track','track','sel','track'],['termY','fTermY','num'],['termS','fTermS','sel','termS'],['classOf','fClass','num'],['classOf2','fClass2','num'],['budget','budget','num'],['budgetFlex','fBudgetFlex','sel','yn'],['gpa','fGpa','num'],['eligYears','fElig','sel','eligYears'],['status','fStatus','sel','status'],['summary','summary','area'],['videos','fVideos','links'],['fulls','fFulls','links']];
 function field([k,lk,ty,en],v){
   const id='f_'+k,val=v[k]??'',L=`<label for="${id}">${t(lk)}</label>`;
   if(ty==='links'){const rows=arr(val).length?arr(val):[{label:'',url:''}];return `<div class="f wide"><span class="lab">${t(lk)}</span>${rows.map((r,i)=>`<div class="vrow"><input type="text" id="${id}_l${i}" data-lk="${k}" data-i="${i}" data-f="label" placeholder="${esc(t('vLabel'))}" value="${esc(r.label)}"><input type="text" id="${id}_u${i}" data-lk="${k}" data-i="${i}" data-f="url" inputmode="url" placeholder="${esc(t('vUrl'))}" value="${esc(r.url)}"><button class="link" type="button" data-vdel="${k}" data-i="${i}" aria-label="${esc(t('vDel'))}" title="${esc(t('vDel'))}">✕</button></div>`).join('')}<button class="link" type="button" data-vadd="${k}" style="align-self:flex-start">${t('vAdd')}</button></div>`}
@@ -771,7 +771,7 @@ async function saveForm(btn){
   if(s.form.kind==='port')return savePort(btn);
   const f=s.form,v=f.v,err=$('ferr'),str=k=>String(v[k]??'').trim();
   if(!str('name')||!str('main')){err.textContent=t('req',{x:t('fMain')});err.hidden=false;return}
-  const doc={name:str('name'),nameEn:str('nameEn'),dob:/^\d{4}-\d{2}-\d{2}$/.test(str('dob'))?str('dob'):'',team:str('team'),prev:str('prev'),main:str('main'),sub:arr(v.sub).filter(x=>x!==v.main),g:str('g'),h:numOr(v.h),foot:str('foot'),nat:str('nat'),org:str('org'),track:str('track'),term:/^\d{4}$/.test(str('termY'))&&str('termS')?str('termY')+str('termS'):'',classOf:numOr(v.classOf),budget:numOr(v.budget),budgetFlex:str('budgetFlex'),gpa:numOr(v.gpa),eligYears:numOr(v.eligYears),summary:str('summary'),status:str('status')==='done'?'done':'',pick:null};
+  const doc={name:str('name'),nameEn:str('nameEn'),dob:/^\d{4}-\d{2}-\d{2}$/.test(str('dob'))?str('dob'):'',team:str('team'),prev:str('prev'),main:str('main'),sub:arr(v.sub).filter(x=>x!==v.main),g:str('g'),h:numOr(v.h),foot:str('foot'),nat:str('nat'),org:str('org'),track:str('track'),term:/^\d{4}$/.test(str('termY'))&&str('termS')?str('termY')+str('termS'):'',classOf:numOr(v.classOf),classOf2:numOr(v.classOf2),budget:numOr(v.budget),budgetFlex:str('budgetFlex'),gpa:numOr(v.gpa),eligYears:numOr(v.eligYears),summary:str('summary'),status:str('status')==='done'?'done':'',pick:null};
   const clean=k=>arr(v[k]).map(x=>({label:String(x.label||'').trim(),url:String(x.url||'').trim()})).filter(x=>link(x.url));
   doc.videos=clean('videos');doc.fulls=clean('fulls');doc.video=doc.videos[0]?doc.videos[0].url:'';doc.full=doc.fulls[0]?doc.fulls[0].url:'';
   btn.disabled=true;
