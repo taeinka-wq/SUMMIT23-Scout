@@ -824,6 +824,8 @@ ${W.ready?'':`<p class="hint pmbar">“관심 팀 (이메일)” 칸을 채우�
   return `<div class="chd" style="margin-bottom:10px"><div><h3 style="margin:0;font:700 18px var(--display)">Player Management</h3><p class="hint" style="margin:2px 0 0">계약 선수 통합 명단과 Class별 원서 진행 상황입니다. 관리자만 볼 수 있습니다. 이름을 누르면 수정하고, Class 탭에서는 카드를 끌어서 옆 상태 칸으로 옮길 수 있습니다.</p></div>${P.form||P.tab!=='roster'?'':'<button class="btn" type="button" data-p="new" data-v="roster">+ 선수 추가</button>'}</div>${P.err?`<p class="err">${esc(P.err)}</p>`:''}${pForm()}${tabs}${body}`;
 }
 function pRead(){const f=P.form;if(!f)return;document.querySelectorAll('#v-work [data-pf]').forEach(x=>f[x.dataset.pf]=x.value.trim());if(f.kind==='class')f.status=f.st1?[f.st1]:[]}
+/* 통합 명단의 입학·편입 시기 → Class of 연도/학기/구분. 올해 이후 첫 연도를 씁니다. */
+function pmCls(d){const now=new Date().getFullYear();for(const t of[d.enter,d.transfer]){const m=/(20\d\d)/.exec(String(t||''));if(!m)continue;const y=Number(m[1]);if(y<now||y>now+6)continue;return{cls:y,term:/spring|봄/i.test(t)?'Spring':'Fall',track:/prep|보딩|boarding|고등|high/i.test(String(d.enter||'')+' '+String(d.transfer||''))&&!/ncaa|njcaa|naia|college|대학/i.test(String(t))?'Prep':'College'}}return null}
 async function pMove(id,from,to){const r=(P.rows||[]).find(x=>x.id===id);if(r&&r.kind==='sns')return sSet(id,{cat:S_CAT.includes(to)?to:''},to||'분류 없음');if(!r||r.kind!=='class'||from===to||(to&&!PM_ST.includes(to)))return;
   const old=[...(r.data.status||[])],rest=old.filter(x=>x!==from&&x!==to);r.data={...r.data,status:to?[...rest,to]:rest};wRender();
   const q=await sb.from('pm_rows').update({data:r.data,updated_at:new Date().toISOString()}).eq('id',id);
@@ -866,7 +868,11 @@ async function pClick(b){
     const data=f.kind==='roster'?{name:c(f.name,80),staff:PM_STAFF.includes(f.staff)?f.staff:'',enter:c(f.enter,40),transfer:c(f.transfer,40),depDate:/^\d{4}-\d{2}-\d{2}$/.test(f.depDate||'')?f.depDate:'',depTime:c(f.depTime,120),memoImp:c(f.memoImp,300),memo:c(old.memo,2000),drive:wSafeUrl(old.drive||''),driveId:c(old.driveId,80),mailKey:c(f.mailKey,200),log:Array.isArray(old.log)?old.log:[],ord:old.ord||Math.max(0,...pmOf('roster').map(x=>Number(x.data.ord)||0))+1,nurl:wSafeUrl(old.nurl||'')}
       :{name:c(f.name,80),cls:Math.min(2099,Math.max(2001,Number(f.cls)||2027)),term:f.term==='Spring'?'Spring':'Fall',track:f.track==='Prep'?'Prep':'College',status:(f.status||[]).filter(x=>PM_ST.includes(x)),school:c(f.school,120),parent:c(f.parent,80),phone:c(f.phone,40),email:c(f.email,120),nurl:wSafeUrl(old.nurl||'')};
     P.busy=true;wRender();const q=f.id?await sb.from('pm_rows').update({data,updated_at:new Date().toISOString()}).eq('id',f.id):await sb.from('pm_rows').insert({id:pmId(),kind:f.kind==='roster'?'roster':'class',data});P.busy=false;
-    if(q.error){P.err=q.error.message;return wRender()}if(f.kind==='class')P.tab=String(data.cls);P.form=null;P.err='';toast('저장했습니다.');return pLoad()}
+    if(q.error){P.err=q.error.message;return wRender()}if(f.kind==='class')P.tab=String(data.cls);P.form=null;P.err='';let tmsg='저장했습니다.';
+    if(f.kind==='roster'){const k=pmCls(data),nm=gName(data.name),has=pmOf('class').some(x=>gName(x.data.name)===nm);
+      if(!has&&k){const q2=await sb.from('pm_rows').insert({id:pmId(),kind:'class',data:{name:nm,cls:k.cls,term:k.term,track:k.track,status:[],school:'',parent:'',phone:'',email:'',nurl:''}});tmsg=q2.error?'명단은 저장했지만 Class of 보드에는 올리지 못했습니다: '+q2.error.message:`저장했습니다. Class of ${k.cls} (${k.term}) 보드에도 올렸습니다.`}
+      else if(!has&&!f.id)tmsg='저장했습니다. 입학·편입 시기에 연도(예: NJCAA 2028 Fall)를 적으면 Class of 보드에도 자동으로 올라갑니다.'}
+    toast(tmsg);return pLoad()}
   else if(a==='del'){const f=P.form;if(!f||!f.id)return;if(!confirm(`${f.name||''} — 이 줄을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?`))return;const q=await sb.from('pm_rows').delete().eq('id',f.id);if(q.error){P.err=q.error.message;return wRender()}P.form=null;toast('삭제했습니다.');return pLoad()}
   wRender();
 }
