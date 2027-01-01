@@ -22,7 +22,8 @@ window.SCOUT_CONFIG = {
   STAFF: {
     "taeinka@summit-23.com": "가태인",
     "hshong@summit-23.com": "홍현승",
-    "slchung@summit-23.com": "정성룡"
+    "slchung@summit-23.com": "정성룡",
+    "kyu@summit-23.com": "배규상"
   },
   GOOGLE_CLIENT_ID: "471891466520-vtgukgduoera1t9bpn50p6c14thfh0uu.apps.googleusercontent.com",
   SHEET_ID: "1WFpIx2V6cRr0s8N0R88uLnW1jRInVXBOIgz8KV1Nf_8",
