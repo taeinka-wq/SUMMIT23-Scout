@@ -826,6 +826,25 @@ ${W.ready?'':`<p class="hint pmbar">“관심 팀 (이메일)” 칸을 채우�
 function pRead(){const f=P.form;if(!f)return;document.querySelectorAll('#v-work [data-pf]').forEach(x=>f[x.dataset.pf]=x.value.trim());if(f.kind==='class')f.status=f.st1?[f.st1]:[]}
 /* 통합 명단의 입학·편입 시기 → Class of 연도/학기/구분. 올해 이후 첫 연도를 씁니다. */
 function pmCls(d){const now=new Date().getFullYear();for(const t of[d.enter,d.transfer]){const m=/(20\d\d)/.exec(String(t||''));if(!m)continue;const y=Number(m[1]);if(y<now||y>now+6)continue;return{cls:y,term:/spring|봄/i.test(t)?'Spring':'Fall',track:/prep|보딩|boarding|고등|high/i.test(String(d.enter||'')+' '+String(d.transfer||''))&&!/ncaa|njcaa|naia|college|대학/i.test(String(t))?'Prep':'College'}}return null}
+/* 통합 명단 ↔ Class of 보드 연동 (이름으로 짝을 찾는다) */
+const pmTwin=(kind,name)=>{const n=gName(name);return n?pmOf(kind).filter(x=>gName(x.data.name)===n):[]};
+const pmUpd=(id,data)=>sb.from('pm_rows').update({data,updated_at:new Date().toISOString()}).eq('id',id).then(q=>{if(q.error)throw new Error(q.error.message)});
+const pmIns=(kind,data)=>sb.from('pm_rows').insert({id:pmId(),kind,data}).then(q=>{if(q.error)throw new Error(q.error.message)});
+/* 입학·편입 시기 글자에서 연도와 학기만 바꾼다: "NJCAA 2027 Fall" → "NJCAA 2028 Spring" */
+function pmRe(t,cls,term){t=String(t||'');if(!/(20\d\d)/.test(t))return t;t=t.replace(/20\d\d/,String(cls));return /spring|fall/i.test(t)?t.replace(/spring|fall/i,term):t+' '+term}
+async function pmSync(kind,data,old){const nm=gName(data.name),oldNm=old?gName(old.name):nm;
+  if(kind==='roster'){const k=pmCls(data),tw=pmTwin('class',oldNm),moved=!old||old.enter!==data.enter||old.transfer!==data.transfer;
+    if(!tw.length){if(!k)return old?'':'저장했습니다. 입학·편입 시기에 연도(예: NJCAA 2028 Fall)를 적으면 Class of 보드에도 자동으로 올라갑니다.';
+      await pmIns('class',{name:nm,cls:k.cls,term:k.term,track:k.track,status:['계약'],school:'',parent:'',phone:'',email:'',nurl:''});return `저장했습니다. Class of ${k.cls} (${k.term}) 보드의 “계약” 칸에도 올렸습니다.`}
+    let ch=0,mv='';for(const t of tw){const d={...t.data};if(gName(d.name)!==nm)d.name=nm;if(k&&moved&&(d.cls!==k.cls||d.term!==k.term)){d.cls=k.cls;d.term=k.term;d.track=k.track;mv=`Class of ${k.cls} (${k.term})`}if(JSON.stringify(d)!==JSON.stringify(t.data)){await pmUpd(t.id,d);ch++}}
+    return ch?(mv?`저장했습니다. Class of 카드도 ${mv}로 옮겼습니다.`:'저장했습니다. Class of 카드 이름도 바꿨습니다.'):''}
+  const tw=pmTwin('roster',oldNm),now=new Date().getFullYear(),base=(data.track==='Prep'?'Prep ':'')+data.cls+' '+data.term;
+  if(!tw.length){if(old)return '';await pmIns('roster',{name:nm,staff:'',enter:base,transfer:'',depDate:'',depTime:'',memoImp:'',memo:'',drive:'',driveId:'',mailKey:'',log:[],ord:Math.max(0,...pmOf('roster').map(x=>Number(x.data.ord)||0))+1,nurl:''});return '저장했습니다. 통합 명단에도 올렸습니다. (담당자와 NJCAA·NCAA 구분은 통합 명단에서 골라 주세요)'}
+  let ch=0;const moved=old&&(old.cls!==data.cls||old.term!==data.term);
+  for(const t of tw){const d={...t.data};if(gName(d.name)!==nm)d.name=nm;
+    if(moved){const key=['enter','transfer'].find(x=>{const m=/(20\d\d)/.exec(String(d[x]||''));return m&&Number(m[1])>=now});if(key)d[key]=pmRe(d[key],data.cls,data.term);else if(!d.enter)d.enter=base;else if(!d.transfer)d.transfer=base}
+    if(JSON.stringify(d)!==JSON.stringify(t.data)){await pmUpd(t.id,d);ch++}}
+  return ch?'저장했습니다. 통합 명단도 같이 바꿨습니다.':''}
 async function pMove(id,from,to){const r=(P.rows||[]).find(x=>x.id===id);if(r&&r.kind==='sns')return sSet(id,{cat:S_CAT.includes(to)?to:''},to||'분류 없음');if(!r||r.kind!=='class'||from===to||(to&&!PM_ST.includes(to)))return;
   const old=[...(r.data.status||[])],rest=old.filter(x=>x!==from&&x!==to);r.data={...r.data,status:to?[...rest,to]:rest};wRender();
   const q=await sb.from('pm_rows').update({data:r.data,updated_at:new Date().toISOString()}).eq('id',id);
@@ -869,11 +888,13 @@ async function pClick(b){
       :{name:c(f.name,80),cls:Math.min(2099,Math.max(2001,Number(f.cls)||2027)),term:f.term==='Spring'?'Spring':'Fall',track:f.track==='Prep'?'Prep':'College',status:(f.status||[]).filter(x=>PM_ST.includes(x)),school:c(f.school,120),parent:c(f.parent,80),phone:c(f.phone,40),email:c(f.email,120),nurl:wSafeUrl(old.nurl||'')};
     P.busy=true;wRender();const q=f.id?await sb.from('pm_rows').update({data,updated_at:new Date().toISOString()}).eq('id',f.id):await sb.from('pm_rows').insert({id:pmId(),kind:f.kind==='roster'?'roster':'class',data});P.busy=false;
     if(q.error){P.err=q.error.message;return wRender()}if(f.kind==='class')P.tab=String(data.cls);P.form=null;P.err='';let tmsg='저장했습니다.';
-    if(f.kind==='roster'){const k=pmCls(data),nm=gName(data.name),has=pmOf('class').some(x=>gName(x.data.name)===nm);
-      if(!has&&k){const q2=await sb.from('pm_rows').insert({id:pmId(),kind:'class',data:{name:nm,cls:k.cls,term:k.term,track:k.track,status:['계약'],school:'',parent:'',phone:'',email:'',nurl:''}});tmsg=q2.error?'명단은 저장했지만 Class of 보드에는 올리지 못했습니다: '+q2.error.message:`저장했습니다. Class of ${k.cls} (${k.term}) 보드의 “계약” 칸에도 올렸습니다.`}
-      else if(!has&&!f.id)tmsg='저장했습니다. 입학·편입 시기에 연도(예: NJCAA 2028 Fall)를 적으면 Class of 보드에도 자동으로 올라갑니다.'}
+    try{tmsg=await pmSync(f.kind==='roster'?'roster':'class',data,f.id?old:null)||tmsg}catch(e){tmsg='저장은 했지만 연동 중 오류가 났습니다: '+e.message}
     toast(tmsg);return pLoad()}
-  else if(a==='del'){const f=P.form;if(!f||!f.id)return;if(!confirm(`${f.name||''} — 이 줄을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?`))return;const q=await sb.from('pm_rows').delete().eq('id',f.id);if(q.error){P.err=q.error.message;return wRender()}P.form=null;toast('삭제했습니다.');return pLoad()}
+  else if(a==='del'){const f=P.form;if(!f||!f.id)return;const twin=pmTwin(f.kind==='roster'?'class':'roster',(((P.rows||[]).find(x=>x.id===f.id)||{}).data||{}).name||f.name),isR=f.kind==='roster';
+    if(!confirm(`${f.name||''} — ${isR?'통합 명단':'Class of 보드'}에서 삭제합니다.`+(twin.length?`\n\n연동되어 있어서 ${isR?'Class of 보드의 카드':'통합 명단의 줄(메모 기록 포함)'}도 함께 삭제됩니다.`:'')+`\n\nDrive 폴더와 파일은 지워지지 않습니다. 되돌릴 수 없습니다. 계속할까요?`))return;
+    const q=await sb.from('pm_rows').delete().eq('id',f.id);if(q.error){P.err=q.error.message;return wRender()}
+    let bad='';for(const t of twin){const q2=await sb.from('pm_rows').delete().eq('id',t.id);if(q2.error)bad=q2.error.message}
+    P.form=null;toast(bad?'삭제했지만 연동된 줄은 지우지 못했습니다: '+bad:twin.length?`삭제했습니다. ${isR?'Class of 카드':'통합 명단'}도 함께 삭제했습니다.`:'삭제했습니다.');return pLoad()}
   wRender();
 }
 
