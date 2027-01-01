@@ -295,6 +295,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .dyi{display:flex;align-items:flex-start;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);margin:0;font-weight:400;cursor:default}.dyi input{flex:none;width:18px;height:18px;margin:3px 0 0;cursor:pointer}.dyi span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.45}.dyi.dn span{text-decoration:line-through;color:var(--muted)}.dyi em{flex:none;font-style:normal;font-size:12px;font-weight:700;background:var(--open-soft);color:var(--open);border-radius:5px;padding:1px 7px;margin-top:2px}
 .dyx{all:unset;flex:none;cursor:pointer;color:var(--muted);font-size:20px;line-height:1;padding:0 4px;opacity:0}.dyi:hover .dyx,.dyx:focus-visible{opacity:1}@media (hover:none){.dyx{opacity:1}}
 .dyadd{display:flex;gap:8px;align-items:center;padding:8px 14px;margin-top:auto}.dyadd input{flex:1;min-width:0;height:38px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;padding:0 2px}.dyadd input:focus{outline:none;border-bottom-color:var(--ink)}
+.wclock{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.wclock div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:5px 11px;text-align:center;min-width:74px;line-height:1.25}.wclock div.kr{border-color:var(--ink)}.wclock span{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}.wclock b{display:block;font:700 18px var(--display);font-variant-numeric:tabular-nums}.wclock small{display:block;font-size:11px;color:var(--muted)}
+@media (max-width:640px){.wclock{justify-content:flex-start;width:100%}.wclock div{min-width:0;flex:1 1 56px;padding:4px 6px}.wclock b{font-size:16px}}
 .pmbar{margin:0 0 10px}.pmnadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.pmnadd input,.pmnadd select{height:44px;border:1px solid var(--ink);border-radius:10px;padding:0 12px;background:var(--surface);color:inherit;font:inherit;min-width:0}.pmnadd input[type=text]{flex:1 1 240px}.pmn{margin:8px 0 0;line-height:1.5}
 .pmcalh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.pmcalh b{font:700 20px var(--display);min-width:120px;text-align:center}.pmcalh .btn{padding:6px 14px}
 .pmcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.pmwd{text-align:center;font-size:13px;font-weight:700;padding:4px 0;color:var(--muted)}
@@ -580,9 +582,13 @@ const W_ST={'답장':'답장 옴 (우리 차례)','우리 답장':'우리 답장
 const wAccts=v=>[...new Set(String(v||'').toLowerCase().split(/[\s,;]+/).filter(x=>x.includes('@')))];
 const wStaff=a=>((CFG.STAFF||{})[a])||a.split('@')[0];
 const wSafeUrl=u=>/^https:\/\//.test(u)?u:'';
+const W_TZ=[['한국','Asia/Seoul'],['동부 ET','America/New_York'],['중부 CT','America/Chicago'],['산악 MT','America/Denver'],['서부 PT','America/Los_Angeles']];
+function wClock(){const n=new Date(),f=(tz,o)=>new Intl.DateTimeFormat('ko-KR',{timeZone:tz,...o}).format(n),kd=f('Asia/Seoul',{day:'numeric'});
+  return W_TZ.map(([l,tz],i)=>{const d=f(tz,{day:'numeric'}),wd=f(tz,{weekday:'short'});return `<div class="${i?'':'kr'}"><span>${l}</span><b>${f(tz,{hour:'2-digit',minute:'2-digit',hour12:false})}</b><small>${wd}${d!==kd?' · 전날':''}</small></div>`}).join('')}
+setInterval(()=>{const e=document.getElementById('wclock');if(e&&e.offsetParent!==null)e.innerHTML=wClock()},20000);
 function wRender(){
   const el=$('v-work');if(!el||el.hidden)return;
-  const head=`<div class="chd"><div><h2>회사 전용</h2><p class="hint">관리자에게만 보이는 업무 공간입니다. 감독·코치 화면에는 나오지 않습니다.</p></div></div>
+  const head=`<div class="chd"><div><h2>회사 전용</h2><p class="hint">관리자에게만 보이는 업무 공간입니다. 감독·코치 화면에는 나오지 않습니다.</p></div><div class="wclock" id="wclock" aria-label="한국과 미국 현재 시각">${wClock()}</div></div>
 <div class="wcats">${WCATS.map(([k,l])=>`<button type="button" data-w="cat" data-v="${k}" aria-pressed="${W.cat===k}">${l}${k==='consult'&&cNew()?`<span class="nbadge">${cNew()}</span>`:''}</button>`).join('')}</div>${W.cat!=='mail'?'<!--apps-->':''}
 <div class="chd" style="margin-bottom:10px"><div><h3 style="margin:0;font:700 18px var(--display)">축구 메일 업무</h3><p class="hint" style="margin:2px 0 0">“학교 리스트업 작업” 시트에서 바로 읽어 옵니다. 내용은 사이트에 저장되지 않습니다.${W.at?' · 불러온 시각 '+esc(W.at):''}</p></div>${W.ready?`<button class="btn ghost" type="button" data-w="reload"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'새로 고침'}</button>`:''}</div>`;
   if(W.cat==='apps'){el.innerHTML=head.split('<!--apps-->')[0]+aHtml();return}
