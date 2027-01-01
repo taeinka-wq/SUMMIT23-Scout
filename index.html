@@ -516,7 +516,7 @@ const plays=(p,pos,mainOnly)=>p.main===pos||(!mainOnly&&arr(p.sub).includes(pos)
 const clsOf=p=>{if(!p)return [];const a=[];[p.term,p.term2].forEach(x=>{const m=/^(\d{4})/.exec(x||'');if(m)a.push(m[1])});return [...new Set(a)].sort()};
 const termsStr=(p,i=li)=>[p.term,p.term2].filter(Boolean).length?[...new Set([p.term,p.term2].filter(Boolean))].map(x=>termStr(x,i)).join(' / '):termStr('',i);
 /* ===== 관리자 전용: 메일 업무 (구글 시트에서 바로 읽어 옴, 데이터는 사이트에 저장하지 않음) ===== */
-const WCATS=[['pm','Player Management'],['apps','원서 작업'],['mail','축구 메일 업무'],['consult','상담 신청'],['sns','Social Media Calendar'],['daily','Daily 업무 체크리스트']];
+const WCATS=[['pm','Player Management'],['daily','Daily 업무 체크리스트'],['apps','원서 작업'],['mail','축구 메일 업무'],['consult','상담 신청'],['sns','Social Media Calendar']];
 const W={cat:'pm',tok:'',exp:0,busy:false,err:'',ready:false,sub:'status',schools:[],other:[],conv:{},lists:[],f:{div:'',st:'',cat:'',q:'',acct:''},track:[],cf:{div:'',q:''},open:'',more:120,showOther:false,at:''};
 const wNorm=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
 /* Google 연결 유지: 받은 열쇠(읽기 전용, 약 1시간)를 이 브라우저에 기억해 두고, 만료되면 회사 전용 화면을 누를 때 자동으로 다시 받는다. 로그아웃하면 지운다. */
