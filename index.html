@@ -65,6 +65,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <a href="#" data-tab="port" data-t="navPort">포트폴리오</a>
     <a href="#" class="adm" data-tab="records" data-t="navRecords">보낸 기록</a>
     <a href="#" class="adm" data-tab="people" data-t="navPeople">감독</a>
+    <a href="#" class="adm" data-tab="work">메일 업무</a>
     <a href="#" data-tab="share" data-t="navShare" hidden>추천 선수</a>
   </nav>
   <div style="display:flex;align-items:center;gap:10px"><button class="helpb" id="guideBtn" type="button" hidden>?</button><button class="acct" id="acct" type="button" hidden></button><button class="link" id="logout" type="button" data-t="logout" hidden>로그아웃</button><div class="lang" id="lang" aria-label="Language"><button type="button" data-lang="en" aria-label="English"><img src="flags/us.svg" alt="">EN</button><button type="button" data-lang="es" aria-label="Español"><img src="flags/es.svg" alt="">ES</button><button type="button" data-lang="ko" aria-label="한국어"><img src="flags/kr.svg" alt="">KO</button></div></div>
@@ -259,6 +260,14 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .f{display:flex;flex-direction:column;gap:4px;min-width:0}
 .f.wide{grid-column:1/-1}
+.wtabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.wtabs button,.wchips button{border:1px solid var(--ink);border-radius:999px;background:var(--surface);padding:7px 14px;font-weight:700;cursor:pointer}.wtabs button[aria-pressed="true"],.wchips button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.wkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}.wk{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.wk b{display:block;font:700 28px var(--display)}.wk span{color:var(--muted);font-size:13px;font-weight:700}
+.wfil{margin-bottom:10px}.wchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.wchips button{padding:5px 11px;font-size:14px}.wchips small{opacity:.6;font-weight:600}
+.wrow{display:flex;flex-wrap:wrap;gap:8px}.wrow select,.wrow input{height:40px;box-sizing:border-box}.wrow input{flex:1;min-width:200px}
+.wsch{padding:12px 0;border-bottom:1px solid var(--line)}.wsch:last-child{border-bottom:0}.wsh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}.wsh .acts{display:flex;gap:12px;flex:none}
+.wsum{margin:6px 0 0;line-height:1.5}.wst-a{background:#1f6f4a;color:#fff}.wst-b{background:#3a4a78;color:#fff}
+.wdet{margin-top:10px;padding:12px;background:var(--bg);border-radius:10px}.wcv{margin-top:12px}.wcv pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font:13px/1.5 var(--body);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:320px;overflow:auto}
+.wppl{margin-top:6px;display:grid;gap:3px;font-size:14px}
 #tourBlock{position:fixed;inset:0;z-index:9000}
 #tourHole{position:fixed;z-index:9001;border-radius:10px;box-shadow:0 0 0 9999px rgba(15,20,23,.66),0 0 0 3px #fff;pointer-events:none;transition:top .18s,left .18s,width .18s,height .18s}
 #tourTip{position:fixed;z-index:9002;background:var(--surface);color:var(--ink);border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);box-sizing:border-box}
@@ -304,6 +313,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="chd"><div><h2 data-t="links">보낸 기록</h2><p class="hint" data-t="linksSub"></p></div></div>
   <div class="panel" id="linkList" style="padding:6px 14px"></div>
 </section>
+<section id="v-work" hidden></section>
 <section id="v-share" hidden>
   <div class="chd"><div><h2 id="shareTitle"></h2><p class="hint" id="shareSub"></p></div></div>
   <p class="sum panel" id="shareNote" style="padding:12px 14px;margin-bottom:12px" hidden></p>
@@ -454,6 +464,109 @@ const selected=()=>s.sel.map(pById).filter(Boolean);
 const plays=(p,pos,mainOnly)=>p.main===pos||(!mainOnly&&arr(p.sub).includes(pos));
 const clsOf=p=>{if(!p)return [];const a=[];[p.term,p.term2].forEach(x=>{const m=/^(\d{4})/.exec(x||'');if(m)a.push(m[1])});return [...new Set(a)].sort()};
 const termsStr=(p,i=li)=>[p.term,p.term2].filter(Boolean).length?[...new Set([p.term,p.term2].filter(Boolean))].map(x=>termStr(x,i)).join(' / '):termStr('',i);
+/* ===== 관리자 전용: 메일 업무 (구글 시트에서 바로 읽어 옴, 데이터는 사이트에 저장하지 않음) ===== */
+const W={tok:'',exp:0,busy:false,err:'',ready:false,sub:'status',schools:[],other:[],conv:{},lists:[],f:{div:'',st:'',cat:'',q:''},cf:{div:'',q:''},open:'',more:120,showOther:false,at:''};
+const wNorm=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
+function wGis(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>ok();sc.onerror=()=>no(new Error('Google 로그인 도구를 불러오지 못했습니다.'));document.head.appendChild(sc)})}
+async function wToken(interactive){
+  if(W.tok&&Date.now()<W.exp-60000)return W.tok;
+  await wGis();
+  return new Promise((ok,no)=>{
+    const tc=google.accounts.oauth2.initTokenClient({client_id:CFG.GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets.readonly',hd:'summit-23.com',
+      callback:r=>{if(r&&r.access_token){W.tok=r.access_token;W.exp=Date.now()+(Number(r.expires_in)||3000)*1000;ok(W.tok)}else no(new Error((r&&(r.error_description||r.error))||'로그인이 취소되었습니다.'))},
+      error_callback:e=>no(new Error(e&&e.type==='popup_closed'?'로그인 창이 닫혔습니다.':e&&e.type==='popup_failed_to_open'?'팝업이 차단되었습니다. 주소창 오른쪽의 팝업 차단을 풀어 주세요.':'Google 로그인에 실패했습니다.'))});
+    tc.requestAccessToken({prompt:interactive?'':'none'});
+  });
+}
+async function wGet(path){
+  const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+CFG.SHEET_ID+path,{headers:{Authorization:'Bearer '+W.tok}});
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(r.status===403?'이 Google 계정에는 시트를 볼 권한이 없습니다. ('+m+')':r.status===404?'시트를 찾을 수 없습니다.':'시트를 읽지 못했습니다 ('+r.status+'). '+m)}
+  return r.json();
+}
+const wRows=vals=>{const h=(vals&&vals[0]||[]).map(x=>String(x||'').trim());return (vals||[]).slice(1).filter(r=>r&&r.some(c=>String(c||'').trim())).map(r=>{const o={};h.forEach((k,i)=>{if(k)o[k]=r[i]==null?'':String(r[i])});return o})};
+function wList(title,vals){
+  const h=(vals&&vals[0]||[]).map(x=>String(x||'').trim()),key=x=>x.replace(/\s+/g,''),skip=/(인스타|링크드인|이메일|URL|url)/;
+  const mailCols=h.map((x,i)=>/이메일/.test(x)?i:-1).filter(i=>i>=0),urlCol=h.findIndex(x=>/URL/i.test(x));
+  const roles=mailCols.length?mailCols.map(i=>{const role=key(h[i].replace('이메일',''));return {role,ni:h.findIndex(x=>key(x)===role),mi:i}}):h.map((x,i)=>i>0&&x&&!skip.test(x)?{role:x,ni:i,mi:-1}:null).filter(Boolean);
+  const rows=(vals||[]).slice(1).filter(r=>r&&String(r[0]||'').trim()).map(r=>({school:String(r[0]).trim(),url:urlCol>=0?String(r[urlCol]||'').trim():'',
+    people:roles.map(x=>({role:x.role,name:x.ni>=0?String(r[x.ni]||'').trim():'',email:x.mi>=0?String(r[x.mi]||'').trim():''})).filter(p=>p.name||(/@/.test(p.email)))}));
+  return {title,name:title.replace(/^⚽\s*/,'').replace(/\s*Coaches$/i,'').trim(),rows};
+}
+async function wLoad(interactive){
+  if(W.busy)return;W.busy=true;W.err='';wRender();
+  try{
+    if(!CFG.GOOGLE_CLIENT_ID||!CFG.SHEET_ID)throw new Error('아직 Google 연결 설정이 되어 있지 않습니다.');
+    await wToken(interactive);
+    const meta=await wGet('?fields=sheets.properties(title,hidden)');
+    const titles=meta.sheets.map(x=>x.properties.title),soc=titles.filter(x=>x.startsWith('⚽'));
+    const need=['학교별 현황','응답 현황'].filter(x=>titles.includes(x));
+    const q=[...soc,...need].map(x=>'ranges='+encodeURIComponent("'"+x.replace(/'/g,"''")+"'")).join('&');
+    const bg=await wGet('/values:batchGet?'+q+'&majorDimension=ROWS');
+    const by={};bg.valueRanges.forEach((v,i)=>by[[...soc,...need][i]]=v.values||[]);
+    W.lists=soc.map(x=>wList(x,by[x]));
+    const dmap={};W.lists.forEach(l=>l.rows.forEach(r=>{const k=wNorm(r.school);if(k&&!dmap[k])dmap[k]=l.name}));
+    const all=wRows(by['학교별 현황']).map(r=>({school:r['학교/팀']||'',st:r['상태']||'',last:r['코치 마지막 답장']||'',who:r['답장한 코치']||'',ko:r['한국어 요약']||'',en:r['영어 요약']||'',cat:r['답장 분류']||'',gmail:r['Gmail에서 열기']||'',act:r['마지막 활동']||'',days:r['경과일']||'',players:r['선수']||'',coaches:r['연락한 코치']||'',sent:r['보낸 횟수(코치별 합)']||'',got:Number(r['받은 횟수'])||0,acct:r['발송 계정']||'',first:r['처음 보낸 날짜']||'',div:dmap[wNorm(r['학교/팀'])]||''})).filter(r=>r.school);
+    W.schools=all.filter(r=>r.div);W.other=all.filter(r=>!r.div);
+    W.conv={};wRows(by['응답 현황']).forEach(r=>{const k=wNorm(r['학교/팀']);if(!k)return;(W.conv[k]=W.conv[k]||[]).push({coach:r['코치']||'',email:r['이메일']||'',st:r['상태']||'',cat:r['답장 분류']||'',log:r['대화 기록']||'',gmail:r['Gmail에서 열기']||'',last:r['코치 마지막 답장']||''})});
+    W.ready=true;W.at=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){W.err=String(e&&e.message||e)}
+  W.busy=false;wRender();
+}
+const W_ST={'답장':'답장 옴 (우리 차례)','우리 답장':'우리 답장 (코치 차례)','대기':'대기 (답장 없음)','반송':'반송'},W_CAT=['관심 있음','자료 요청','거절','기타'];
+const wSafeUrl=u=>/^https:\/\//.test(u)?u:'';
+function wRender(){
+  const el=$('v-work');if(!el||el.hidden)return;
+  const head=`<div class="chd"><div><h2>메일 업무 <span class="lg">축구</span></h2><p class="hint">“학교 리스트업 작업” 시트에서 바로 읽어 옵니다. 이 화면은 관리자에게만 보이고, 내용은 사이트에 저장되지 않습니다.${W.at?' · 불러온 시각 '+esc(W.at):''}</p></div>${W.ready?`<button class="btn ghost" type="button" data-w="reload"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'새로 고침'}</button>`:''}</div>`;
+  if(!W.ready){
+    const cfg=!!(CFG.GOOGLE_CLIENT_ID&&CFG.SHEET_ID);
+    el.innerHTML=head+`<div class="panel" style="padding:22px">${cfg?`<p style="margin-top:0"><b>회사 Google 계정으로 연결</b>하면 답장 현황과 코치 명단을 불러옵니다. 시트를 볼 수 있는 계정(@summit-23.com)만 열립니다.</p><button class="btn" type="button" data-w="connect"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'Google 계정으로 연결'}</button>`:`<p style="margin:0"><b>아직 Google 연결 설정 전입니다.</b> 설정이 끝나면 이 자리에 연결 버튼이 나타납니다.</p>`}${W.err?`<p class="err" style="margin-bottom:0">${esc(W.err)}</p>`:''}</div>`;
+    return;
+  }
+  const tabs=`<div class="wtabs">${[['status','답장 현황'],['coaches','코치 명단'],['send','메일 보내기']].map(([k,l])=>`<button type="button" data-w="sub" data-v="${k}" aria-pressed="${W.sub===k}">${l}</button>`).join('')}</div>`;
+  let body='';
+  if(W.sub==='status'){
+    const S=W.showOther?W.schools.concat(W.other.map(x=>({...x,div:'목록 외'}))):W.schools,f=W.f,qq=wNorm(f.q);
+    const replied=S.filter(x=>x.got>0).length,ours=S.filter(x=>x.st==='답장').length;
+    const divs=[...new Set(S.map(x=>x.div))];
+    const L=S.filter(x=>(!f.div||x.div===f.div)&&(!f.st||x.st===f.st)&&(!f.cat||x.cat===f.cat)&&(!qq||wNorm([x.school,x.who,x.players,x.ko,x.en,x.coaches].join(' ')).includes(qq))).sort((a,b)=>String(b.act).localeCompare(String(a.act)));
+    const kpi=(n,l)=>`<div class="wk"><b>${n}</b><span>${l}</span></div>`;
+    body=`<div class="wkpi">${kpi(S.length,'연락한 학교')}${kpi(replied,'답장 온 학교')}${kpi(S.length?Math.round(replied/S.length*100)+'%':'–','학교 답장률')}${kpi(ours,'우리가 답할 차례')}</div>
+<div class="wfil"><div class="wchips"><button type="button" data-w="fdiv" data-v="" aria-pressed="${!f.div}">전체 <small>${S.length}</small></button>${divs.map(d=>`<button type="button" data-w="fdiv" data-v="${esc(d)}" aria-pressed="${f.div===d}">${esc(d)} <small>${S.filter(x=>x.div===d).length}</small></button>`).join('')}</div>
+<div class="wrow"><select data-wi="st"><option value="">상태: 전체</option>${Object.keys(W_ST).map(k=>`<option value="${k}" ${f.st===k?'selected':''}>${W_ST[k]} (${S.filter(x=>x.st===k&&(!f.div||x.div===f.div)).length})</option>`).join('')}</select>
+<select data-wi="cat"><option value="">분류: 전체</option>${W_CAT.map(k=>`<option value="${k}" ${f.cat===k?'selected':''}>${k} (${S.filter(x=>x.cat===k&&(!f.div||x.div===f.div)).length})</option>`).join('')}</select>
+<input type="text" data-wi="q" placeholder="학교, 코치, 선수 이름으로 찾기" value="${esc(f.q)}"></div></div>
+<p class="hint" style="margin:0 0 8px">${L.length}곳${W.other.length?` · <button class="link" type="button" data-w="other">${W.showOther?'축구 명단에 있는 학교만 보기':`축구 명단에 없는 학교 ${W.other.length}곳도 보기`}</button>`:''}</p>
+<div class="panel" style="padding:4px 14px">${L.length?L.slice(0,W.more).map(x=>{const k=wNorm(x.school),op=W.open===k,cv=W.conv[k]||[];
+      return `<div class="wsch"><div class="wsh"><div><b>${esc(x.school)}</b> <span class="lg">${esc(x.div)}</span> <span class="lg ${x.st==='답장'?'wst-a':x.st==='우리 답장'?'wst-b':''}">${esc(W_ST[x.st]||x.st||'–')}</span>${x.cat?` <span class="lg">${esc(x.cat)}</span>`:''}</div><div class="acts">${wSafeUrl(x.gmail)?`<a class="link" href="${esc(x.gmail)}" target="_blank" rel="noopener">Gmail에서 열기</a>`:''}<button class="link" type="button" data-w="open" data-v="${esc(k)}">${op?'접기':'자세히'}</button></div></div>
+${x.who||x.last?`<div class="hint">${esc([x.who,x.last?x.last+' 답장':'',x.days!==''?x.days+'일 전 활동':''].filter(Boolean).join(' · '))}</div>`:`<div class="hint">${esc(['처음 보낸 날 '+(x.first||'–'),x.days!==''?x.days+'일 전 활동':''].filter(Boolean).join(' · '))}</div>`}
+${x.ko?`<p class="wsum">${esc(x.ko)}</p>`:''}
+${op?`<div class="wdet"><dl class="facts"><dt>보낸 메일</dt><dd>${esc(x.players||'–')}</dd><dt>연락한 코치</dt><dd style="white-space:pre-line">${esc(x.coaches||'–')}</dd><dt>보낸 / 받은</dt><dd>${esc(x.sent||'0')} / ${x.got}</dd><dt>처음 보낸 날</dt><dd>${esc(x.first||'–')}</dd><dt>발송 계정</dt><dd>${esc(x.acct||'–')}</dd>${x.en?`<dt>영어 요약</dt><dd>${esc(x.en)}</dd>`:''}</dl>${cv.filter(c=>c.log).map(c=>`<div class="wcv"><b>${esc(c.coach||c.email)}</b> <span class="hint">${esc(c.email)}</span><pre>${esc(c.log.trim())}</pre></div>`).join('')}</div>`:''}</div>`}).join(''):'<p class="hint" style="padding:14px 0">조건에 맞는 학교가 없습니다.</p>'}
+${L.length>W.more?`<p style="text-align:center"><button class="btn ghost" type="button" data-w="more">더 보기 (${L.length-W.more}곳 남음)</button></p>`:''}</div>`;
+  }else if(W.sub==='coaches'){
+    const cf=W.cf,l=W.lists.find(x=>x.name===cf.div)||W.lists[0],qq=wNorm(cf.q);
+    const R=l?l.rows.filter(r=>!qq||wNorm(r.school+' '+r.people.map(p=>p.name+' '+p.email).join(' ')).includes(qq)):[];
+    const mails=[...new Set(R.flatMap(r=>r.people.map(p=>p.email)).filter(e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))];
+    body=`<div class="wfil"><div class="wrow"><select data-wc="div">${W.lists.map(x=>`<option value="${esc(x.name)}" ${l&&l.name===x.name?'selected':''}>${esc(x.name)} (${x.rows.length}곳)</option>`).join('')}</select><input type="text" data-wc="q" placeholder="학교나 코치 이름으로 찾기" value="${esc(cf.q)}">${mails.length?`<button class="btn ghost" type="button" data-w="copy">이메일 ${mails.length}개 복사</button>`:''}</div></div>
+<p class="hint" style="margin:0 0 8px">${R.length}곳 · 이메일 ${mails.length}개</p>
+<div class="panel" style="padding:4px 14px">${R.slice(0,W.more).map(r=>`<div class="wsch"><div class="wsh"><div><b>${esc(r.school)}</b></div>${wSafeUrl(r.url)?`<a class="link" href="${esc(r.url)}" target="_blank" rel="noopener">코칭스태프 페이지</a>`:''}</div><div class="wppl">${r.people.map(p=>`<div><span class="hint">${esc(p.role)}</span> ${esc(p.name||'–')}${/@/.test(p.email)?` · <a class="link" href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:''}</div>`).join('')||'<span class="hint">등록된 사람 없음</span>'}</div></div>`).join('')||'<p class="hint" style="padding:14px 0">조건에 맞는 학교가 없습니다.</p>'}
+${R.length>W.more?`<p style="text-align:center"><button class="btn ghost" type="button" data-w="more">더 보기 (${R.length-W.more}곳 남음)</button></p>`:''}</div>`;
+  }else{
+    body=`<div class="panel" style="padding:22px"><p style="margin-top:0"><b>메일 보내기는 지금은 Summit Mailer에서 합니다.</b> 스포츠 목록에서 축구 디비전을 고르고, 템플릿을 확인한 뒤 보내시면 됩니다. 보낸 뒤의 답장은 자동으로 정리되어 이 화면의 “답장 현황”에 나타납니다.</p>${wSafeUrl(CFG.MAILER_URL||'')?`<a class="btn" href="${esc(CFG.MAILER_URL)}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Summit Mailer 열기</a>`:''}<p class="hint" style="margin-bottom:0">이 사이트 안에서 바로 보내는 기능은 다음 단계로 준비 중입니다.</p></div>`;
+  }
+  el.innerHTML=head+tabs+(W.err?`<p class="err">${esc(W.err)}</p>`:'')+body;
+}
+function wInit(){
+  const el=$('v-work');if(!el||el.dataset.on)return;el.dataset.on='1';
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;e.stopPropagation();const a=b.dataset.w,v=b.dataset.v||'';
+    if(a==='connect'||a==='reload')return wLoad(true);
+    if(a==='sub'){W.sub=v;W.more=120}else if(a==='fdiv'){W.f.div=v;W.more=120}else if(a==='open')W.open=W.open===v?'':v;else if(a==='more')W.more+=200;else if(a==='other'){W.showOther=!W.showOther;W.f.div=''}
+    else if(a==='copy'){const l=W.lists.find(x=>x.name===W.cf.div)||W.lists[0],qq=wNorm(W.cf.q);const m=[...new Set((l?l.rows:[]).filter(r=>!qq||wNorm(r.school+' '+r.people.map(p=>p.name+' '+p.email).join(' ')).includes(qq)).flatMap(r=>r.people.map(p=>p.email)).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))];navigator.clipboard.writeText(m.join(', ')).then(()=>toast('이메일 '+m.length+'개를 복사했습니다.'),()=>toast('복사하지 못했습니다.'));return}
+    wRender()});
+  const inp=e=>{const x=e.target;if(x.dataset.wi){W.f[x.dataset.wi]=x.value;W.more=120}else if(x.dataset.wc){W.cf[x.dataset.wc]=x.value;W.more=120}else return;e.stopPropagation();
+    if(x.tagName==='INPUT'){clearTimeout(inp.t);inp.t=setTimeout(()=>{const pos=x.selectionStart,key=x.dataset.wi?'[data-wi="q"]':'[data-wc="q"]';wRender();const n=el.querySelector(key);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)}else wRender()};
+  el.addEventListener('input',inp);el.addEventListener('change',e=>{if(e.target.tagName==='SELECT')inp(e)});
+}
+
 const GKEY='summit23-guide-v1';
 const TOURS={players:[['#lgSeg','t1'],['#clsRow','t2'],['#pitch','t3'],['#cards .card','t4'],['#cards .card .cfoot [data-detail]','t5'],['#cards .card .star','t6'],['#savedToggle','t7'],['#cards .card .cmpl','t8'],['.nav [data-tab="share"]','t9'],['#acct','t10'],['#guideBtn','t11']],
 share:[['#shareTitle','r1'],['.shchips','r2'],['.shgrp .shhd','r3'],['#shareCards .card','r4'],['#shareCards .card .cfoot [data-detail]','r5'],['#shareContact','r6'],['#browse','r7'],['.nav [data-tab="players"]','r8']]};
@@ -710,13 +823,13 @@ function render(){
   document.body.classList.toggle('gate',gated);document.body.classList.toggle('admin',isAdmin&&!gated);
   $('logout').hidden=!user||(SIMPLE&&!isAdmin);const ab=$('acct'),showA=!!user&&!isAdmin&&!!me&&!!me.name&&!gate;ab.hidden=!showA;$('guideBtn').hidden=!showA;$('guideBtn').title=t('gdBtn');$('guideBtn').setAttribute('aria-label',t('gdBtn'));if(showA){ab.innerHTML=`<b>${esc(me.name.trim().charAt(0).toUpperCase())}</b><span>${esc(me.name)}</span><em><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>${t('acEdit')}</em>`;ab.title=t('acTitle');ab.setAttribute('aria-label',t('acTitle'))}$('note').hidden=true;
   $('gw').hidden=!gated;
-  if(gated){$('v-gate').innerHTML=gateHtml();const ph=sb&&gate!=='blocked'?portHtml(false):'';$('gw').classList.toggle('has',!!ph);$('portGate').hidden=!ph;$('portGate').innerHTML=ph?`<h2>${t('portTitle')}</h2><p class="hint">${t('portSub')}</p>${ph}`:'';for(const id of['v-players','v-records','v-people','v-share','v-port'])$(id).hidden=true;return}
+  if(gated){$('v-gate').innerHTML=gateHtml();const ph=sb&&gate!=='blocked'?portHtml(false):'';$('gw').classList.toggle('has',!!ph);$('portGate').hidden=!ph;$('portGate').innerHTML=ph?`<h2>${t('portTitle')}</h2><p class="hint">${t('portSub')}</p>${ph}`:'';for(const id of['v-players','v-records','v-people','v-share','v-port','v-work'])$(id).hidden=true;return}
   const hasShare=SHL.length>0;
-  if(!isAdmin&&(s.tab==='records'||s.tab==='people'))s.tab='players';
+  if(!isAdmin&&(s.tab==='records'||s.tab==='people'||s.tab==='work'))s.tab='players';
   if(s.tab==='share'&&!hasShare&&shareState!=='loading')s.tab='players';
   document.querySelector('[data-tab="share"]').hidden=!hasShare;
   document.querySelectorAll('.nav a').forEach(a=>a.dataset.tab===s.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('v-share').hidden=s.tab!=='share';$('v-players').hidden=s.tab!=='players';$('v-records').hidden=s.tab!=='records';$('v-people').hidden=s.tab!=='people';$('v-port').hidden=s.tab!=='port';
+  $('v-share').hidden=s.tab!=='share';$('v-players').hidden=s.tab!=='players';$('v-records').hidden=s.tab!=='records';$('v-people').hidden=s.tab!=='people';$('v-port').hidden=s.tab!=='port';$('v-work').hidden=s.tab!=='work';if(s.tab==='work'&&isAdmin){wInit();wRender()}
   document.querySelector('[data-tab="port"]').hidden=!isAdmin&&!PO.length;if(s.tab==='port')$('portList').innerHTML=portHtml(true);
 
   if(s.tab==='share'){

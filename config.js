@@ -12,5 +12,13 @@ window.SCOUT_CONFIG = {
   // 감독이 누르는 문의 버튼의 연락처
   WHATSAPP: "821048565329",
   WHATSAPP_TEXT: "+82 10-4856-5329",
-  EMAIL: "taeinka@summit-23.com"
+  EMAIL: "taeinka@summit-23.com",
+
+  // 관리자 전용 "메일 업무" 탭 (구글 시트에서 바로 읽어 옵니다)
+  //   GOOGLE_CLIENT_ID : Google Cloud에서 만든 OAuth 클라이언트 ID (공개되어도 되는 값)
+  //   SHEET_ID         : "학교 리스트업 작업" 시트의 ID
+  //   MAILER_URL       : Summit Mailer 주소
+  GOOGLE_CLIENT_ID: "",
+  SHEET_ID: "1WFpIx2V6cRr0s8N0R88uLnW1jRInVXBOIgz8KV1Nf_8",
+  MAILER_URL: "https://script.google.com/a/macros/summit-23.com/s/AKfycbw38DQiIbKrAEU8ssNdfNDi2PRKw1pQ4kgbcd7hUW_3k0VZxEXkf0SWsF8iPel5aJVpGg/exec"
 };
