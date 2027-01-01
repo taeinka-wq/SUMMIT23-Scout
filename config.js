@@ -18,6 +18,12 @@ window.SCOUT_CONFIG = {
   //   GOOGLE_CLIENT_ID : Google Cloud에서 만든 OAuth 클라이언트 ID (공개되어도 되는 값)
   //   SHEET_ID         : "학교 리스트업 작업" 시트의 ID
   //   MAILER_URL       : Summit Mailer 주소
+  //   STAFF            : 담당자 이메일 → 화면에 보여 줄 이름
+  STAFF: {
+    "taeinka@summit-23.com": "가태인",
+    "hshong@summit-23.com": "홍현승",
+    "slchung@summit-23.com": "정성룡"
+  },
   GOOGLE_CLIENT_ID: "471891466520-vtgukgduoera1t9bpn50p6c14thfh0uu.apps.googleusercontent.com",
   SHEET_ID: "1WFpIx2V6cRr0s8N0R88uLnW1jRInVXBOIgz8KV1Nf_8",
   MAILER_URL: "https://script.google.com/a/macros/summit-23.com/s/AKfycbw38DQiIbKrAEU8ssNdfNDi2PRKw1pQ4kgbcd7hUW_3k0VZxEXkf0SWsF8iPel5aJVpGg/exec"

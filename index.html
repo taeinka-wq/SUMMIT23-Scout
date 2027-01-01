@@ -35,7 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 </head>
 <body>
 <div class="wrap">
@@ -261,6 +261,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .f{display:flex;flex-direction:column;gap:4px;min-width:0}
 .f.wide{grid-column:1/-1}
 .wcats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--ink)}.wcats button{border:1px solid var(--ink);border-radius:10px;background:var(--surface);padding:10px 18px;font:700 16px var(--display);cursor:pointer}.wcats button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.wstaff{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:14px}.wstaff button{text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;cursor:pointer;display:grid;gap:2px}.wstaff button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.wstaff b{font:700 16px var(--display)}.wstaff span{font-size:13px;color:var(--ink)}.wstaff small{font-size:12px;color:#a33}.wstaff small.on{color:#1f6f4a}
 .wtabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.wtabs button,.wchips button{border:1px solid var(--ink);border-radius:999px;background:var(--surface);padding:7px 14px;font-weight:700;cursor:pointer}.wtabs button[aria-pressed="true"],.wchips button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .wkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}.wk{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.wk b{display:block;font:700 28px var(--display)}.wk span{color:var(--muted);font-size:13px;font-weight:700}
 .wfil{margin-bottom:10px}.wchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.wchips button{padding:5px 11px;font-size:14px}.wchips small{opacity:.6;font-weight:600}
@@ -467,7 +468,7 @@ const clsOf=p=>{if(!p)return [];const a=[];[p.term,p.term2].forEach(x=>{const m=
 const termsStr=(p,i=li)=>[p.term,p.term2].filter(Boolean).length?[...new Set([p.term,p.term2].filter(Boolean))].map(x=>termStr(x,i)).join(' / '):termStr('',i);
 /* ===== 관리자 전용: 메일 업무 (구글 시트에서 바로 읽어 옴, 데이터는 사이트에 저장하지 않음) ===== */
 const WCATS=[['mail','메일 업무']];
-const W={cat:'mail',tok:'',exp:0,busy:false,err:'',ready:false,sub:'status',schools:[],other:[],conv:{},lists:[],f:{div:'',st:'',cat:'',q:''},cf:{div:'',q:''},open:'',more:120,showOther:false,at:''};
+const W={cat:'mail',tok:'',exp:0,busy:false,err:'',ready:false,sub:'status',schools:[],other:[],conv:{},lists:[],f:{div:'',st:'',cat:'',q:'',acct:''},track:[],cf:{div:'',q:''},open:'',more:120,showOther:false,at:''};
 const wNorm=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
 function wGis(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>ok();sc.onerror=()=>no(new Error('Google 로그인 도구를 불러오지 못했습니다.'));document.head.appendChild(sc)})}
 async function wToken(interactive){
@@ -501,7 +502,7 @@ async function wLoad(interactive){
     await wToken(interactive);
     const meta=await wGet('?fields=sheets.properties(title,hidden)');
     const titles=meta.sheets.map(x=>x.properties.title),soc=titles.filter(x=>x.startsWith('⚽'));
-    const need=['학교별 현황','응답 현황'].filter(x=>titles.includes(x));
+    const need=['학교별 현황','응답 현황','추적 계정'].filter(x=>titles.includes(x));
     const q=[...soc,...need].map(x=>'ranges='+encodeURIComponent("'"+x.replace(/'/g,"''")+"'")).join('&');
     const bg=await wGet('/values:batchGet?'+q+'&majorDimension=ROWS');
     const by={};bg.valueRanges.forEach((v,i)=>by[[...soc,...need][i]]=v.values||[]);
@@ -509,12 +510,15 @@ async function wLoad(interactive){
     const dmap={};W.lists.forEach(l=>l.rows.forEach(r=>{const k=wNorm(r.school);if(k&&!dmap[k])dmap[k]=l.name}));
     const all=wRows(by['학교별 현황']).map(r=>({school:r['학교/팀']||'',st:r['상태']||'',last:r['코치 마지막 답장']||'',who:r['답장한 코치']||'',ko:r['한국어 요약']||'',en:r['영어 요약']||'',cat:r['답장 분류']||'',gmail:r['Gmail에서 열기']||'',act:r['마지막 활동']||'',days:r['경과일']||'',players:r['선수']||'',coaches:r['연락한 코치']||'',sent:r['보낸 횟수(코치별 합)']||'',got:Number(r['받은 횟수'])||0,acct:r['발송 계정']||'',first:r['처음 보낸 날짜']||'',div:dmap[wNorm(r['학교/팀'])]||''})).filter(r=>r.school);
     W.schools=all.filter(r=>r.div);W.other=all.filter(r=>!r.div);
-    W.conv={};wRows(by['응답 현황']).forEach(r=>{const k=wNorm(r['학교/팀']);if(!k)return;(W.conv[k]=W.conv[k]||[]).push({coach:r['코치']||'',email:r['이메일']||'',st:r['상태']||'',cat:r['답장 분류']||'',log:r['대화 기록']||'',gmail:r['Gmail에서 열기']||'',last:r['코치 마지막 답장']||''})});
+    W.track=wRows(by['추적 계정']||[]).map(r=>({acct:wNorm(r['계정']),on:r['자동 추적']||'',last:r['마지막 확인']||'',err:r['마지막 오류']||''})).filter(x=>x.acct);
+    W.conv={};wRows(by['응답 현황']).forEach(r=>{const k=wNorm(r['학교/팀']);if(!k)return;(W.conv[k]=W.conv[k]||[]).push({coach:r['코치']||'',email:r['이메일']||'',st:r['상태']||'',cat:r['답장 분류']||'',log:r['대화 기록']||'',gmail:r['Gmail에서 열기']||'',last:r['코치 마지막 답장']||'',acct:wAccts(r['발송 계정'])})});
     W.ready=true;W.at=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
   }catch(e){W.err=String(e&&e.message||e)}
   W.busy=false;wRender();
 }
 const W_ST={'답장':'답장 옴 (우리 차례)','우리 답장':'우리 답장 (코치 차례)','대기':'대기 (답장 없음)','반송':'반송'},W_CAT=['관심 있음','자료 요청','거절','기타'];
+const wAccts=v=>[...new Set(String(v||'').toLowerCase().split(/[\s,;]+/).filter(x=>x.includes('@')))];
+const wStaff=a=>((CFG.STAFF||{})[a])||a.split('@')[0];
 const wSafeUrl=u=>/^https:\/\//.test(u)?u:'';
 function wRender(){
   const el=$('v-work');if(!el||el.hidden)return;
@@ -529,12 +533,16 @@ function wRender(){
   const tabs=`<div class="wtabs">${[['status','답장 현황'],['coaches','코치 명단'],['send','메일 보내기']].map(([k,l])=>`<button type="button" data-w="sub" data-v="${k}" aria-pressed="${W.sub===k}">${l}</button>`).join('')}</div>`;
   let body='';
   if(W.sub==='status'){
-    const S=W.showOther?W.schools.concat(W.other.map(x=>({...x,div:'목록 외'}))):W.schools,f=W.f,qq=wNorm(f.q);
+    const S0=W.showOther?W.schools.concat(W.other.map(x=>({...x,div:'목록 외'}))):W.schools,f=W.f,qq=wNorm(f.q);
+    const accts=[...new Set([...Object.keys(CFG.STAFF||{}).map(wNorm),...W.track.map(x=>x.acct),...S0.flatMap(x=>wAccts(x.acct))])];
+    if(f.acct&&!accts.includes(f.acct))f.acct='';
+    const S=f.acct?S0.filter(x=>wAccts(x.acct).includes(f.acct)):S0;
+    const staff=`<div class="wstaff"><button type="button" data-w="facct" data-v="" aria-pressed="${!f.acct}"><b>전체</b><span>${S0.length}곳 · 답장 ${S0.filter(x=>x.got>0).length} · 우리 차례 ${S0.filter(x=>x.st==='답장').length}</span></button>${accts.map(a=>{const mine=S0.filter(x=>wAccts(x.acct).includes(a)),tr=W.track.find(x=>x.acct===a);return `<button type="button" data-w="facct" data-v="${esc(a)}" aria-pressed="${f.acct===a}"><b>${esc(wStaff(a))}</b><span>${mine.length?`${mine.length}곳 · 답장 ${mine.filter(x=>x.got>0).length} · 우리 차례 ${mine.filter(x=>x.st==='답장').length}`:'기록 없음'}</span><small class="${tr&&tr.on==='켜짐'?'on':''}">${tr?('답장 추적 '+esc(tr.on||'–')+(tr.last?' · '+esc(tr.last):'')):'답장 추적 안 켜짐'}</small></button>`}).join('')}</div>`;
     const replied=S.filter(x=>x.got>0).length,ours=S.filter(x=>x.st==='답장').length;
     const divs=[...new Set(S.map(x=>x.div))];
     const L=S.filter(x=>(!f.div||x.div===f.div)&&(!f.st||x.st===f.st)&&(!f.cat||x.cat===f.cat)&&(!qq||wNorm([x.school,x.who,x.players,x.ko,x.en,x.coaches].join(' ')).includes(qq))).sort((a,b)=>String(b.act).localeCompare(String(a.act)));
     const kpi=(n,l)=>`<div class="wk"><b>${n}</b><span>${l}</span></div>`;
-    body=`<div class="wkpi">${kpi(S.length,'연락한 학교')}${kpi(replied,'답장 온 학교')}${kpi(S.length?Math.round(replied/S.length*100)+'%':'–','학교 답장률')}${kpi(ours,'우리가 답할 차례')}</div>
+    body=staff+`<div class="wkpi">${kpi(S.length,'연락한 학교')}${kpi(replied,'답장 온 학교')}${kpi(S.length?Math.round(replied/S.length*100)+'%':'–','학교 답장률')}${kpi(ours,'우리가 답할 차례')}</div>
 <div class="wfil"><div class="wchips"><button type="button" data-w="fdiv" data-v="" aria-pressed="${!f.div}">전체 <small>${S.length}</small></button>${divs.map(d=>`<button type="button" data-w="fdiv" data-v="${esc(d)}" aria-pressed="${f.div===d}">${esc(d)} <small>${S.filter(x=>x.div===d).length}</small></button>`).join('')}</div>
 <div class="wrow"><select data-wi="st"><option value="">상태: 전체</option>${Object.keys(W_ST).map(k=>`<option value="${k}" ${f.st===k?'selected':''}>${W_ST[k]} (${S.filter(x=>x.st===k&&(!f.div||x.div===f.div)).length})</option>`).join('')}</select>
 <select data-wi="cat"><option value="">분류: 전체</option>${W_CAT.map(k=>`<option value="${k}" ${f.cat===k?'selected':''}>${k} (${S.filter(x=>x.cat===k&&(!f.div||x.div===f.div)).length})</option>`).join('')}</select>
@@ -544,7 +552,7 @@ function wRender(){
       return `<div class="wsch"><div class="wsh"><div><b>${esc(x.school)}</b> <span class="lg">${esc(x.div)}</span> <span class="lg ${x.st==='답장'?'wst-a':x.st==='우리 답장'?'wst-b':''}">${esc(W_ST[x.st]||x.st||'–')}</span>${x.cat?` <span class="lg">${esc(x.cat)}</span>`:''}</div><div class="acts">${wSafeUrl(x.gmail)?`<a class="link" href="${esc(x.gmail)}" target="_blank" rel="noopener">Gmail에서 열기</a>`:''}<button class="link" type="button" data-w="open" data-v="${esc(k)}">${op?'접기':'자세히'}</button></div></div>
 ${x.who||x.last?`<div class="hint">${esc([x.who,x.last?x.last+' 답장':'',x.days!==''?x.days+'일 전 활동':''].filter(Boolean).join(' · '))}</div>`:`<div class="hint">${esc(['처음 보낸 날 '+(x.first||'–'),x.days!==''?x.days+'일 전 활동':''].filter(Boolean).join(' · '))}</div>`}
 ${x.ko?`<p class="wsum">${esc(x.ko)}</p>`:''}
-${op?`<div class="wdet"><dl class="facts"><dt>보낸 메일</dt><dd>${esc(x.players||'–')}</dd><dt>연락한 코치</dt><dd style="white-space:pre-line">${esc(x.coaches||'–')}</dd><dt>보낸 / 받은</dt><dd>${esc(x.sent||'0')} / ${x.got}</dd><dt>처음 보낸 날</dt><dd>${esc(x.first||'–')}</dd><dt>발송 계정</dt><dd>${esc(x.acct||'–')}</dd>${x.en?`<dt>영어 요약</dt><dd>${esc(x.en)}</dd>`:''}</dl>${cv.filter(c=>c.log).map(c=>`<div class="wcv"><b>${esc(c.coach||c.email)}</b> <span class="hint">${esc(c.email)}</span><pre>${esc(c.log.trim())}</pre></div>`).join('')}</div>`:''}</div>`}).join(''):'<p class="hint" style="padding:14px 0">조건에 맞는 학교가 없습니다.</p>'}
+${op?`<div class="wdet"><dl class="facts"><dt>보낸 메일</dt><dd>${esc(x.players||'–')}</dd><dt>연락한 코치</dt><dd style="white-space:pre-line">${esc(x.coaches||'–')}</dd><dt>보낸 / 받은</dt><dd>${esc(x.sent||'0')} / ${x.got}</dd><dt>처음 보낸 날</dt><dd>${esc(x.first||'–')}</dd><dt>담당자</dt><dd>${esc(wAccts(x.acct).map(a=>wStaff(a)+' ('+a+')').join(', ')||x.acct||'–')}</dd>${x.en?`<dt>영어 요약</dt><dd>${esc(x.en)}</dd>`:''}</dl>${cv.filter(c=>c.log&&(!f.acct||!c.acct.length||c.acct.includes(f.acct))).map(c=>`<div class="wcv"><b>${esc(c.coach||c.email)}</b> <span class="hint">${esc(c.email)}${c.acct.length?' · 담당 '+esc(c.acct.map(wStaff).join(', ')):''}</span><pre>${esc(c.log.trim())}</pre></div>`).join('')}</div>`:''}</div>`}).join(''):'<p class="hint" style="padding:14px 0">조건에 맞는 학교가 없습니다.</p>'}
 ${L.length>W.more?`<p style="text-align:center"><button class="btn ghost" type="button" data-w="more">더 보기 (${L.length-W.more}곳 남음)</button></p>`:''}</div>`;
   }else if(W.sub==='coaches'){
     const cf=W.cf,l=W.lists.find(x=>x.name===cf.div)||W.lists[0],qq=wNorm(cf.q);
@@ -563,7 +571,7 @@ function wInit(){
   const el=$('v-work');if(!el||el.dataset.on)return;el.dataset.on='1';
   el.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;e.stopPropagation();const a=b.dataset.w,v=b.dataset.v||'';
     if(a==='connect'||a==='reload')return wLoad(true);
-    if(a==='cat'){W.cat=v}else if(a==='sub'){W.sub=v;W.more=120}else if(a==='fdiv'){W.f.div=v;W.more=120}else if(a==='open')W.open=W.open===v?'':v;else if(a==='more')W.more+=200;else if(a==='other'){W.showOther=!W.showOther;W.f.div=''}
+    if(a==='cat'){W.cat=v}else if(a==='sub'){W.sub=v;W.more=120}else if(a==='fdiv'){W.f.div=v;W.more=120}else if(a==='facct'){W.f.acct=v;W.more=120}else if(a==='open')W.open=W.open===v?'':v;else if(a==='more')W.more+=200;else if(a==='other'){W.showOther=!W.showOther;W.f.div=''}
     else if(a==='copy'){const l=W.lists.find(x=>x.name===W.cf.div)||W.lists[0],qq=wNorm(W.cf.q);const m=[...new Set((l?l.rows:[]).filter(r=>!qq||wNorm(r.school+' '+r.people.map(p=>p.name+' '+p.email).join(' ')).includes(qq)).flatMap(r=>r.people.map(p=>p.email)).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))];navigator.clipboard.writeText(m.join(', ')).then(()=>toast('이메일 '+m.length+'개를 복사했습니다.'),()=>toast('복사하지 못했습니다.'));return}
     wRender()});
   const inp=e=>{const x=e.target;if(x.dataset.wi){W.f[x.dataset.wi]=x.value;W.more=120}else if(x.dataset.wc){W.cf[x.dataset.wc]=x.value;W.more=120}else return;e.stopPropagation();
