@@ -631,14 +631,17 @@ function wRender(){
   if(W.cat==='sns'){el.innerHTML=head.split('<!--apps-->')[0]+sHtml();return}
   if(W.cat==='fin'){el.innerHTML=head.split('<!--apps-->')[0]+fHtml();return}
   if(W.cat==='daily'){const keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.yn;el.innerHTML=head.split('<!--apps-->')[0]+yHtml();if(keep){const n=el.querySelector(`[data-yn="${keep}"]`);if(n)n.focus()}return}
+  const memoTabs=`<div class="wtabs"><button type="button" data-w="sub" data-v="status" aria-pressed="${W.sub!=='memo'}">메일 업무</button><button type="button" data-w="sub" data-v="memo" aria-pressed="${W.sub==='memo'}">메모 캘린더</button></div>`,memoBody=()=>P.rows===null?(pLoad(),'<div class="panel empty">불러오는 중…</div>'):(P.err?`<p class="err">${esc(P.err)}</p>`:'')+pForm()+pCal(pmOf('roster').slice().sort((a,b)=>((a.data.ord||1e9)-(b.data.ord||1e9))||String(a.created_at).localeCompare(String(b.created_at))));
+  if(!W.ready&&W.sub==='memo'){el.innerHTML=head+memoTabs+memoBody();return}
   if(!W.ready){
     const cfg=!!(CFG.GOOGLE_CLIENT_ID&&CFG.SHEET_ID);
-    el.innerHTML=head+`<div class="panel" style="padding:22px">${cfg?`<p style="margin-top:0"><b>회사 Google 계정으로 연결</b>하면 답장 현황과 코치 명단을 불러옵니다. 시트를 볼 수 있는 계정(@summit-23.com)만 열립니다.</p><button class="btn" type="button" data-w="connect"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'Google 계정으로 연결'}</button>`:`<p style="margin:0"><b>아직 Google 연결 설정 전입니다.</b> 설정이 끝나면 이 자리에 연결 버튼이 나타납니다.</p>`}${W.err?`<p class="err" style="margin-bottom:0">${esc(W.err)}</p>`:''}</div>`;
+    el.innerHTML=head+memoTabs+`<div class="panel" style="padding:22px">${cfg?`<p style="margin-top:0"><b>회사 Google 계정으로 연결</b>하면 답장 현황과 코치 명단을 불러옵니다. 시트를 볼 수 있는 계정(@summit-23.com)만 열립니다.</p><button class="btn" type="button" data-w="connect"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'Google 계정으로 연결'}</button>`:`<p style="margin:0"><b>아직 Google 연결 설정 전입니다.</b> 설정이 끝나면 이 자리에 연결 버튼이 나타납니다.</p>`}${W.err?`<p class="err" style="margin-bottom:0">${esc(W.err)}</p>`:''}</div>`;
     return;
   }
-  const tabs=`<div class="wtabs">${[['status','답장 현황'],['coaches','코치 명단'],['send','메일 보내기']].map(([k,l])=>`<button type="button" data-w="sub" data-v="${k}" aria-pressed="${W.sub===k}">${l}</button>`).join('')}</div>`;
+  const tabs=`<div class="wtabs">${[['status','답장 현황'],['coaches','코치 명단'],['send','메일 보내기'],['memo','메모 캘린더']].map(([k,l])=>`<button type="button" data-w="sub" data-v="${k}" aria-pressed="${W.sub===k}">${l}</button>`).join('')}</div>`;
   let body='';
-  if(W.sub==='status'){
+  if(W.sub==='memo'){body=memoBody()}
+  else if(W.sub==='status'){
     const S0=W.showOther?W.schools.concat(W.other.map(x=>({...x,div:'목록 외'}))):W.schools,f=W.f,qq=wNorm(f.q);
     const accts=[...new Set([...Object.keys(CFG.STAFF||{}).map(wNorm),...W.track.map(x=>x.acct),...S0.flatMap(x=>wAccts(x.acct))])];
     if(f.acct&&!accts.includes(f.acct))f.acct='';
@@ -831,10 +834,10 @@ ${se.length||sn.length?'':'<p class="hint" style="margin:0 0 10px">이 날 적�
 function pHtml(){
   if(P.rows===null){pLoad();return '<div class="panel empty">불러오는 중…</div>'}
   const ros=pmOf('roster').slice().sort((a,b)=>((a.data.ord||1e9)-(b.data.ord||1e9))||String(a.created_at).localeCompare(String(b.created_at))),cls=pmOf('class'),yrs=pmYears();
-  const tabs=`<div class="wtabs"><button type="button" data-p="tab" data-v="roster" aria-pressed="${P.tab==='roster'}">통합 명단 <small>${ros.length}</small></button><button type="button" data-p="tab" data-v="cal" aria-pressed="${P.tab==='cal'}">메모 캘린더</button><button type="button" data-p="tab" data-v="drive" aria-pressed="${P.tab==='drive'}">Drive 폴더</button>${yrs.map(y=>`<button type="button" data-p="tab" data-v="${y}" aria-pressed="${P.tab===String(y)}">Class of ${y} <small>${cls.filter(r=>Number(r.data.cls)===y).length}</small></button>`).join('')}</div>`;
+  const tabs=`<div class="wtabs"><button type="button" data-p="tab" data-v="roster" aria-pressed="${P.tab==='roster'}">통합 명단 <small>${ros.length}</small></button><button type="button" data-p="tab" data-v="drive" aria-pressed="${P.tab==='drive'}">Drive 폴더</button>${yrs.map(y=>`<button type="button" data-p="tab" data-v="${y}" aria-pressed="${P.tab===String(y)}">Class of ${y} <small>${cls.filter(r=>Number(r.data.cls)===y).length}</small></button>`).join('')}</div>`;
   let body='';
-  if(P.tab==='cal'){body=pCal(ros)}
-  else if(P.tab==='drive'){body=gHtml(ros)}
+  if(P.tab==='cal')P.tab='roster';
+  if(P.tab==='drive'){body=gHtml(ros)}
   else if(P.tab==='roster'){const ms=pmMail();
     const byName={};cls.forEach(r=>{(byName[pmKey(r.data.name)]=byName[pmKey(r.data.name)]||[]).push(r.data)});
     const q=wNorm(P.f.q),list=ros.filter(r=>{const d=r.data;return(!P.f.staff||d.staff===P.f.staff)&&(!P.f.enter||d.enter===P.f.enter)&&(!P.f.transfer||d.transfer===P.f.transfer)&&(!q||wNorm([d.name,d.memo,d.memoImp,d.enter,d.transfer,d.depTime].join(' ')).includes(q))});
