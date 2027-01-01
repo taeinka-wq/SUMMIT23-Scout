@@ -283,6 +283,11 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .ct tr.cdrow td{white-space:normal;padding:0;background:var(--bg)}.ct tr.cdrow:hover{background:none}.cwrap{container-type:inline-size}.cdet{padding:16px;box-sizing:border-box;position:sticky;left:0;width:100cqw;max-width:100cqw}
 .cgrid{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.cgrid div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}.cgrid dt{font-size:12px;font-weight:700;color:var(--muted)}.cgrid dd{margin:2px 0 0;font-size:15px;overflow-wrap:anywhere}
 .cq{margin:12px 0 0;line-height:1.55}.cmore{margin-top:10px}.cmore summary{cursor:pointer;font-weight:600;font-size:14px}.cmemo{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.cmemo h4{margin:0 0 2px;font:700 16px var(--display)}.cmd{margin:14px 0 0;font:700 15px var(--display);border-bottom:1px solid var(--line);padding-bottom:4px}
+.sc-0{background:var(--soft)}.sc-1{background:#ede9fe;color:#5b21b6}.sc-2{background:#dbeafe;color:#1e40af}.sc-3{background:#dcfce7;color:#166534}.sc-4{background:#fef3c7;color:#92400e}.sc-5{background:#ffe4e6;color:#9f1239}.sc-6{background:var(--soft);color:var(--muted)}
+.sc-1t{color:#6d28d9}.sc-2t{color:#1d4ed8}.sc-3t{color:#15803d}.sc-4t{color:#b45309}.sc-5t{color:#be123c}.sc-6t,.sc-0t{color:var(--muted)}
+.pme.sc-1{background:#ede9fe}.pme.sc-2{background:#dbeafe}.pme.sc-3{background:#dcfce7}.pme.sc-4{background:#fef3c7}.pme.sc-5{background:#ffe4e6}
+.snleg{display:flex;gap:5px;flex-wrap:wrap}.snleg i{font-style:normal;font-size:12px;font-weight:600;border-radius:5px;padding:2px 7px}
+.snday{cursor:pointer;min-height:118px}.snday.over{border:2px dashed var(--ink);padding:5px}.snse{cursor:grab;font-weight:600}.snse:hover{outline:1px solid currentColor}.snboard .pmcard span{white-space:normal}
 .pmbar{margin:0 0 10px}.pmnadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.pmnadd input,.pmnadd select{height:44px;border:1px solid var(--ink);border-radius:10px;padding:0 12px;background:var(--surface);color:inherit;font:inherit;min-width:0}.pmnadd input[type=text]{flex:1 1 240px}.pmn{margin:8px 0 0;line-height:1.5}
 .pmcalh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.pmcalh b{font:700 20px var(--display);min-width:120px;text-align:center}.pmcalh .btn{padding:6px 14px}
 .pmcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.pmwd{text-align:center;font-size:13px;font-weight:700;padding:4px 0;color:var(--muted)}
@@ -504,7 +509,7 @@ const plays=(p,pos,mainOnly)=>p.main===pos||(!mainOnly&&arr(p.sub).includes(pos)
 const clsOf=p=>{if(!p)return [];const a=[];[p.term,p.term2].forEach(x=>{const m=/^(\d{4})/.exec(x||'');if(m)a.push(m[1])});return [...new Set(a)].sort()};
 const termsStr=(p,i=li)=>[p.term,p.term2].filter(Boolean).length?[...new Set([p.term,p.term2].filter(Boolean))].map(x=>termStr(x,i)).join(' / '):termStr('',i);
 /* ===== 관리자 전용: 메일 업무 (구글 시트에서 바로 읽어 옴, 데이터는 사이트에 저장하지 않음) ===== */
-const WCATS=[['pm','Player Management'],['apps','원서 작업'],['mail','축구 메일 업무'],['consult','상담 신청']];
+const WCATS=[['pm','Player Management'],['apps','원서 작업'],['mail','축구 메일 업무'],['consult','상담 신청'],['sns','Social Media Calendar']];
 const W={cat:'pm',tok:'',exp:0,busy:false,err:'',ready:false,sub:'status',schools:[],other:[],conv:{},lists:[],f:{div:'',st:'',cat:'',q:'',acct:''},track:[],cf:{div:'',q:''},open:'',more:120,showOther:false,at:''};
 const wNorm=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
 /* Google 연결 유지: 받은 열쇠(읽기 전용, 약 1시간)를 이 브라우저에 기억해 두고, 만료되면 회사 전용 화면을 누를 때 자동으로 다시 받는다. 로그아웃하면 지운다. */
@@ -576,6 +581,7 @@ function wRender(){
   if(W.cat==='apps'){el.innerHTML=head.split('<!--apps-->')[0]+aHtml();return}
   if(W.cat==='pm'){el.innerHTML=head.split('<!--apps-->')[0]+pHtml();return}
   if(W.cat==='consult'){el.innerHTML=head.split('<!--apps-->')[0]+cHtml();return}
+  if(W.cat==='sns'){el.innerHTML=head.split('<!--apps-->')[0]+sHtml();return}
   if(!W.ready){
     const cfg=!!(CFG.GOOGLE_CLIENT_ID&&CFG.SHEET_ID);
     el.innerHTML=head+`<div class="panel" style="padding:22px">${cfg?`<p style="margin-top:0"><b>회사 Google 계정으로 연결</b>하면 답장 현황과 코치 명단을 불러옵니다. 시트를 볼 수 있는 계정(@summit-23.com)만 열립니다.</p><button class="btn" type="button" data-w="connect"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'Google 계정으로 연결'}</button>`:`<p style="margin:0"><b>아직 Google 연결 설정 전입니다.</b> 설정이 끝나면 이 자리에 연결 버튼이 나타납니다.</p>`}${W.err?`<p class="err" style="margin-bottom:0">${esc(W.err)}</p>`:''}</div>`;
@@ -620,13 +626,13 @@ ${R.length>W.more?`<p style="text-align:center"><button class="btn ghost" type="
 }
 function wInit(){
   const el=$('v-work');if(!el||el.dataset.on)return;el.dataset.on='1';
-  el.addEventListener('click',e=>{wKeep();const ab=e.target.closest('[data-a]');if(ab){e.stopPropagation();return aClick(ab)}const pb=e.target.closest('[data-p]');if(pb){e.stopPropagation();return pClick(pb)}const cb=e.target.closest('[data-c]');if(cb){e.stopPropagation();return cClick(cb)}const b=e.target.closest('[data-w]');if(!b)return;e.stopPropagation();const a=b.dataset.w,v=b.dataset.v||'';
+  el.addEventListener('click',e=>{wKeep();const ab=e.target.closest('[data-a]');if(ab){e.stopPropagation();return aClick(ab)}const pb=e.target.closest('[data-p]');if(pb){e.stopPropagation();return pClick(pb)}const cb=e.target.closest('[data-c]');if(cb){e.stopPropagation();return cClick(cb)}const sb2=e.target.closest('[data-s]');if(sb2){e.stopPropagation();return sClick(sb2)}const b=e.target.closest('[data-w]');if(!b)return;e.stopPropagation();const a=b.dataset.w,v=b.dataset.v||'';
     if(a==='connect')return wBoth(true);if(a==='reload')return wLoad(true);
     if(a==='cat'){W.cat=v}else if(a==='sub'){W.sub=v;W.more=120}else if(a==='fdiv'){W.f.div=v;W.more=120}else if(a==='facct'){W.f.acct=v;W.more=120}else if(a==='open')W.open=W.open===v?'':v;else if(a==='more')W.more+=200;else if(a==='other'){W.showOther=!W.showOther;W.f.div=''}
     else if(a==='copy'){const l=W.lists.find(x=>x.name===W.cf.div)||W.lists[0],qq=wNorm(W.cf.q);const m=[...new Set((l?l.rows:[]).filter(r=>!qq||wNorm(r.school+' '+r.people.map(p=>p.name+' '+p.email).join(' ')).includes(qq)).flatMap(r=>r.people.map(p=>p.email)).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))];navigator.clipboard.writeText(m.join(', ')).then(()=>toast('이메일 '+m.length+'개를 복사했습니다.'),()=>toast('복사하지 못했습니다.'));return}
     wRender()});
-  const inp=e=>{const x=e.target;if(x.dataset.ci){C.f[x.dataset.ci]=x.value;C.more=60}else if(x.dataset.pi){P.f[x.dataset.pi]=x.value}else if(x.dataset.wi){W.f[x.dataset.wi]=x.value;W.more=120}else if(x.dataset.wc){W.cf[x.dataset.wc]=x.value;W.more=120}else return;e.stopPropagation();
-    if(x.tagName==='INPUT'){clearTimeout(inp.t);inp.t=setTimeout(()=>{const pos=x.selectionStart,key=x.dataset.ci?'[data-ci="q"]':x.dataset.pi?'[data-pi="q"]':x.dataset.wi?'[data-wi="q"]':'[data-wc="q"]';wRender();const n=el.querySelector(key);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)}else wRender()};
+  const inp=e=>{const x=e.target;if(x.dataset.si){S.f[x.dataset.si]=x.value}else if(x.dataset.ci){C.f[x.dataset.ci]=x.value;C.more=60}else if(x.dataset.pi){P.f[x.dataset.pi]=x.value}else if(x.dataset.wi){W.f[x.dataset.wi]=x.value;W.more=120}else if(x.dataset.wc){W.cf[x.dataset.wc]=x.value;W.more=120}else return;e.stopPropagation();
+    if(x.tagName==='INPUT'){clearTimeout(inp.t);inp.t=setTimeout(()=>{const pos=x.selectionStart,key=x.dataset.si?'[data-si="q"]':x.dataset.ci?'[data-ci="q"]':x.dataset.pi?'[data-pi="q"]':x.dataset.wi?'[data-wi="q"]':'[data-wc="q"]';wRender();const n=el.querySelector(key);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)}else wRender()};
   pDnd(el);
   el.addEventListener('input',inp);el.addEventListener('change',e=>{const x=e.target;if(A.form&&x.dataset&&(x.dataset.af==='type'||x.dataset.af==='spring')){aRead();A.form.items=null;return wRender()}if(x.tagName==='SELECT')inp(e)});
 }
@@ -794,16 +800,16 @@ ${W.ready?'':`<p class="hint pmbar">“관심 팀 (이메일)” 칸을 채우�
   return `<div class="chd" style="margin-bottom:10px"><div><h3 style="margin:0;font:700 18px var(--display)">Player Management</h3><p class="hint" style="margin:2px 0 0">계약 선수 통합 명단과 Class별 원서 진행 상황입니다. 관리자만 볼 수 있습니다. 이름을 누르면 수정하고, Class 탭에서는 카드를 끌어서 옆 상태 칸으로 옮길 수 있습니다.</p></div>${P.form||P.tab!=='roster'?'':'<button class="btn" type="button" data-p="new" data-v="roster">+ 선수 추가</button>'}</div>${P.err?`<p class="err">${esc(P.err)}</p>`:''}${pForm()}${tabs}${body}`;
 }
 function pRead(){const f=P.form;if(!f)return;document.querySelectorAll('#v-work [data-pf]').forEach(x=>f[x.dataset.pf]=x.value.trim());if(f.kind==='class')f.status=f.st1?[f.st1]:[]}
-async function pMove(id,from,to){const r=(P.rows||[]).find(x=>x.id===id);if(!r||r.kind!=='class'||from===to||(to&&!PM_ST.includes(to)))return;
+async function pMove(id,from,to){const r=(P.rows||[]).find(x=>x.id===id);if(r&&r.kind==='sns')return sSet(id,{cat:S_CAT.includes(to)?to:''},to||'분류 없음');if(!r||r.kind!=='class'||from===to||(to&&!PM_ST.includes(to)))return;
   const old=[...(r.data.status||[])],rest=old.filter(x=>x!==from&&x!==to);r.data={...r.data,status:to?[...rest,to]:rest};wRender();
   const q=await sb.from('pm_rows').update({data:r.data,updated_at:new Date().toISOString()}).eq('id',id);
   if(q.error){r.data={...r.data,status:old};wRender();toast('옮기지 못했습니다: '+q.error.message)}else toast(`${r.data.name} → ${to||'상태 없음'}`)}
 function pDnd(el){let d=null;const col=e=>e.target.closest&&e.target.closest('.pmcol'),ok=c=>c&&d&&c.dataset.sec===d.sec,clr=()=>el.querySelectorAll('.pmcol.over').forEach(x=>x.classList.remove('over'));
-  el.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.pmcard');if(!c)return;const pc=c.closest('.pmcol');d={id:c.dataset.v,from:c.dataset.from||'',sec:pc?pc.dataset.sec:''};try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',c.textContent.trim())}catch(_){}c.classList.add('drag')});
-  el.addEventListener('dragend',()=>{d=null;clr();el.querySelectorAll('.pmcard.drag').forEach(x=>x.classList.remove('drag'))});
-  el.addEventListener('dragover',e=>{const c=col(e);if(!ok(c))return;e.preventDefault();try{e.dataTransfer.dropEffect='move'}catch(_){}if(!c.classList.contains('over')){clr();c.classList.add('over')}});
-  el.addEventListener('drop',e=>{const c=col(e);if(!ok(c))return;e.preventDefault();const m=d;d=null;clr();pMove(m.id,m.from,c.dataset.st||'')});
-  el.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pmcard');if(!c||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();pClick(c)});
+  el.addEventListener('dragstart',e=>{const ev=e.target.closest&&e.target.closest('.snse');if(ev){d={id:ev.dataset.v,day:true};try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',ev.textContent.trim())}catch(_){}return}const c=e.target.closest&&e.target.closest('.pmcard');if(!c)return;const pc=c.closest('.pmcol');d={id:c.dataset.v,from:c.dataset.from||'',sec:pc?pc.dataset.sec:''};try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',c.textContent.trim())}catch(_){}c.classList.add('drag')});
+  el.addEventListener('dragend',()=>{d=null;clr();el.querySelectorAll('.pmday.over').forEach(x=>x.classList.remove('over'));el.querySelectorAll('.pmcard.drag').forEach(x=>x.classList.remove('drag'))});
+  el.addEventListener('dragover',e=>{if(d&&d.day){const y=e.target.closest&&e.target.closest('.pmday[data-s]');if(!y)return;e.preventDefault();if(!y.classList.contains('over')){el.querySelectorAll('.pmday.over').forEach(x=>x.classList.remove('over'));y.classList.add('over')}return}const c=col(e);if(!ok(c))return;e.preventDefault();try{e.dataTransfer.dropEffect='move'}catch(_){}if(!c.classList.contains('over')){clr();c.classList.add('over')}});
+  el.addEventListener('drop',e=>{if(d&&d.day){const y=e.target.closest&&e.target.closest('.pmday[data-s]');if(!y)return;e.preventDefault();const m=d;d=null;y.classList.remove('over');return sSet(m.id,{date:y.dataset.v},y.dataset.v)}const c=col(e);if(!ok(c))return;e.preventDefault();const m=d;d=null;clr();pMove(m.id,m.from,c.dataset.st||'')});
+  el.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pmcard');if(!c||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();c.dataset.s?sClick(c):pClick(c)});
   // 휴대폰·태블릿: 카드를 길게 누른 뒤 끌기
   let t=null,tm=null;const end=()=>{clearTimeout(tm);tm=null;if(t){t.card.classList.remove('drag');t=null;clr()}};
   el.addEventListener('touchstart',e=>{const c=e.target.closest&&e.target.closest('.pmcard');if(!c||e.touches.length!==1)return;const pc=c.closest('.pmcol'),p=e.touches[0];clearTimeout(tm);tm=setTimeout(()=>{t={card:c,id:c.dataset.v,from:c.dataset.from||'',sec:pc?pc.dataset.sec:'',moved:false};d=t;c.classList.add('drag');if(navigator.vibrate)navigator.vibrate(15)},350);tm.x=p.clientX;tm.y=p.clientY},{passive:true});
@@ -840,6 +846,65 @@ async function pClick(b){
   else if(a==='del'){const f=P.form;if(!f||!f.id)return;if(!confirm(`${f.name||''} — 이 줄을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?`))return;const q=await sb.from('pm_rows').delete().eq('id',f.id);if(q.error){P.err=q.error.message;return wRender()}P.form=null;toast('삭제했습니다.');return pLoad()}
   wRender();
 }
+
+/* ----- 회사 전용 · Social Media Calendar (관리자) ----- */
+const S_CAT=['포스터','축구/국내','축구/글로벌','골프','야구/국내','완료'],S_PROG=['제작 전','진행 중','제작 완료','업로드 완료'],S_TYPE=['그래픽','카드뉴스','릴스','스토리','사진','영상','하이라이트'],S_PLAT=['IG: Summit23','IG: Summit23_Global','YouTube','IG TRIAL REELS','Naver Blog','LinkedIn','Threads','Player','NCAA Korea'];
+const S={sub:'cal',ym:pmDate(new Date()).slice(0,7),sel:pmDate(new Date()),f:{who:'',plat:'',q:''},form:null,busy:false,done:false};
+const sCls=c=>'sc-'+Math.max(0,S_CAT.indexOf(c)+1),sPg=p=>p==='업로드 완료'?'✓ ':p==='제작 완료'?'● ':p==='진행 중'?'◐ ':'';
+const sAll=()=>pmOf('sns').filter(r=>{const d=r.data,q=wNorm(S.f.q);return(!S.f.who||d.who===S.f.who)&&(!S.f.plat||(d.plat||[]).includes(S.f.plat))&&(!q||wNorm([d.name,d.memo,d.cat].join(' ')).includes(q))});
+async function sSet(id,patch,label){const r=(P.rows||[]).find(x=>x.id===id&&x.kind==='sns');if(!r)return;const old=r.data;r.data={...old,...patch};wRender();
+  const q=await sb.from('pm_rows').update({data:r.data,updated_at:new Date().toISOString()}).eq('id',id);if(q.error){r.data=old;wRender();toast('옮기지 못했습니다: '+q.error.message)}else toast(`${r.data.name} → ${label}`)}
+function sForm(){const f=S.form;if(!f)return '';const chk=(list,cur,key)=>`<div class="pmst">${list.map(x=>`<label><input type="checkbox" data-sm="${key}" value="${esc(x)}" ${(cur||[]).includes(x)?'checked':''}> ${esc(x)}</label>`).join('')}</div>`,nu=wSafeUrl(f.nurl||''),L=(k,l)=>{const u=wSafeUrl(f[k]||'');return `<div class="f wide"><label>${l}${u?` <a class="link" href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="font-weight:400">열기 ↗</a>`:''}</label><input type="text" data-sf="${k}" maxlength="500" value="${esc(f[k]||'')}" placeholder="https://…"></div>`};
+  return `<div class="panel" style="padding:16px;margin-bottom:14px"><h3 style="margin:0 0 10px;font:700 17px var(--display)">${f.id?'콘텐츠 수정':'새 콘텐츠'}</h3><div class="grid">
+<div class="f wide"><label>제목</label><input type="text" data-sf="name" maxlength="160" value="${esc(f.name||'')}"></div>
+<div class="f"><label>업로드 날짜 (비우면 아이디어로만 보관)</label><input type="date" data-sf="date" value="${esc(f.date||'')}"></div>
+<div class="f"><label>분류</label><select data-sf="cat">${pmOpt(S_CAT,f.cat,'–')}</select></div>
+<div class="f"><label>진행도</label><select data-sf="prog">${pmOpt(S_PROG,f.prog,'–')}</select></div>
+<div class="f"><label>담당자</label><select data-sf="who">${pmOpt(C_STAFF,f.who,'–')}</select></div>
+<div class="f wide"><span class="lab">콘텐츠 Type</span>${chk(S_TYPE,f.type,'type')}</div>
+<div class="f wide"><span class="lab">Platform</span>${chk(S_PLAT,f.plat,'plat')}</div>
+${L('asset','Asset Link (작업 파일 · 폴더)')}${L('final','완성본 링크')}
+<div class="f wide"><label>메모</label><textarea rows="3" data-sf="memo" maxlength="2000">${esc(f.memo||'')}</textarea></div></div>
+<p style="margin:12px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${f.id?`<button class="link" type="button" data-s="del" style="color:var(--bad)">삭제</button>`:''}${nu?`<a class="link" href="${esc(nu)}" target="_blank" rel="noopener noreferrer">Notion에서 열기 ↗</a>`:''}<span style="flex:1"></span><button class="btn ghost" type="button" data-s="cancel">취소</button><button class="btn" type="button" data-s="save"${S.busy?' disabled':''}>저장</button></p></div>`}
+function sHtml(){
+  if(P.rows===null){pLoad();return '<div class="panel empty">불러오는 중…</div>'}
+  const all=pmOf('sns'),list=sAll(),today=pmDate(new Date());
+  const head=`<div class="chd" style="margin-bottom:10px"><div><h3 style="margin:0;font:700 18px var(--display)">Social Media Calendar</h3><p class="hint" style="margin:2px 0 0">콘텐츠 업로드 일정과 아이디어 보드입니다. 달력에서는 항목을 끌어 다른 날짜로, 보드에서는 카드를 끌어 다른 분류로 옮길 수 있습니다.</p></div>${S.form?'':'<button class="btn" type="button" data-s="new" data-v="">+ 콘텐츠 추가</button>'}</div>${P.err?`<p class="err">${esc(P.err)}</p>`:''}${S.err?`<p class="err">${esc(S.err)}</p>`:''}`;
+  const tabs=`<div class="wtabs"><button type="button" data-s="sub" data-v="cal" aria-pressed="${S.sub==='cal'}">캘린더</button><button type="button" data-s="sub" data-v="board" aria-pressed="${S.sub==='board'}">콘텐츠 아이디어 보드 <small>${all.length}</small></button></div>
+<div class="wchips"><button type="button" data-s="who" data-v="" aria-pressed="${!S.f.who}">담당자 전체</button>${C_STAFF.filter(x=>all.some(r=>r.data.who===x)).map(x=>`<button type="button" data-s="who" data-v="${x}" aria-pressed="${S.f.who===x}">${x} <small>${all.filter(r=>r.data.who===x).length}</small></button>`).join('')}</div>
+<div class="pmfil"><input type="search" data-si="q" placeholder="제목 검색" value="${esc(S.f.q)}"><select data-si="plat">${pmOpt(S_PLAT,S.f.plat,'Platform 전체')}</select><span class="snleg">${S_CAT.map(c=>`<i class="${sCls(c)}">${esc(c)}</i>`).join('')}</span></div>`;
+  let body='';
+  if(S.sub==='board'){
+    const ord=r=>{const i=S_PROG.indexOf(r.data.prog);return i<0?-1:i};
+    body=`<p class="hint" style="margin:0 0 8px"><label><input type="checkbox" data-s="done" ${S.done?'checked':''}> 업로드 완료된 항목도 보기</label></p><div class="pmboard snboard">${[...S_CAT,''].map(c=>[c,list.filter(r=>(r.data.cat||'')===c&&(S.done||r.data.prog!=='업로드 완료'||c==='완료')).sort((a,b)=>ord(a)-ord(b)||String(a.data.date||'9').localeCompare(String(b.data.date||'9')))]).filter(x=>x[0]||x[1].length).map(([c,xs])=>`<div class="pmcol" data-st="${esc(c)}" data-sec="sns"><div class="pmch ${sCls(c)}t">${esc(c||'분류 없음')} <small>${xs.length}</small></div>${xs.map(r=>`<div role="button" tabindex="0" draggable="true" class="pmcard" data-s="edit" data-v="${r.id}" data-from="${esc(c)}"><b>${esc(r.data.name||'–')}</b><span>${esc([r.data.prog,r.data.date&&r.data.date.slice(5).replace('-','/'),r.data.who].filter(Boolean).join(' · '))}</span></div>`).join('')}<button class="link" type="button" data-s="new" data-v="${esc(c)}" style="align-self:flex-start;font-size:13px">+ 추가</button></div>`).join('')}</div>`;
+  }else{
+    const [Y,M]=S.ym.split('-').map(Number),first=new Date(Y,M-1,1),days=new Date(Y,M,0).getDate();let cells='';
+    for(let i=0;i<first.getDay();i++)cells+='<div class="pmday off"></div>';
+    for(let d=1;d<=days;d++){const ds=S.ym+'-'+String(d).padStart(2,'0'),es=list.filter(r=>r.data.date===ds);
+      cells+=`<div class="pmday snday${ds===today?' today':''}${ds===S.sel?' sel':''}" data-s="day" data-v="${ds}"><b>${d}</b>${es.length?`<i class="pmcnt">${es.length}</i>`:''}${es.map(r=>`<span class="pme snse ${sCls(r.data.cat)}" draggable="true" data-s="edit" data-v="${r.id}" title="${esc([r.data.name,r.data.cat,r.data.prog,r.data.who].filter(Boolean).join(' · '))}">${sPg(r.data.prog)}${esc(r.data.name)}</span>`).join('')}</div>`}
+    const sd=S.sel,dt=new Date(sd+'T00:00:00'),se=list.filter(r=>r.data.date===sd),nodate=list.filter(r=>!r.data.date).length;
+    body=`<div class="pmcalh"><button class="btn ghost" type="button" data-s="mon" data-v="-1" aria-label="이전 달">‹</button><b>${Y}년 ${M}월</b><button class="btn ghost" type="button" data-s="mon" data-v="1" aria-label="다음 달">›</button><button class="link" type="button" data-s="mon" data-v="0">오늘</button><span class="hint" style="margin-left:auto">이번 달 ${list.filter(r=>String(r.data.date||'').startsWith(S.ym)).length}건 · 날짜 없는 아이디어 ${nodate}건</span></div>
+<div class="pmcal">${['일','월','화','수','목','금','토'].map(x=>`<div class="pmwd">${x}</div>`).join('')}${cells}</div>
+<div class="panel" style="padding:16px;margin-top:14px"><div class="pmsh" style="border:0;margin:0 0 6px;padding:0"><h4>${dt.getMonth()+1}월 ${dt.getDate()}일 (${'일월화수목금토'[dt.getDay()]})</h4><button class="link" type="button" data-s="new" data-v="@${sd}">+ 이 날짜에 추가</button></div>${se.map(r=>{const d=r.data,fu=wSafeUrl(d.final||''),au=wSafeUrl(d.asset||'');return `<p class="pmn"><button class="link" type="button" data-s="edit" data-v="${r.id}"><b>${esc(d.name||'–')}</b></button>${d.cat?` <span class="lg ${sCls(d.cat)}">${esc(d.cat)}</span>`:''}${d.prog?` <span class="lg">${esc(d.prog)}</span>`:''}${(d.type||[]).map(x=>` <span class="lg pk">${esc(x)}</span>`).join('')} <span class="hint">${esc([(d.plat||[]).join(', '),d.who].filter(Boolean).join(' · '))}</span>${au?` <a class="link" href="${esc(au)}" target="_blank" rel="noopener noreferrer">Asset ↗</a>`:''}${fu?` <a class="link" href="${esc(fu)}" target="_blank" rel="noopener noreferrer">완성본 ↗</a>`:''}</p>`}).join('')||'<p class="hint" style="margin:0">이 날 예정된 콘텐츠가 없습니다.</p>'}</div>`;
+  }
+  return head+sForm()+tabs+body;
+}
+function sRead(){const f=S.form;if(!f)return;document.querySelectorAll('#v-work [data-sf]').forEach(x=>f[x.dataset.sf]=x.value.trim());['type','plat'].forEach(k=>f[k]=[...document.querySelectorAll(`#v-work [data-sm="${k}"]`)].filter(x=>x.checked).map(x=>x.value))}
+async function sClick(b){const a=b.dataset.s,v=b.dataset.v||'',r=(P.rows||[]).find(x=>x.id===v&&x.kind==='sns');
+  if(a==='sub'){S.sub=v;S.form=null}else if(a==='who'){S.f.who=v}else if(a==='done'){S.done=b.checked}
+  else if(a==='mon'){if(v==='0'){S.sel=pmDate(new Date());S.ym=S.sel.slice(0,7)}else{const[y,m]=S.ym.split('-').map(Number);S.ym=pmDate(new Date(y,m-1+Number(v),1)).slice(0,7)}}
+  else if(a==='day'){S.sel=v}
+  else if(a==='new'){S.err='';S.form={date:v.startsWith('@')?v.slice(1):(S.sub==='cal'?S.sel:''),cat:v.startsWith('@')?'':v,prog:'제작 전',type:[],plat:[],who:C_STAFF.includes(pmMe())?pmMe():''};wRender();return window.scrollTo({top:0,behavior:'smooth'})}
+  else if(a==='edit'&&r){S.err='';S.form={id:r.id,...r.data,type:[...(r.data.type||[])],plat:[...(r.data.plat||[])]};wRender();return window.scrollTo({top:0,behavior:'smooth'})}
+  else if(a==='cancel'){S.form=null;S.err=''}
+  else if(a==='save'){const f=S.form;if(!f||S.busy)return;sRead();if(!f.name){S.err='제목을 적어 주세요.';return wRender()}
+    const c=(x,n)=>String(x||'').slice(0,n),old=f.id?((P.rows||[]).find(x=>x.id===f.id)||{}).data||{}:{};
+    const data={name:c(f.name,160),date:/^\d{4}-\d{2}-\d{2}$/.test(f.date||'')?f.date:'',cat:S_CAT.includes(f.cat)?f.cat:'',prog:S_PROG.includes(f.prog)?f.prog:'',type:(f.type||[]).filter(x=>S_TYPE.includes(x)),plat:(f.plat||[]).filter(x=>S_PLAT.includes(x)),who:C_STAFF.includes(f.who)?f.who:'',asset:c(f.asset,500),final:c(f.final,500),memo:c(f.memo,2000),nurl:wSafeUrl(old.nurl||'')};
+    S.busy=true;wRender();const q=f.id?await sb.from('pm_rows').update({data,updated_at:new Date().toISOString()}).eq('id',f.id):await sb.from('pm_rows').insert({id:pmId(),kind:'sns',data});S.busy=false;
+    if(q.error){S.err=/kind|check/i.test(q.error.message)?'“Social Media Calendar 설정.sql”을 Supabase에서 먼저 한 번 실행해 주세요.':q.error.message;return wRender()}
+    if(data.date){S.sel=data.date;if(S.sub==='cal')S.ym=data.date.slice(0,7)}S.form=null;S.err='';toast('저장했습니다.');return pLoad()}
+  else if(a==='del'){const f=S.form;if(!f||!f.id)return;if(!confirm(`“${f.name||''}” 항목을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?`))return;const q=await sb.from('pm_rows').delete().eq('id',f.id);if(q.error){S.err=q.error.message;return wRender()}S.form=null;toast('삭제했습니다.');return pLoad()}
+  wRender()}
 
 /* ===== 원서 서류: 학부모용 개인 링크(?docs=) + 회사 전용 관리 ===== */
 const docsId=(()=>{const h=/(?:^#|&)docs=([a-z0-9]{16,40})(?:&|$)/.exec(location.hash||''),q=/^[a-z0-9]{16,40}$/.exec(new URLSearchParams(location.search).get('docs')||'');return h?h[1]:q?q[0]:''})();
