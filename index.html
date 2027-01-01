@@ -1019,7 +1019,12 @@ function yAuto(d){const out=[],today=pmDate(new Date()),st=x=>C_STAFF.includes(x
   pmOf('roster').filter(r=>r.data.depDate===d).forEach(r=>out.push({key:'dep'+r.id,who:st(pmFull(r.data.staff)),t:`${r.data.name} 출국${r.data.depTime?' · '+r.data.depTime:''}`,src:'Player Management'}));
   pmOf('roster').forEach(r=>(r.data.log||[]).filter(n=>n.d===d).forEach(n=>out.push({key:'memo'+r.id+n.id,who:st(pmFull(r.data.staff)),t:`${r.data.name}: ${n.t}`,src:'선수 메모'})));
   if(d===today&&W.ready){const n=(W.schools||[]).filter(r=>r.st==='답장').length;if(n)out.push({key:'mail'+d,who:'',t:`코치 답장 ${n}곳 — 우리가 답할 차례`,src:'축구 메일'})}
-  (Y.ev[d]||[]).forEach(e=>out.push({key:'gc'+e.id,who:st(pmMe()),t:(e.time?e.time+' ':'')+e.title,src:'Google 캘린더'}));
+  const fin=isFin&&F.rows?fOf('pay').filter(r=>!r.data.recv&&!r.data.waive&&/^\d{4}-\d{2}-\d{2}$/.test(r.data.due||'')):[];
+  if(fin.length){const me=st(pmMe()),plus=(x,n)=>{const t=new Date(x+'T00:00:00');t.setDate(t.getDate()+n);return pmDate(t)},d7=plus(d,7),md=x=>Number(x.slice(5,7))+'/'+Number(x.slice(8)),nm=x=>`${x.player} ${String(x.item||'').replace(x.player,'').trim()||x.item} ${fAmt(x)}`,sent=(x,on)=>Array.isArray(x.mailed)&&x.mailed.includes(on);
+    fin.filter(r=>r.data.due===d).forEach(r=>out.push({key:'finD'+r.id,who:me,t:`입금 안내 메일 보내기 (납부일 당일) — ${nm(r.data)}`,src:'Contract',done:sent(r.data,d)}));
+    fin.filter(r=>r.data.due===d7).forEach(r=>out.push({key:'fin7'+r.id,who:me,t:`입금 안내 메일 보내기 (7일 전 · 납부일 ${md(r.data.due)}) — ${nm(r.data)}`,src:'Contract',done:sent(r.data,d)}));
+    if(d===today)fin.filter(r=>r.data.due<today).forEach(r=>out.push({key:'finL'+r.id+d,who:me,t:`미입금 확인 · 다시 안내 (납부일 ${md(r.data.due)} 지남) — ${nm(r.data)}`,src:'Contract',done:sent(r.data,d)}))}
+  (Y.ev[d]||[]).filter(e=>!(fin.length&&/^\[입금\]/.test(e.title||''))).forEach(e=>out.push({key:'gc'+e.id,who:st(pmMe()),t:(e.time?e.time+' ':'')+e.title,src:'Google 캘린더'}));
   return out}
 async function yMut(d,fn){if(Y.busy)return;Y.busy=true;const cur=await sb.from('pm_rows').select('*').eq('id',yId(d)).maybeSingle();
   if(cur.error){Y.busy=false;toast('저장하지 못했습니다: '+cur.error.message);return}
@@ -1034,7 +1039,7 @@ async function yCal(interactive){if(!CFG.GOOGLE_CLIENT_ID||Y.gbusy)return;const 
     if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(r.status===403?(/has not been used|is disabled/i.test(m)?'Google Cloud에서 “Google Calendar API”를 아직 켜지 않았습니다. 켠 뒤 몇 분 기다렸다가 다시 눌러 주세요.':'이 계정으로는 캘린더를 읽을 권한이 없습니다. ('+m+')'):'캘린더를 읽지 못했습니다 ('+r.status+').')}
     const j=await r.json();Y.ev[d]=(j.items||[]).filter(e=>e.status!=='cancelled').map(e=>({id:String(e.id||'').replace(/[^a-zA-Z0-9]/g,'').slice(0,40),title:String(e.summary||'(제목 없음)').slice(0,160),time:e.start&&e.start.dateTime?new Date(e.start.dateTime).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):''}))}
   catch(e){Y.gerr=e.message||String(e)}Y.gbusy=false;wRender()}
-function yHtml(){
+function yHtml(){if(isFin&&F.rows===null)fLoad();
   if(P.rows===null){pLoad();return '<div class="panel empty">불러오는 중…</div>'}
   const d=Y.date,row=yRow(d),data=row?row.data:{items:{},auto:{}},auto=yAuto(d),dt=new Date(d+'T00:00:00'),today=pmDate(new Date()),me=pmMe();
   const isDone=a=>(data.auto||{})[a.key]===undefined?!!a.done:!!(data.auto||{})[a.key];
@@ -1144,7 +1149,7 @@ async function fCalSync(){if(FC.busy)return;const today=pmDate(new Date()),todo=
   if(!todo.length){toast('새로 등록할 일정이 없습니다. (받을 날짜가 정해진 미입금 항목만 등록됩니다)');return}
   if(!confirm(`받을 날짜가 정해진 미입금 ${todo.length}건을 내 Google 캘린더에 넣습니다.\n\n각 일정은 그날 오전 9시에 잡히고, Google 캘린더가 7일 전과 당일 오전 9시에 알림 메일을 보냅니다.\n일정 제목에 선수 이름과 금액이 들어갑니다. 계속할까요?`))return;
   FC.busy=true;wRender();let n=0;
-  try{const tok=await fCalToken();for(const r of todo){const d=r.data,res=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({summary:`[입금] ${d.item} · ${fAmt(d)}`,description:[d.cond,d.memo,'SUMMIT 23 Contract 화면에서 “받음”을 체크하세요: https://scout.summit-23.com'].filter(Boolean).join('\n'),start:{dateTime:d.due+'T09:00:00',timeZone:'Asia/Seoul'},end:{dateTime:d.due+'T09:30:00',timeZone:'Asia/Seoul'},reminders:{useDefault:false,overrides:[{method:'email',minutes:10080},{method:'email',minutes:0},{method:'popup',minutes:0}]}})});
+  try{const tok=await fCalToken();for(const r of todo){const d=r.data,res=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({summary:`[입금] ${d.item} · ${fAmt(d)} — 학부모 안내 메일 보내기`,description:[d.cond,d.memo,'SUMMIT 23 Contract 화면에서 “받음”을 체크하세요: https://scout.summit-23.com'].filter(Boolean).join('\n'),start:{dateTime:d.due+'T09:00:00',timeZone:'Asia/Seoul'},end:{dateTime:d.due+'T09:30:00',timeZone:'Asia/Seoul'},reminders:{useDefault:false,overrides:[{method:'email',minutes:10080},{method:'email',minutes:0},{method:'popup',minutes:0}]}})});
       if(!res.ok){let m='';try{m=(await res.json()).error.message}catch(e){}throw new Error(res.status===403?'Google Calendar API 권한이 없습니다. ('+m+')':'캘린더에 넣지 못했습니다 ('+res.status+').')}
       const ev=await res.json(),data={...d,gcal:String(ev.id||'1').slice(0,120)},q=await sb.from('fin_rows').update({data}).eq('id',r.id);if(q.error)throw new Error(q.error.message);r.data=data;n++}
     toast(`${n}건을 캘린더에 넣었습니다.`)}catch(e){F.err=(n?`${n}건까지 넣은 뒤 멈췄습니다. `:'')+String(e.message||e)}
