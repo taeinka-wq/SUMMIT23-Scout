@@ -870,7 +870,7 @@ async function pClick(b){
     P.busy=true;wRender();const q=f.id?await sb.from('pm_rows').update({data,updated_at:new Date().toISOString()}).eq('id',f.id):await sb.from('pm_rows').insert({id:pmId(),kind:f.kind==='roster'?'roster':'class',data});P.busy=false;
     if(q.error){P.err=q.error.message;return wRender()}if(f.kind==='class')P.tab=String(data.cls);P.form=null;P.err='';let tmsg='저장했습니다.';
     if(f.kind==='roster'){const k=pmCls(data),nm=gName(data.name),has=pmOf('class').some(x=>gName(x.data.name)===nm);
-      if(!has&&k){const q2=await sb.from('pm_rows').insert({id:pmId(),kind:'class',data:{name:nm,cls:k.cls,term:k.term,track:k.track,status:[],school:'',parent:'',phone:'',email:'',nurl:''}});tmsg=q2.error?'명단은 저장했지만 Class of 보드에는 올리지 못했습니다: '+q2.error.message:`저장했습니다. Class of ${k.cls} (${k.term}) 보드에도 올렸습니다.`}
+      if(!has&&k){const q2=await sb.from('pm_rows').insert({id:pmId(),kind:'class',data:{name:nm,cls:k.cls,term:k.term,track:k.track,status:['계약'],school:'',parent:'',phone:'',email:'',nurl:''}});tmsg=q2.error?'명단은 저장했지만 Class of 보드에는 올리지 못했습니다: '+q2.error.message:`저장했습니다. Class of ${k.cls} (${k.term}) 보드의 “계약” 칸에도 올렸습니다.`}
       else if(!has&&!f.id)tmsg='저장했습니다. 입학·편입 시기에 연도(예: NJCAA 2028 Fall)를 적으면 Class of 보드에도 자동으로 올라갑니다.'}
     toast(tmsg);return pLoad()}
   else if(a==='del'){const f=P.form;if(!f||!f.id)return;if(!confirm(`${f.name||''} — 이 줄을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?`))return;const q=await sb.from('pm_rows').delete().eq('id',f.id);if(q.error){P.err=q.error.message;return wRender()}P.form=null;toast('삭제했습니다.');return pLoad()}
