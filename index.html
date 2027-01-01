@@ -277,8 +277,14 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .aitem{padding:8px 0;border-bottom:1px solid var(--line)}.aitem:last-of-type{border-bottom:0}.apre{white-space:pre-wrap;word-break:break-word;font:13px/1.5 var(--body);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0 0;max-height:260px;overflow:auto}
 @media(max-width:520px){.dib{margin-left:0}}
 @media print{.noprint,.dup,#toast{display:none!important}.droot{max-width:none;padding:0}.ditem{break-inside:avoid;border-color:#999}body{background:#fff}.dib textarea{border:1px solid #999;min-height:60px}}
+.pmbar{margin:0 0 10px}.pmnadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.pmnadd input,.pmnadd select{height:44px;border:1px solid var(--ink);border-radius:10px;padding:0 12px;background:var(--surface);color:inherit;font:inherit;min-width:0}.pmnadd input[type=text]{flex:1 1 240px}.pmn{margin:8px 0 0;line-height:1.5}
+.pmcalh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.pmcalh b{font:700 20px var(--display);min-width:120px;text-align:center}.pmcalh .btn{padding:6px 14px}
+.pmcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.pmwd{text-align:center;font-size:13px;font-weight:700;padding:4px 0;color:var(--muted)}
+.pmday{all:unset;box-sizing:border-box;position:relative;min-height:104px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:3px;overflow:hidden}.pmday.off{background:none;border:0;cursor:default}.pmday:not(.off):hover,.pmday:focus-visible{border-color:var(--ink)}.pmday.today b{background:var(--ink);color:var(--surface);border-radius:999px;padding:0 7px;align-self:flex-start}.pmday.sel{border:2px solid var(--ink);padding:5px}
+.pme{display:block;font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--soft);border-radius:5px;padding:2px 5px}.pme.m{background:var(--open-soft);color:var(--open);font-weight:600}.pme.more{background:none;color:var(--muted)}.pmcnt{display:none}
+@media (max-width:640px){.pmday{min-height:56px;align-items:center}.pme{display:none}.pmcnt{display:block;font-style:normal;font-size:12px;font-weight:700;background:var(--open-soft);color:var(--open);border-radius:999px;padding:0 7px}}
 .pmfil{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pmfil input,.pmfil select{height:40px;border:1px solid var(--ink);border-radius:10px;padding:0 12px;background:var(--surface);font:inherit;min-width:0}.pmfil input{flex:1 1 200px}
-.pmwrap{padding:0;overflow-x:auto}.pmt{width:100%;border-collapse:collapse;font-size:15px;min-width:820px}.pmt th{text-align:left;font-size:13px;padding:10px 12px;border-bottom:2px solid var(--ink);white-space:nowrap;position:sticky;top:0;background:var(--surface)}.pmt td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}.pmt td:nth-child(1),.pmt td:nth-child(3),.pmt td:nth-child(4){white-space:nowrap}.pmt tbody tr:hover{background:var(--soft)}
+.pmwrap{padding:0;overflow-x:auto}.pmt{width:100%;border-collapse:collapse;font-size:15px;min-width:980px}.pmt th{text-align:left;font-size:13px;padding:10px 12px;border-bottom:2px solid var(--ink);white-space:nowrap;position:sticky;top:0;background:var(--surface)}.pmt td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}.pmt td:nth-child(1),.pmt td:nth-child(3),.pmt td:nth-child(4){white-space:nowrap}.pmt tbody tr:hover{background:var(--soft)}
 .pmsec{margin-bottom:22px}.pmsh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:10px}.pmsh h4{margin:0;font:700 17px var(--display)}.pmsh small,.wtabs small{opacity:.6;font-weight:600}
 .pmboard{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:10px;align-items:stretch;overflow-x:auto;padding-bottom:4px}.pmcol{background:var(--soft);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:84px;border:2px dashed transparent}.pmcol.over{border-color:var(--ink);background:var(--open-soft)}.pmch{font-weight:700;font-size:14px;padding:2px 4px}.pmch small{opacity:.6}
 .pmcard{box-sizing:border-box;display:block;width:100%;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px}.pmcard.drag{opacity:.45}.pmcard:hover,.pmcard:focus-visible{border-color:var(--ink)}.pmcard span:not(.lg){display:block;font-size:13px;opacity:.7;margin-top:2px}
@@ -608,7 +614,18 @@ function wInit(){
 
 /* ----- 회사 전용 · Player Management (관리자) ----- */
 const PM_STAFF=['홍','가','정','신','배','재계약 필요'],PM_ST=['계약','오퍼','LOI','원서','비자','완료'],PM_SEC=[['Spring','College'],['Spring','Prep'],['Fall','College'],['Fall','Prep']];
-const P={rows:null,err:'',tab:'roster',f:{staff:'',enter:'',transfer:'',q:''},form:null,busy:false};
+const PM_NAME={홍:'홍현승',가:'가태인',정:'정성룡',배:'배규상'},pmFull=x=>PM_NAME[x]||x,PM_INT=['관심 있음','자료 요청'];
+const pmDate=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const P={rows:null,err:'',tab:'roster',f:{staff:'',enter:'',transfer:'',q:''},form:null,busy:false,cal:{ym:pmDate(new Date()).slice(0,7),sel:pmDate(new Date())}};
+const pmMe=()=>user&&user.email?wStaff(String(user.email).toLowerCase()):'';
+/* 이메일(학교별 현황)에서 답장이 온 학교 목록. Google 연결이 된 뒤에만 채워진다. */
+function pmMail(){return W.ready?(W.schools||[]).filter(r=>r.cat||r.got>0).map(r=>({school:r.school,cat:r.cat,d:String(r.last||r.act||'').slice(0,10),ko:r.ko,en:r.en,who:r.who,gmail:wSafeUrl(r.gmail),txt:(' '+r.ko+' '+r.en+' ').toLowerCase()})):[]}
+function pmKeys(d){const k=[],raw=String(d.name||'').replace(/\(.*?\)/g,'').replace(/\s-\s.*$/,'').trim(),n=pmKey(d.name);
+  if(/^[가-힣]{2,}$/.test(n))k.push(n);else if(raw.length>=4){k.push(raw.toLowerCase());const g=raw.toLowerCase().split(/\s+/)[0];if(g.length>=4)k.push(g)}
+  const src=[...(PL||[]),...(PO||[])].find(x=>x&&x.nameEn&&pmKey(x.name)===n);if(src){const en=String(src.nameEn).trim().toLowerCase();if(en.length>=4)k.push(en);const g=en.split(/\s+/)[0];if(g.length>=4)k.push(g)}
+  String(d.mailKey||'').split(',').map(x=>x.trim().toLowerCase()).filter(x=>x.length>=2).forEach(x=>k.push(x));return [...new Set(k)]}
+const pmHit=(keys,m)=>keys.some(k=>/[a-z]/.test(k)?new RegExp('(^|[^a-z])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z]|$)').test(m.txt):m.txt.includes(k));
+const pmNotes=()=>pmOf('roster').flatMap(r=>(r.data.log||[]).map(n=>({...n,pid:r.id,name:r.data.name})));
 const pmKey=n=>String(n||'').replace(/\(.*?\)/g,'').replace(/\s-\s.*$/,'').replace(/\s+/g,'').toLowerCase();
 const pmId=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');
 const pmOf=k=>(P.rows||[]).filter(r=>r.kind===k);
@@ -619,13 +636,14 @@ async function pLoad(){P.err='';const r=await sb.from('pm_rows').select('*');if(
 function pForm(){const f=P.form;if(!f)return '';const R=f.kind==='roster',nu=wSafeUrl(f.nurl||'');
   return `<div class="panel" style="padding:16px;margin-bottom:14px"><h3 style="margin:0 0 10px;font:700 17px var(--display)">${f.id?'수정':'새로 추가'} · ${R?'통합 명단':'Class 원서 진행'}</h3><div class="grid">
 <div class="f"><label>선수 이름</label><input type="text" data-pf="name" maxlength="80" value="${esc(f.name||'')}"></div>
-${R?`<div class="f"><label>담당자</label><select data-pf="staff">${pmOpt(PM_STAFF,f.staff,'–')}</select></div>
+${R?`<div class="f"><label>담당자</label><select data-pf="staff"><option value="">–</option>${PM_STAFF.map(x=>`<option value="${x}" ${f.staff===x?'selected':''}>${pmFull(x)}</option>`).join('')}</select></div>
 <div class="f"><label>입학 시기</label><select data-pf="enter">${pmOpt(pmTerms(f.enter),f.enter,'–')}</select></div>
 <div class="f"><label>편입 시기</label><select data-pf="transfer">${pmOpt(pmTerms(f.transfer,['미정']),f.transfer,'–')}</select></div>
 <div class="f"><label>출국 날짜</label><input type="date" data-pf="depDate" value="${esc(f.depDate||'')}"></div>
 <div class="f"><label>출국 시간 · 항공편</label><input type="text" data-pf="depTime" maxlength="120" value="${esc(f.depTime||'')}"></div>
 <div class="f wide"><label>중요 메모</label><input type="text" data-pf="memoImp" maxlength="300" value="${esc(f.memoImp||'')}"></div>
-<div class="f wide"><label>메모</label><textarea rows="3" data-pf="memo" maxlength="2000">${esc(f.memo||'')}</textarea></div>`
+<div class="f wide"><label>이메일 검색어 (답장 요약에서 이 선수를 찾을 단어 · 쉼표로 구분 · 예: Hyogeun, 효근)</label><input type="text" data-pf="mailKey" maxlength="200" value="${esc(f.mailKey||'')}"></div>
+${f.id?pFormExtra(f):'<p class="hint f wide" style="margin:0">날짜별 메모는 먼저 저장한 뒤에 적을 수 있습니다.</p>'}`
 :`<div class="f"><label>Class of</label><select data-pf="cls">${pmOpt([...new Set([...pmYears(),2031,2032,Number(f.cls)||2027])].sort(),f.cls)}</select></div>
 <div class="f"><label>학기</label><select data-pf="term">${pmOpt(['Spring','Fall'],f.term)}</select></div>
 <div class="f"><label>구분</label><select data-pf="track">${pmOpt(['College','Prep'],f.track)}</select></div>
@@ -635,19 +653,37 @@ ${R?`<div class="f"><label>담당자</label><select data-pf="staff">${pmOpt(PM_S
 <div class="f"><label>전화번호</label><input type="text" data-pf="phone" maxlength="40" value="${esc(f.phone||'')}"></div>
 <div class="f"><label>이메일</label><input type="text" data-pf="email" maxlength="120" value="${esc(f.email||'')}"></div>`}</div>
 <p style="margin:12px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${f.id?`<button class="link" type="button" data-p="del" style="color:var(--bad)">삭제</button>`:''}${nu?`<a class="link" href="${esc(nu)}" target="_blank" rel="noopener noreferrer">Notion에서 열기 ↗</a>`:''}<span style="flex:1"></span><button class="btn ghost" type="button" data-p="cancel">취소</button><button class="btn" type="button" data-p="save"${P.busy?' disabled':''}>저장</button></p></div>`}
+function pFormExtra(f){const r=(P.rows||[]).find(x=>x.id===f.id),log=((r&&r.data.log)||[]).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))),ms=pmMail(),hit=r?ms.filter(m=>pmHit(pmKeys({...r.data,mailKey:f.mailKey}),m)).sort((a,b)=>b.d.localeCompare(a.d)):[];
+  return `<div class="f wide"><span class="lab">날짜별 메모</span><div class="pmnadd"><input type="date" data-pn="d" value="${esc(pmDate(new Date()))}"><input type="text" data-pn="t" maxlength="300" placeholder="오늘 진행 상황을 적어 주세요"><button class="btn ghost" type="button" data-p="nadd" data-v="${f.id}">메모 추가</button></div>${f.memo?`<p class="pmn"><span class="hint">예전 메모</span> ${esc(f.memo)}</p>`:''}${log.map(n=>`<p class="pmn"><b>${esc(n.d)}</b> ${esc(n.t)} <span class="hint">${esc(n.by||'')}</span> <button class="link" type="button" data-p="ndel" data-v="${f.id}|${esc(n.id)}">삭제</button></p>`).join('')||'<p class="hint" style="margin:6px 0 0">아직 메모가 없습니다.</p>'}</div>
+<div class="f wide"><span class="lab">이메일에서 이 선수가 언급된 학교</span>${W.ready?(hit.map(m=>`<p class="pmn"><b>${esc(m.d)}</b> ${esc(m.school)} <span class="lg ${PM_INT.includes(m.cat)?'pms-5':''}">${esc(m.cat||'답장')}</span> ${esc(m.ko)}${m.gmail?` <a class="link" href="${esc(m.gmail)}" target="_blank" rel="noopener noreferrer">Gmail ↗</a>`:''}</p>`).join('')||'<p class="hint" style="margin:6px 0 0">찾은 답장이 없습니다. 위 “이메일 검색어”에 메일에서 쓰는 이름(영문 이름 등)을 적으면 찾아 줍니다.</p>'):'<p class="hint" style="margin:6px 0 0">Google 계정으로 연결하면 표시됩니다.</p>'}</div>`}
+function pCal(ros){const ms=pmMail().filter(m=>PM_INT.includes(m.cat)&&m.d),notes=pmNotes(),[Y,M]=P.cal.ym.split('-').map(Number),first=new Date(Y,M-1,1),days=new Date(Y,M,0).getDate(),today=pmDate(new Date()),keys=ros.map(r=>[r.data.name,pmKeys(r.data)]);
+  const who=m=>keys.filter(([,k])=>pmHit(k,m)).map(x=>x[0]);
+  let cells='';for(let i=0;i<first.getDay();i++)cells+='<div class="pmday off"></div>';
+  for(let d=1;d<=days;d++){const ds=P.cal.ym+'-'+String(d).padStart(2,'0'),ns=notes.filter(n=>n.d===ds),es=ms.filter(m=>m.d===ds),all=[...es.map(m=>`<span class="pme m">✉ ${esc(m.school)}</span>`),...ns.map(n=>`<span class="pme">${esc(n.name)}: ${esc(n.t)}</span>`)];
+    cells+=`<button type="button" class="pmday${ds===today?' today':''}${ds===P.cal.sel?' sel':''}" data-p="day" data-v="${ds}"><b>${d}</b>${all.length?`<i class="pmcnt">${all.length}</i>`:''}${all.slice(0,3).join('')}${all.length>3?`<span class="pme more">+${all.length-3}</span>`:''}</button>`}
+  const sd=P.cal.sel,sn=notes.filter(n=>n.d===sd),se=ms.filter(m=>m.d===sd),dt=new Date(sd+'T00:00:00');
+  return `${W.ready?'':`<p class="hint pmbar">이메일에서 관심을 보인 팀도 달력에 같이 보려면 <button class="link" type="button" data-w="connect"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'Google 계정으로 연결'}</button>${W.err?` <span class="err">${esc(W.err)}</span>`:''}</p>`}
+<div class="pmcalh"><button class="btn ghost" type="button" data-p="mon" data-v="-1" aria-label="이전 달">‹</button><b>${Y}년 ${M}월</b><button class="btn ghost" type="button" data-p="mon" data-v="1" aria-label="다음 달">›</button><button class="link" type="button" data-p="mon" data-v="0">오늘</button></div>
+<div class="pmcal">${['일','월','화','수','목','금','토'].map(x=>`<div class="pmwd">${x}</div>`).join('')}${cells}</div>
+<div class="panel" style="padding:16px;margin-top:14px"><h4 style="margin:0 0 10px;font:700 17px var(--display)">${dt.getMonth()+1}월 ${dt.getDate()}일 (${'일월화수목금토'[dt.getDay()]})</h4>
+${se.map(m=>{const w=who(m);return `<p class="pmn">✉ <b>${esc(m.school)}</b> <span class="lg pms-5">${esc(m.cat)}</span>${w.length?` <span class="lg">${esc(w.join(', '))}</span>`:''} ${esc(m.ko)} <span class="hint">${esc(m.who)}</span>${m.gmail?` <a class="link" href="${esc(m.gmail)}" target="_blank" rel="noopener noreferrer">Gmail ↗</a>`:''}</p>`}).join('')}
+${sn.map(n=>`<p class="pmn"><button class="link" type="button" data-p="edit" data-v="${n.pid}"><b>${esc(n.name)}</b></button> ${esc(n.t)} <span class="hint">${esc(n.by||'')}</span> <button class="link" type="button" data-p="ndel" data-v="${n.pid}|${esc(n.id)}">삭제</button></p>`).join('')}
+${se.length||sn.length?'':'<p class="hint" style="margin:0 0 10px">이 날 적은 내용이 없습니다.</p>'}
+<div class="pmnadd"><select data-pn="pid"><option value="">선수 선택</option>${ros.slice().sort((a,b)=>String(a.data.name).localeCompare(String(b.data.name),'ko')).map(r=>`<option value="${r.id}">${esc(r.data.name)}</option>`).join('')}</select><input type="text" data-pn="t" maxlength="300" placeholder="이 날 메모 (예: Duke 코치와 통화, 성적표 보냄)"><button class="btn" type="button" data-p="nadd" data-v="">메모 추가</button></div></div>`}
 function pHtml(){
   if(P.rows===null){pLoad();return '<div class="panel empty">불러오는 중…</div>'}
   const ros=pmOf('roster').slice().sort((a,b)=>((a.data.ord||1e9)-(b.data.ord||1e9))||String(a.created_at).localeCompare(String(b.created_at))),cls=pmOf('class'),yrs=pmYears();
-  const tabs=`<div class="wtabs"><button type="button" data-p="tab" data-v="roster" aria-pressed="${P.tab==='roster'}">통합 명단 <small>${ros.length}</small></button>${yrs.map(y=>`<button type="button" data-p="tab" data-v="${y}" aria-pressed="${P.tab===String(y)}">Class of ${y} <small>${cls.filter(r=>Number(r.data.cls)===y).length}</small></button>`).join('')}</div>`;
+  const tabs=`<div class="wtabs"><button type="button" data-p="tab" data-v="roster" aria-pressed="${P.tab==='roster'}">통합 명단 <small>${ros.length}</small></button><button type="button" data-p="tab" data-v="cal" aria-pressed="${P.tab==='cal'}">메모 캘린더</button>${yrs.map(y=>`<button type="button" data-p="tab" data-v="${y}" aria-pressed="${P.tab===String(y)}">Class of ${y} <small>${cls.filter(r=>Number(r.data.cls)===y).length}</small></button>`).join('')}</div>`;
   let body='';
-  if(P.tab==='roster'){
+  if(P.tab==='cal'){body=pCal(ros)}
+  else if(P.tab==='roster'){const ms=pmMail();
     const byName={};cls.forEach(r=>{(byName[pmKey(r.data.name)]=byName[pmKey(r.data.name)]||[]).push(r.data)});
     const q=wNorm(P.f.q),list=ros.filter(r=>{const d=r.data;return(!P.f.staff||d.staff===P.f.staff)&&(!P.f.enter||d.enter===P.f.enter)&&(!P.f.transfer||d.transfer===P.f.transfer)&&(!q||wNorm([d.name,d.memo,d.memoImp,d.enter,d.transfer,d.depTime].join(' ')).includes(q))});
     const uniq=k=>[...new Set(ros.map(r=>r.data[k]).filter(Boolean))].sort();
-    body=`<div class="wchips"><button type="button" data-p="staff" data-v="" aria-pressed="${!P.f.staff}">담당자 전체 <small>${ros.length}</small></button>${PM_STAFF.filter(x=>ros.some(r=>r.data.staff===x)).map(x=>`<button type="button" data-p="staff" data-v="${x}" aria-pressed="${P.f.staff===x}">${x} <small>${ros.filter(r=>r.data.staff===x).length}</small></button>`).join('')}</div>
+    body=`<div class="wchips"><button type="button" data-p="staff" data-v="" aria-pressed="${!P.f.staff}">담당자 전체 <small>${ros.length}</small></button>${PM_STAFF.filter(x=>ros.some(r=>r.data.staff===x)).map(x=>`<button type="button" data-p="staff" data-v="${x}" aria-pressed="${P.f.staff===x}">${pmFull(x)} <small>${ros.filter(r=>r.data.staff===x).length}</small></button>`).join('')}</div>
 <div class="pmfil"><input type="search" data-pi="q" placeholder="이름 · 메모 검색" value="${esc(P.f.q)}"><select data-pi="enter">${pmOpt(uniq('enter'),P.f.enter,'입학 시기 전체')}</select><select data-pi="transfer">${pmOpt(uniq('transfer'),P.f.transfer,'편입 시기 전체')}</select><span class="hint">${list.length}명</span></div>
-<div class="panel pmwrap"><table class="pmt"><thead><tr><th>선수</th><th>담당</th><th>입학 시기</th><th>편입 시기</th><th>원서 진행</th><th>출국</th><th>메모</th></tr></thead><tbody>${list.map(r=>{const d=r.data,c=byName[pmKey(d.name)]||[];
-      return `<tr><td><button class="link" type="button" data-p="edit" data-v="${r.id}"><b>${esc(d.name||'–')}</b></button></td><td>${d.staff?`<span class="lg">${esc(d.staff)}</span>`:''}</td><td>${esc(d.enter||'')}</td><td>${esc(d.transfer||'')}</td><td>${c.map(x=>`<span class="lg pms-${PM_ST.indexOf((x.status||[])[0])}">${esc(String(x.cls).slice(2)+' '+x.term+' · '+((x.status||[]).join(', ')||'–'))}</span>`).join(' ')}</td><td>${esc([d.depDate,d.depTime].filter(Boolean).join(' '))}</td><td>${d.memoImp?`<b>${esc(d.memoImp)}</b> `:''}${esc(d.memo||'')}</td></tr>`}).join('')||'<tr><td colspan="7" class="hint" style="padding:14px">조건에 맞는 선수가 없습니다.</td></tr>'}</tbody></table></div>`;
+${W.ready?'':`<p class="hint pmbar">“관심 팀 (이메일)” 칸을 채우려면 <button class="link" type="button" data-w="connect"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'Google 계정으로 연결'}</button>${W.err?` <span class="err">${esc(W.err)}</span>`:''}</p>`}<div class="panel pmwrap"><table class="pmt"><thead><tr><th>선수</th><th>담당</th><th>입학 시기</th><th>편입 시기</th><th>원서 진행</th><th>관심 팀 (이메일)</th><th>출국</th><th>메모</th></tr></thead><tbody>${list.map(r=>{const d=r.data,c=byName[pmKey(d.name)]||[];
+      return `<tr><td><button class="link" type="button" data-p="edit" data-v="${r.id}"><b>${esc(d.name||'–')}</b></button></td><td>${d.staff?`<span class="lg">${esc(d.staff)}</span>`:''}</td><td>${esc(d.enter||'')}</td><td>${esc(d.transfer||'')}</td><td>${c.map(x=>`<span class="lg pms-${PM_ST.indexOf((x.status||[])[0])}">${esc(String(x.cls).slice(2)+' '+x.term+' · '+((x.status||[]).join(', ')||'–'))}</span>`).join(' ')}</td><td>${(()=>{const h=ms.length?ms.filter(m=>PM_INT.includes(m.cat)&&pmHit(pmKeys(d),m)):[];return h.slice(0,4).map(m=>`<span class="lg pms-5" title="${esc(m.d+' · '+m.cat+' · '+m.ko)}">${esc(m.school)}</span>`).join(' ')+(h.length>4?` <span class="hint">+${h.length-4}</span>`:'')})()}</td><td>${esc([d.depDate,d.depTime].filter(Boolean).join(' '))}</td><td>${d.memoImp?`<b>${esc(d.memoImp)}</b> `:''}${(()=>{const l=(d.log||[]).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d)))[0];return l?`<span class="hint">${esc(l.d.slice(5).replace('-','/'))}</span> ${esc(l.t)}`:esc(d.memo||'')})()}</td></tr>`}).join('')|| '<tr><td colspan="8" class="hint" style="padding:14px">조건에 맞는 선수가 없습니다.</td></tr>'}</tbody></table></div>`;
   }else{
     const y=Number(P.tab),staffOf={};ros.forEach(r=>{staffOf[pmKey(r.data.name)]=r.data.staff});
     body=PM_SEC.map(([tm,tr])=>{const rs=cls.filter(r=>Number(r.data.cls)===y&&r.data.term===tm&&r.data.track===tr).sort((a,b)=>String(a.data.name).localeCompare(String(b.data.name),'ko'));
@@ -678,6 +714,17 @@ function pDnd(el){let d=null;const col=e=>e.target.closest&&e.target.closest('.p
 async function pClick(b){
   const a=b.dataset.p,v=b.dataset.v||'',r=(P.rows||[]).find(x=>x.id===v);
   if(a==='tab'){P.tab=v;P.form=null;P.err=''}
+  else if(a==='mon'){if(v==='0'){P.cal.sel=pmDate(new Date());P.cal.ym=P.cal.sel.slice(0,7)}else{const[y,m]=P.cal.ym.split('-').map(Number),n=new Date(y,m-1+Number(v),1);P.cal.ym=pmDate(n).slice(0,7)}}
+  else if(a==='day'){P.cal.sel=v}
+  else if(a==='nadd'||a==='ndel'){if(P.busy)return;const root=b.closest('.pmnadd'),pid=a==='ndel'?v.split('|')[0]:(v||(root.querySelector('[data-pn="pid"]')||{}).value||''),nid=a==='ndel'?v.split('|')[1]:'';
+    const de=root&&root.querySelector('[data-pn="d"]'),d=de?de.value:P.cal.sel,t=root?String(root.querySelector('[data-pn="t"]').value||'').trim().slice(0,300):'';
+    if(a==='nadd'){if(!pid){toast('선수를 골라 주세요.');return}if(!t){toast('메모 내용을 적어 주세요.');return}if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('날짜를 골라 주세요.');return}}
+    else if(!confirm('이 메모를 삭제할까요?'))return;
+    if(P.form)pRead();P.busy=true;const cur=await sb.from('pm_rows').select('*').eq('id',pid).maybeSingle();
+    if(cur.error||!cur.data){P.busy=false;toast('저장하지 못했습니다.');return}
+    const log=Array.isArray(cur.data.data.log)?cur.data.data.log.slice():[];if(a==='nadd'){if(log.length>=150){P.busy=false;toast('이 선수의 메모가 150개를 넘었습니다. 오래된 메모를 지운 뒤 다시 적어 주세요.');return}log.push({id:pmId().slice(0,10),d,t,by:pmMe()})}
+    const q=await sb.from('pm_rows').update({data:{...cur.data.data,log:a==='nadd'?log:log.filter(n=>n.id!==nid)},updated_at:new Date().toISOString()}).eq('id',pid);P.busy=false;
+    if(q.error){toast('저장하지 못했습니다: '+q.error.message);return}toast(a==='nadd'?'메모를 추가했습니다.':'메모를 삭제했습니다.');return pLoad()}
   else if(a==='staff'){P.f.staff=v}
   else if(a==='new'){const[k,tm,tr]=v.split('|');P.err='';P.form=k==='class'?{kind:'class',cls:Number(P.tab)||2027,term:tm||'Fall',track:tr||'College',status:['계약']}:{kind:'roster'};wRender();return window.scrollTo({top:0,behavior:'smooth'})}
   else if(a==='edit'&&r){P.err='';P.form={id:r.id,kind:r.kind,...r.data,status:[...(r.data.status||[])]};wRender();return window.scrollTo({top:0,behavior:'smooth'})}
@@ -685,7 +732,7 @@ async function pClick(b){
   else if(a==='save'){const f=P.form;if(!f||P.busy)return;pRead();
     if(!f.name){P.err='선수 이름을 적어 주세요.';return wRender()}
     const c=(x,n)=>String(x||'').slice(0,n),old=f.id?((P.rows||[]).find(x=>x.id===f.id)||{}).data||{}:{};
-    const data=f.kind==='roster'?{name:c(f.name,80),staff:PM_STAFF.includes(f.staff)?f.staff:'',enter:c(f.enter,40),transfer:c(f.transfer,40),depDate:/^\d{4}-\d{2}-\d{2}$/.test(f.depDate||'')?f.depDate:'',depTime:c(f.depTime,120),memoImp:c(f.memoImp,300),memo:c(f.memo,2000),ord:old.ord||Math.max(0,...pmOf('roster').map(x=>Number(x.data.ord)||0))+1,nurl:wSafeUrl(old.nurl||'')}
+    const data=f.kind==='roster'?{name:c(f.name,80),staff:PM_STAFF.includes(f.staff)?f.staff:'',enter:c(f.enter,40),transfer:c(f.transfer,40),depDate:/^\d{4}-\d{2}-\d{2}$/.test(f.depDate||'')?f.depDate:'',depTime:c(f.depTime,120),memoImp:c(f.memoImp,300),memo:c(old.memo,2000),mailKey:c(f.mailKey,200),log:Array.isArray(old.log)?old.log:[],ord:old.ord||Math.max(0,...pmOf('roster').map(x=>Number(x.data.ord)||0))+1,nurl:wSafeUrl(old.nurl||'')}
       :{name:c(f.name,80),cls:Math.min(2099,Math.max(2001,Number(f.cls)||2027)),term:f.term==='Spring'?'Spring':'Fall',track:f.track==='Prep'?'Prep':'College',status:(f.status||[]).filter(x=>PM_ST.includes(x)),school:c(f.school,120),parent:c(f.parent,80),phone:c(f.phone,40),email:c(f.email,120),nurl:wSafeUrl(old.nurl||'')};
     P.busy=true;wRender();const q=f.id?await sb.from('pm_rows').update({data,updated_at:new Date().toISOString()}).eq('id',f.id):await sb.from('pm_rows').insert({id:pmId(),kind:f.kind==='roster'?'roster':'class',data});P.busy=false;
     if(q.error){P.err=q.error.message;return wRender()}if(f.kind==='class')P.tab=String(data.cls);P.form=null;P.err='';toast('저장했습니다.');return pLoad()}
