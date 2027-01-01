@@ -333,7 +333,7 @@ shareNone:['이 목록을 찾을 수 없습니다. 링크가 삭제되었을 수
 save:['저장','Save','Guardar'],cancel:['닫기','Close','Cerrar'],copy:['복사','Copy','Copiar'],copied:['복사했습니다.','Copied.','Copiado.'],copyFail:['복사하지 못했습니다. 직접 선택해 복사해 주세요.','Could not copy. Select the text and copy it.','No se pudo copiar. Selecciona el texto y cópialo.'],
 pTitle:['선수 프로필','Player profile','Perfil de jugador'],cTitle:['감독 프로필','Coach profile','Perfil de entrenador'],
 fName:['이름','Name','Nombre'],fMain:['주 포지션','Primary position','Posición principal'],fSub:['보조 포지션','Other positions','Otras posiciones'],
-fTermY:['입학 희망 연도','Enrollment year','Año de ingreso'],fTermS:['학기','Term','Periodo'],fJc:['확정된 2년제 학교 (있을 때만)','Committed 2-year college (if any)','Universidad de 2 años confirmada (si aplica)'],fJcY:['2년제 입학 예정 연도','2-year start year','Año de inicio (2 años)'],fTrY:['4년제 편입 희망 연도','4-year transfer year','Año de traslado (4 años)'],jcL:['2년제 입학 예정','2-year college (committed)','Universidad de 2 años (confirmada)'],trL:['4년제 편입 희망 시기','Available to transfer (4-year)','Disponible para traslado (4 años)'],jcTag:['2년제 확정 · 편입 가능','JUCO committed · transfer','JUCO confirmado · traslado'],fGpa:['GPA (4.0 만점)','GPA (4.0 scale)','GPA (escala 4.0)'],
+fTermY:['입학 희망 연도','Enrollment year','Año de ingreso'],fTermS:['학기','Term','Periodo'],fGpa:['GPA (4.0 만점)','GPA (4.0 scale)','GPA (escala 4.0)'],
 fVideo:['하이라이트 영상 주소 (https://)','Highlight video link (https://)','Enlace al vídeo de highlights (https://)'],fFull:['풀경기 영상 주소 (https://)','Full match video link (https://)','Enlace al partido completo (https://)'],fHeight:['신장 (cm)','Height (cm)','Altura (cm)'],
 cSchool:['학교 / 팀','School / team','Universidad / equipo'],cDiv:['리그','Division','División'],cTeam:['팀','Team','Equipo'],cLoc:['지역','Location','Ubicación'],cLang:['사용 언어','Language','Idioma'],
 req:['이름과 {x}은(는) 꼭 입력해 주세요.','Name and {x} are required.','El nombre y {x} son obligatorios.'],
@@ -428,7 +428,6 @@ const players=()=>PL;
 const pById=id=>(PL||[]).find(p=>p.id===id);
 const selected=()=>s.sel.map(pById).filter(Boolean);
 const plays=(p,pos,mainOnly)=>p.main===pos||(!mainOnly&&arr(p.sub).includes(pos));
-function planRows(p){return (p.jc||p.jcTerm?`<dt>${t('jcL')}</dt><dd>${esc([p.jc,p.jcTerm?termStr(p.jcTerm):''].filter(Boolean).join(' · '))}</dd>`:'')+(p.trTerm?`<dt>${t('trL')}</dt><dd>${esc(termStr(p.trTerm))}</dd>`:'')}
 const SORT={recent:(a,b)=>String(b.created||'').localeCompare(String(a.created||'')),name:(a,b)=>nm(a).localeCompare(nm(b),LANGS[li]),gpa:(a,b)=>(b.gpa||0)-(a.gpa||0),budget:(a,b)=>(b.budget||0)-(a.budget||0),tall:(a,b)=>(b.h||0)-(a.h||0),young:(a,b)=>String(b.dob||'').localeCompare(String(a.dob||'')),stars:(a,b)=>starN(b)-starN(a)||String(b.created||'').localeCompare(String(a.created||'')),pick:(a,b)=>(has(a.pick)?+a.pick:1e9)-(has(b.pick)?+b.pick:1e9)||String(b.created||'').localeCompare(String(a.created||''))};
 
 /* ---------- 선수 카드 ---------- */
@@ -439,7 +438,7 @@ function card(p,ro){
   const dn=isDone(p),sn=starN(p);
   return `<article class="panel card${dn?' done':''}">
 <div class="chead"><div class="av" aria-hidden="true">${esc((nm(p)||'?')[0])}</div>
-<div class="who"><div class="name"><button class="nmb" type="button" data-detail="${esc(p.id)}">${esc(nm(p))}</button>${LG[p.track]?`<span class="lg">${LG[p.track]}</span>`:''}${(p.jc||p.jcTerm)&&!dn?`<span class="lg">${t('jcTag')}</span>`:''}${dn?`<span class="lg dn">${t('doneTag')}</span>`:''}${false?`<span class="lg pk">${t('pickTag')}</span>`:''}${sn?`<span class="lg" title="${esc(t('starsN',{n:sn}))}">★ ${sn}</span>`:''}</div><div class="team">${esc(p.team)}</div></div>
+<div class="who"><div class="name"><button class="nmb" type="button" data-detail="${esc(p.id)}">${esc(nm(p))}</button>${LG[p.track]?`<span class="lg">${LG[p.track]}</span>`:''}${dn?`<span class="lg dn">${t('doneTag')}</span>`:''}${false?`<span class="lg pk">${t('pickTag')}</span>`:''}${sn?`<span class="lg" title="${esc(t('starsN',{n:sn}))}">★ ${sn}</span>`:''}</div><div class="team">${esc(p.team)}</div></div>
 ${ro||isAdmin||dn?'':`<button class="star" type="button" data-save="${esc(p.id)}" aria-pressed="${sv}" aria-label="${t('saved')}">${sv?'★':'☆'}</button>`}</div>
 <div class="posl">${pb(p.main,'main')}${arr(p.sub).map(x=>pb(x,'')).join('')}</div>
 ${p.summary?`<p class="sum">${esc(p.summary)}</p>`:''}
@@ -450,7 +449,7 @@ ${p.summary?`<p class="sum">${esc(p.summary)}</p>`:''}
 <div><span class="l">${t('gpa')}</span><span class="v">${gpaStr(p.gpa)}<small> / 4.0</small></span></div>
 <div><span class="l">${t('budget')}</span><span class="v">${budH(p)}</span></div>
 <div><span class="l">${t('elig')}</span><span class="v">${esc(eligStr(p))}</span></div></div>
-<dl class="facts">${p.prev?`<dt>${t('prev')}</dt><dd>${esc(p.prev)}</dd>`:''}<dt>${t('gender')}</dt><dd>${esc(lab('g',p.g))}</dd><dt>${t('nat')}</dt><dd>${esc(p.nat)}</dd><dt>${t('org')}</dt><dd>${esc(lab('org',p.org))}</dd>${!(p.jc||p.jcTerm||p.trTerm)?`<dt>${t('term')}</dt><dd>${esc(termStr(p.term))}</dd>`:''}${planRows(p)}<dt>${t('track')}</dt><dd>${esc(lab('track',p.track))}</dd></dl>
+<dl class="facts">${p.prev?`<dt>${t('prev')}</dt><dd>${esc(p.prev)}</dd>`:''}<dt>${t('gender')}</dt><dd>${esc(lab('g',p.g))}</dd><dt>${t('nat')}</dt><dd>${esc(p.nat)}</dd><dt>${t('org')}</dt><dd>${esc(lab('org',p.org))}</dd><dt>${t('term')}</dt><dd>${esc(termStr(p.term))}</dd><dt>${t('track')}</dt><dd>${esc(lab('track',p.track))}</dd></dl>
 <div class="cfoot"><div class="vids">${vids}</div><div class="acts"><button class="link" type="button" data-detail="${esc(p.id)}">${t('detail')}</button>${ro?'':`${'<button class="link w" type="button" data-done="'+esc(p.id)+'">'+t(dn?'unDone':'markDone')+'</button><button class="link w" type="button" data-editp="'+esc(p.id)+'">'+t('edit')+'</button>'}
 <label class="cmpl"><input class="cb" type="checkbox" data-sel="${esc(p.id)}" ${on?'checked':''}> ${t('selectL')}</label>`}</div></div></article>`;
 }
@@ -681,7 +680,7 @@ ${favs.length?`<div style="font-size:13px;margin-top:2px">★ ${t('pFavs')}: ${f
 }
 
 /* ---------- 대화창 ---------- */
-const PF=[['name','fName','text'],['nameEn','fNameEn','text'],['dob','born','date'],['team','teamL','text'],['prev','prev','text'],['main','fMain','pos'],['sub','fSub','multi'],['g','gender','sel','g'],['h','fHeight','num'],['foot','foot','sel','foot'],['nat','nat','text'],['org','org','sel','org'],['track','track','sel','track'],['termY','fTermY','num'],['termS','fTermS','sel','termS'],['jc','fJc','text'],['jcY','fJcY','num'],['jcS','fTermS','sel','termS'],['trY','fTrY','num'],['trS','fTermS','sel','termS'],['budget','budget','num'],['budgetFlex','fBudgetFlex','sel','yn'],['gpa','fGpa','num'],['eligYears','fElig','sel','eligYears'],['status','fStatus','sel','status'],['summary','summary','area'],['videos','fVideos','links'],['fulls','fFulls','links']];
+const PF=[['name','fName','text'],['nameEn','fNameEn','text'],['dob','born','date'],['team','teamL','text'],['prev','prev','text'],['main','fMain','pos'],['sub','fSub','multi'],['g','gender','sel','g'],['h','fHeight','num'],['foot','foot','sel','foot'],['nat','nat','text'],['org','org','sel','org'],['track','track','sel','track'],['termY','fTermY','num'],['termS','fTermS','sel','termS'],['budget','budget','num'],['budgetFlex','fBudgetFlex','sel','yn'],['gpa','fGpa','num'],['eligYears','fElig','sel','eligYears'],['status','fStatus','sel','status'],['summary','summary','area'],['videos','fVideos','links'],['fulls','fFulls','links']];
 function field([k,lk,ty,en],v){
   const id='f_'+k,val=v[k]??'',L=`<label for="${id}">${t(lk)}</label>`;
   if(ty==='links'){const rows=arr(val).length?arr(val):[{label:'',url:''}];return `<div class="f wide"><span class="lab">${t(lk)}</span>${rows.map((r,i)=>`<div class="vrow"><input type="text" id="${id}_l${i}" data-lk="${k}" data-i="${i}" data-f="label" placeholder="${esc(t('vLabel'))}" value="${esc(r.label)}"><input type="text" id="${id}_u${i}" data-lk="${k}" data-i="${i}" data-f="url" inputmode="url" placeholder="${esc(t('vUrl'))}" value="${esc(r.url)}"><button class="link" type="button" data-vdel="${k}" data-i="${i}" aria-label="${esc(t('vDel'))}" title="${esc(t('vDel'))}">✕</button></div>`).join('')}<button class="link" type="button" data-vadd="${k}" style="align-self:flex-start">${t('vAdd')}</button></div>`}
@@ -695,7 +694,7 @@ function openForm(kind,id){
   if(kind==='port'){const src=id?PO.find(x=>x.id===id):null;if(id&&!src)return;s.form={kind,id:id||'',v:src?{...src}:{year:new Date().getFullYear()}};s.dlg='form';return renderDlg()}
   let v={};
   if(id){const src=(PL||[]).find(x=>x.id===id);if(!src)return;v={...src};
-    if(kind==='player'){const m=/^(\d{4})([SF])$/.exec(src.term||'');if(m){v.termY=m[1];v.termS=m[2]}[['jcTerm','jc'],['trTerm','tr']].forEach(([a,b])=>{const q=/^(\d{4})([SF])$/.exec(src[a]||'');if(q){v[b+'Y']=q[1];v[b+'S']=q[2]}});v.videos=vidsOf(src).map(x=>({label:x.label||'',url:x.url}));v.fulls=fullsOf(src).map(x=>({label:x.label||'',url:x.url}))}}
+    if(kind==='player'){const m=/^(\d{4})([SF])$/.exec(src.term||'');if(m){v.termY=m[1];v.termS=m[2]}v.videos=vidsOf(src).map(x=>({label:x.label||'',url:x.url}));v.fulls=fullsOf(src).map(x=>({label:x.label||'',url:x.url}))}}
   else v={g:'M',foot:'R',termS:'F',budgetFlex:'y'};
   s.form={kind,id:id||'',v};s.dlg='form';renderDlg();
 }
@@ -755,7 +754,7 @@ ${isAdmin||dn?'':`<div class="dsec"><h4>${t('contactP')}</h4><div class="dvid">$
 <div><span class="l">${t('gpa')}</span><span class="v">${gpaStr(p.gpa)}<small> / 4.0</small></span></div>
 <div><span class="l">${t('budget')}</span><span class="v">${budH(p)}</span></div>
 <div><span class="l">${t('elig')}</span><span class="v">${esc(eligStr(p))}</span></div></div>
-<dl class="facts" style="border-top:1px solid var(--line);padding-top:12px"><dt>${t('teamL')}</dt><dd>${esc(p.team||'–')}</dd><dt>${t('prev')}</dt><dd>${esc(p.prev||'–')}</dd><dt>${t('gender')}</dt><dd>${esc(lab('g',p.g))}</dd><dt>${t('nat')}</dt><dd>${esc(p.nat)}</dd><dt>${t('org')}</dt><dd>${esc(lab('org',p.org))}</dd>${!(p.jc||p.jcTerm||p.trTerm)?`<dt>${t('term')}</dt><dd>${esc(termStr(p.term))}</dd>`:''}${planRows(p)}<dt>${t('track')}</dt><dd>${esc(lab('track',p.track))}</dd></dl></div>
+<dl class="facts" style="border-top:1px solid var(--line);padding-top:12px"><dt>${t('teamL')}</dt><dd>${esc(p.team||'–')}</dd><dt>${t('prev')}</dt><dd>${esc(p.prev||'–')}</dd><dt>${t('gender')}</dt><dd>${esc(lab('g',p.g))}</dd><dt>${t('nat')}</dt><dd>${esc(p.nat)}</dd><dt>${t('org')}</dt><dd>${esc(lab('org',p.org))}</dd><dt>${t('term')}</dt><dd>${esc(termStr(p.term))}</dd><dt>${t('track')}</dt><dd>${esc(lab('track',p.track))}</dd></dl></div>
 <footer>${pById(p.id)?`<button class="link w" type="button" data-editp="${esc(p.id)}" style="margin-right:auto">${t('edit')}</button>${isAdmin||dn?'':`<button class="btn ghost" type="button" data-save="${esc(p.id)}">${t(sv?'saveOn':'saveAdd')}</button>`}<button class="btn" type="button" data-seltoggle="${esc(p.id)}">${t(on?'selOn':'selAdd')}</button>`:''}</footer>`;
   }else{s.dlg=null;return renderDlg()}
   b.innerHTML=h;if(!d.open)d.showModal();
@@ -767,7 +766,7 @@ async function saveForm(btn){
   if(s.form.kind==='port')return savePort(btn);
   const f=s.form,v=f.v,err=$('ferr'),str=k=>String(v[k]??'').trim();
   if(!str('name')||!str('main')){err.textContent=t('req',{x:t('fMain')});err.hidden=false;return}
-  const doc={name:str('name'),nameEn:str('nameEn'),dob:/^\d{4}-\d{2}-\d{2}$/.test(str('dob'))?str('dob'):'',team:str('team'),prev:str('prev'),main:str('main'),sub:arr(v.sub).filter(x=>x!==v.main),g:str('g'),h:numOr(v.h),foot:str('foot'),nat:str('nat'),org:str('org'),track:str('track'),term:/^\d{4}$/.test(str('termY'))&&str('termS')?str('termY')+str('termS'):'',jc:str('jc'),jcTerm:/^\d{4}$/.test(str('jcY'))&&str('jcS')?str('jcY')+str('jcS'):'',trTerm:/^\d{4}$/.test(str('trY'))&&str('trS')?str('trY')+str('trS'):'',budget:numOr(v.budget),budgetFlex:str('budgetFlex'),gpa:numOr(v.gpa),eligYears:numOr(v.eligYears),summary:str('summary'),status:str('status')==='done'?'done':'',pick:null};
+  const doc={name:str('name'),nameEn:str('nameEn'),dob:/^\d{4}-\d{2}-\d{2}$/.test(str('dob'))?str('dob'):'',team:str('team'),prev:str('prev'),main:str('main'),sub:arr(v.sub).filter(x=>x!==v.main),g:str('g'),h:numOr(v.h),foot:str('foot'),nat:str('nat'),org:str('org'),track:str('track'),term:/^\d{4}$/.test(str('termY'))&&str('termS')?str('termY')+str('termS'):'',budget:numOr(v.budget),budgetFlex:str('budgetFlex'),gpa:numOr(v.gpa),eligYears:numOr(v.eligYears),summary:str('summary'),status:str('status')==='done'?'done':'',pick:null};
   const clean=k=>arr(v[k]).map(x=>({label:String(x.label||'').trim(),url:String(x.url||'').trim()})).filter(x=>link(x.url));
   doc.videos=clean('videos');doc.fulls=clean('fulls');doc.video=doc.videos[0]?doc.videos[0].url:'';doc.full=doc.fulls[0]?doc.fulls[0].url:'';
   btn.disabled=true;
