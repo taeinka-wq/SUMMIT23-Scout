@@ -910,7 +910,7 @@ async function gClick(b){const a=b.dataset.g,v=b.dataset.v||'',ros=pmOf('roster'
       G.msg=`영상 클립 정리 완료: ${list.length-bad.length}명 확인, 새 폴더 ${made}개를 만들었습니다.`+(bad.length?` 실패 ${bad.length}명: ${bad.join(', ')}`:'')}
     else if(a==='all'){const miss=ros.filter(r=>!(G.scan||{})[r.id]&&!r.data.drive);if(!miss.length||!confirm(`폴더가 없는 ${miss.length}명의 폴더를 만듭니다.\n\n${miss.slice(0,12).map(r=>gName(r.data.name)+' → '+(G.yr[r.id]||gYear(r.data))+'년').join('\n')}${miss.length>12?'\n…':''}\n\n한 명에 몇 초씩 걸립니다. 계속할까요?`))return;let n=0;for(const r of miss){G.busy=r.id;G.msg=`만드는 중… ${n}/${miss.length}`;wRender();await gMk(r);n++}G.msg=`${n}명의 폴더를 만들었습니다.`}
   }catch(e){G.err=String(e.message||e)}
-  G.busy='';wRender()}
+  G.busy='';wRender();if(['mk','all','seas','scan','ping','save'].includes(a)){if(G.err)toast('⚠️ '+G.err);else if(G.msg)toast('✅ '+G.msg);if(['mk','all','seas'].includes(a)){try{document.title=(G.err?'⚠️ 오류 · ':'✅ 완료 · ')+'SUMMIT 23 Scout';setTimeout(()=>{document.title='SUMMIT 23 Scout'},15000)}catch(e){}}}}
 
 /* ----- 회사 전용 · Social Media Calendar (관리자) ----- */
 const S_CAT=['포스터','축구/국내','축구/글로벌','골프','야구/국내','완료'],S_PROG=['제작 전','진행 중','제작 완료','업로드 완료'],S_TYPE=['그래픽','카드뉴스','릴스','스토리','사진','영상','하이라이트'],S_PLAT=['IG: Summit23','IG: Summit23_Global','YouTube','IG TRIAL REELS','Naver Blog','LinkedIn','Threads','Player','NCAA Korea'];
