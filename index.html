@@ -584,7 +584,7 @@ const wStaff=a=>((CFG.STAFF||{})[a])||a.split('@')[0];
 const wSafeUrl=u=>/^https:\/\//.test(u)?u:'';
 const W_TZ=[['한국','Asia/Seoul'],['동부 ET','America/New_York'],['중부 CT','America/Chicago'],['산악 MT','America/Denver'],['서부 PT','America/Los_Angeles']];
 function wClock(){const n=new Date(),f=(tz,o)=>new Intl.DateTimeFormat('ko-KR',{timeZone:tz,...o}).format(n),kd=f('Asia/Seoul',{day:'numeric'});
-  return W_TZ.map(([l,tz],i)=>{const d=f(tz,{day:'numeric'}),wd=f(tz,{weekday:'short'});return `<div class="${i?'':'kr'}"><span>${l}</span><b>${f(tz,{hour:'2-digit',minute:'2-digit',hour12:false})}</b><small>${wd}${d!==kd?' · 전날':''}</small></div>`}).join('')}
+  return W_TZ.map(([l,tz],i)=>{const d=f(tz,{day:'numeric'}),wd=f(tz,{weekday:'short'});return `<div class="${i?'':'kr'}"><span>${l}</span><b>${f(tz,{hour:'2-digit',minute:'2-digit',hour12:false})}</b><small>${f(tz,{month:'numeric',day:'numeric'}).replace(/\s/g,'')} (${wd})</small></div>`}).join('')}
 setInterval(()=>{const e=document.getElementById('wclock');if(e&&e.offsetParent!==null)e.innerHTML=wClock()},20000);
 function wRender(){
   const el=$('v-work');if(!el||el.hidden)return;
