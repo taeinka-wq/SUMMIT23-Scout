@@ -939,27 +939,27 @@ async function yCalToken(){if(Y.gtok&&Date.now()<Y.gexp-60000)return Y.gtok;awai
 async function yCal(interactive){if(!CFG.GOOGLE_CLIENT_ID||Y.gbusy)return;const d=Y.date;if(!interactive&&!(Y.gtok&&Date.now()<Y.gexp-60000))return;if(!interactive&&Y.ev[d])return;Y.gbusy=true;Y.gerr='';
   try{const tok=await yCalToken(),a=new Date(d+'T00:00:00'),b=new Date(a.getTime()+864e5);
     const r=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=50&timeMin='+encodeURIComponent(a.toISOString())+'&timeMax='+encodeURIComponent(b.toISOString()),{headers:{Authorization:'Bearer '+tok}});
-    if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(r.status===403?'Google Calendar API가 아직 켜져 있지 않거나 권한이 없습니다. ('+m+')':'캘린더를 읽지 못했습니다 ('+r.status+').')}
+    if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(r.status===403?(/has not been used|is disabled/i.test(m)?'Google Cloud에서 “Google Calendar API”를 아직 켜지 않았습니다. 켠 뒤 몇 분 기다렸다가 다시 눌러 주세요.':'이 계정으로는 캘린더를 읽을 권한이 없습니다. ('+m+')'):'캘린더를 읽지 못했습니다 ('+r.status+').')}
     const j=await r.json();Y.ev[d]=(j.items||[]).filter(e=>e.status!=='cancelled').map(e=>({id:String(e.id||'').replace(/[^a-zA-Z0-9]/g,'').slice(0,40),title:String(e.summary||'(제목 없음)').slice(0,160),time:e.start&&e.start.dateTime?new Date(e.start.dateTime).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):''}))}
   catch(e){Y.gerr=e.message||String(e)}Y.gbusy=false;wRender()}
 function yHtml(){
   if(P.rows===null){pLoad();return '<div class="panel empty">불러오는 중…</div>'}
   const d=Y.date,row=yRow(d),data=row?row.data:{items:{},auto:{}},auto=yAuto(d),dt=new Date(d+'T00:00:00'),today=pmDate(new Date()),me=pmMe();
   const isDone=a=>(data.auto||{})[a.key]===undefined?!!a.done:!!(data.auto||{})[a.key];
-  const cols=[...C_STAFF,'공통'].map(n=>{const its=((data.items||{})[n]||[]),au=auto.filter(a=>(a.who||'공통')===n),tot=its.length+au.length,dn=its.filter(x=>x.done).length+au.filter(isDone).length;
+  const cols=C_STAFF.map(n=>{const its=((data.items||{})[n]||[]),au=auto.filter(a=>a.who===n),tot=its.length+au.length,dn=its.filter(x=>x.done).length+au.filter(isDone).length;
     return `<div class="dycard${n===me?' me':''}"><div class="dyh" style="background:${Y_COL[n]||'var(--soft)'}"><b>${esc(n)}</b><span>${tot?dn+' / '+tot:''}</span></div>
 ${au.map(a=>`<label class="dyi${isDone(a)?' dn':''}"><input type="checkbox" data-y="auto" data-v="${esc(a.key)}" ${isDone(a)?'checked':''}><span>${esc(a.t)}</span><em>${esc(a.src)}</em></label>`).join('')}
 ${its.map(x=>`<div class="dyi${x.done?' dn':''}"><input type="checkbox" data-y="tog" data-v="${esc(n)}|${esc(x.id)}" ${x.done?'checked':''} aria-label="${esc(x.t)}"><span>${esc(x.t)}</span><button class="dyx" type="button" data-y="del" data-v="${esc(n)}|${esc(x.id)}" aria-label="삭제">×</button></div>`).join('')}
 <div class="dyadd"><input type="text" data-yn="${esc(n)}" maxlength="200" placeholder="할 일 추가 후 Enter"><button class="link" type="button" data-y="add" data-v="${esc(n)}">추가</button></div></div>`}).join('');
   const gc=CFG.GOOGLE_CLIENT_ID?(Y.gtok&&Date.now()<Y.gexp-60000?`<span class="hint">Google 캘린더 연결됨 · <button class="link" type="button" data-y="gcal">다시 읽기</button></span>`:`<button class="link" type="button" data-y="gcal"${Y.gbusy?' disabled':''}>${Y.gbusy?'연결 중…':'Google 캘린더 연결 (내 일정 가져오기)'}</button>`):'';
-  return `<div class="chd" style="margin-bottom:10px"><div><h3 style="margin:0;font:700 18px var(--display)">Daily 업무 체크리스트</h3><p class="hint" style="margin:2px 0 0">날짜마다 담당자별 할 일을 적고 체크합니다. Social Media 업로드, 선수 출국·메모, 상담 신청, 코치 답장은 그 날짜에 자동으로 나타납니다.</p></div></div>${P.err?`<p class="err">${esc(P.err)}</p>`:''}
+  return `<div class="chd" style="margin-bottom:10px"><div><h3 style="margin:0;font:700 18px var(--display)">Daily 업무 체크리스트</h3><p class="hint" style="margin:2px 0 0">날짜마다 담당자별 할 일을 적고 체크합니다. 담당자가 정해진 Social Media 업로드, 선수 출국·메모, 상담 전 건수는 그 날짜에 자동으로 나타납니다.</p></div></div>${P.err?`<p class="err">${esc(P.err)}</p>`:''}
 <div class="pmcalh dynav"><button class="btn ghost" type="button" data-y="go" data-v="-1" aria-label="전날">‹</button><b>${dt.getMonth()+1}월 ${dt.getDate()}일 (${'일월화수목금토'[dt.getDay()]})</b><button class="btn ghost" type="button" data-y="go" data-v="1" aria-label="다음 날">›</button><input type="date" data-yi="date" value="${esc(d)}" aria-label="날짜 고르기">${d===today?'':'<button class="link" type="button" data-y="go" data-v="0">오늘</button>'}<span style="flex:1"></span><button class="link" type="button" data-y="carry">이전 날 미완료 가져오기</button>${gc}</div>${Y.gerr?`<p class="err">${esc(Y.gerr)}</p>`:''}
 <div class="dygrid">${cols}</div>`;
 }
 async function yClick(b){const a=b.dataset.y,v=b.dataset.v||'',d=Y.date;
   if(a==='go'){Y.date=v==='0'?pmDate(new Date()):yShift(d,Number(v));yCal();return wRender()}
   if(a==='gcal')return yCal(true);
-  if(a==='add'){const inp=document.querySelector(`#v-work [data-yn="${v}"]`),t=inp?inp.value.trim().slice(0,200):'';if(!t||![...C_STAFF,'공통'].includes(v))return;inp.value='';return yMut(d,x=>{const l=(x.items[v]||[]).slice();if(l.length>=40){toast('하루에 40개까지 적을 수 있습니다.');return false}l.push({id:pmId().slice(0,8),t,done:false});x.items[v]=l})}
+  if(a==='add'){const inp=document.querySelector(`#v-work [data-yn="${v}"]`),t=inp?inp.value.trim().slice(0,200):'';if(!t||!C_STAFF.includes(v))return;inp.value='';return yMut(d,x=>{const l=(x.items[v]||[]).slice();if(l.length>=40){toast('하루에 40개까지 적을 수 있습니다.');return false}l.push({id:pmId().slice(0,8),t,done:false});x.items[v]=l})}
   if(a==='tog'||a==='del'){const[n,id]=v.split('|');return yMut(d,x=>{const l=(x.items[n]||[]).slice(),i=l.findIndex(z=>z.id===id);if(i<0)return false;if(a==='del')l.splice(i,1);else l[i]={...l[i],done:!l[i].done};x.items[n]=l})}
   if(a==='auto'){const on=b.checked;return yMut(d,x=>{x.auto[v.slice(0,80)]=on})}
   if(a==='carry'){const prev=(P.rows||[]).filter(r=>r.kind==='daily'&&r.data.date<d).sort((p,q)=>q.data.date.localeCompare(p.data.date))[0];if(!prev){toast('가져올 이전 기록이 없습니다.');return}let n=0;
