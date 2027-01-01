@@ -259,6 +259,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .f{display:flex;flex-direction:column;gap:4px;min-width:0}
 .f.wide{grid-column:1/-1}
+.shchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.shchips button{border:1px solid var(--ink);border-radius:999px;background:var(--surface);padding:6px 12px;font-weight:700;cursor:pointer}.shchips button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}.shchips small{opacity:.6;font-weight:600;margin-left:2px}.shgrp{margin-bottom:26px}.shhd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:12px}.shhd h3{margin:0;font:700 18px var(--display)}
 .acct{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px 5px 6px;font-weight:700;cursor:pointer;max-width:200px}.acct b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:12px;flex:none}.acct{max-width:280px}.acct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acct em{font-style:normal;display:inline-flex;align-items:center;gap:4px;flex:none;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:2px}.acct:hover em{background:var(--ink);color:var(--surface);border-color:var(--ink)}@media(max-width:520px){.acct span{display:none}.acct{padding:5px 8px 5px 5px}}
 .grid .f input:not([type=checkbox]),.grid .f select{height:44px;box-sizing:border-box;-webkit-appearance:none;appearance:none;line-height:1.2}
 .grid .f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
@@ -340,7 +341,7 @@ waB:['WhatsApp으로 보내기','Send by WhatsApp','Enviar por WhatsApp'],mailB:
 linkB:['링크 만들기','Create link','Crear enlace'],linkReady:['링크가 만들어지고 기록에 남았습니다. 복사해서 감독에게 보내세요.','The link is ready. Copy it and send it to the coach.','El enlace está listo. Cópialo y envíalo al entrenador.'],
 linkHelp:['감독이 이 링크를 열면 지금 선택한 선수들의 프로필만 보입니다. 링크를 만든 시점의 프로필이 담기므로, 프로필을 고친 뒤에는 링크를 새로 만드세요.','A coach who opens this link sees only the players selected now. It holds the profiles as they are at this moment, so create a new link after editing a profile.','Quien abra este enlace verá solo los jugadores seleccionados ahora. Guarda los perfiles tal como están en este momento; crea un enlace nuevo si editas un perfil.'],
 copyLink:['링크 복사','Copy link','Copiar enlace'],delLink:['기록 삭제','Delete record','Eliminar registro'],links:['보낸 기록','Sent records','Registro de envíos'],linksSub:['누구에게 어떤 선수를 보냈는지 남습니다. 기록을 삭제하면 그 링크도 더 이상 열리지 않습니다.','Who was sent which players. Deleting a record also turns off its link.','A quién se enviaron qué jugadores. Al eliminar un registro, su enlace deja de funcionar.'],noLinks:['아직 보낸 기록이 없습니다.','Nothing sent yet.','Aún no se ha enviado nada.'],
-shareHead:['{n} 감독님께 추천드리는 선수','Players recommended for Coach {n}','Jugadores recomendados para {n}'],shareHead0:['추천 선수','Recommended players','Jugadores recomendados'],shareSub:['SUMMIT 23 Sports Management에서 보내드리는 선수 프로필입니다.','Player profiles sent by SUMMIT 23 Sports Management.','Perfiles de jugadores enviados por SUMMIT 23 Sports Management.'],
+shareHead:['{n} 감독님께 추천드리는 선수','Players recommended for Coach {n}','Jugadores recomendados para {n}'],shareHead0:['추천 선수','Recommended players','Jugadores recomendados'],shOn:['{d} 추천','Recommended on {d}','Recomendados el {d}'],shNew:['새 추천','New','Nuevo'],shareSub:['SUMMIT 23 Sports Management에서 보내드리는 선수 프로필입니다.','Player profiles sent by SUMMIT 23 Sports Management.','Perfiles de jugadores enviados por SUMMIT 23 Sports Management.'],
 shareNone:['이 목록을 찾을 수 없습니다. 링크가 삭제되었을 수 있습니다.','This list could not be found. The link may have been deleted.','No se encontró esta lista. Puede que el enlace se haya eliminado.'],shareLogin:['목록을 불러오지 못했습니다. Claude 계정으로 로그인한 뒤 링크를 다시 열어 주세요.','The list could not be loaded. Sign in to a Claude account and open the link again.','No se pudo cargar la lista. Inicia sesión en una cuenta de Claude y vuelve a abrir el enlace.'],
 save:['저장','Save','Guardar'],cancel:['닫기','Close','Cerrar'],copy:['복사','Copy','Copiar'],copied:['복사했습니다.','Copied.','Copiado.'],copyFail:['복사하지 못했습니다. 직접 선택해 복사해 주세요.','Could not copy. Select the text and copy it.','No se pudo copiar. Selecciona el texto y cópialo.'],
 pTitle:['선수 프로필','Player profile','Perfil de jugador'],cTitle:['감독 프로필','Coach profile','Perfil de entrenador'],
@@ -390,9 +391,9 @@ const LINK_MODE=CFG.LOGIN_MODE==='email-link',CODE_MODE=CFG.LOGIN_MODE==='email-
 const LKEY='summit23-lang-v2',PKEY='summit23-pending';
 const share=(()=>{const m=/^[a-z0-9]{6,40}$/.exec(new URLSearchParams(location.search).get('list')||'');return m?m[0]:''})();
 const HERE=location.origin+location.pathname;
-let s={tab:share?'share':'players',pos:[],mainOnly:false,sort:'recent',savedOnly:false,saved:[],sel:[],showCmp:false,div:'',cls:'',detail:'',dlg:null,form:null,send:null};
+let s={tab:share?'share':'players',pos:[],mainOnly:false,sort:'recent',savedOnly:false,saved:[],sel:[],showCmp:false,div:'',cls:'',shSel:'',detail:'',dlg:null,form:null,send:null};
 let li=0,user=null,me=null,isAdmin=false,gate='',gateMsg='',gateErr='';
-let PL=null,SH=[],PR=[],VI=[],FA=[],BL=[],PO=[],shareDoc=null,shareState='loading';
+let PL=null,SH=[],PR=[],VI=[],FA=[],BL=[],PO=[],shareDoc=null,shareState='loading',SHL=[];
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -626,7 +627,11 @@ async function loadAll(){
   PL=(pl.data||[]).map(r=>({...r.data,id:r.id,created:r.created_at}));
   s.saved=(fav.data||[]).map(r=>r.player_id);
   const sc=await sb.rpc('star_counts');SC={};(sc.data||[]).forEach(r=>SC[r.player_id]=Number(r.stars)||0);
-  if(share){const r=await sb.rpc('get_share',{p_id:share});shareDoc=r.data||null;shareState=shareDoc?'ok':'none';if(!shareDoc&&s.tab==='share')s.tab='players'}
+  if(share){const r=await sb.rpc('get_share',{p_id:share});shareDoc=r.data||null;shareState=shareDoc?'ok':'none'}else shareState='none';
+  SHL=[];if(!isAdmin){try{const ms=await sb.rpc('my_shares',{p_id:share||''});SHL=(ms.data||[]).filter(x=>x&&x.data).map(x=>({id:x.id,data:x.data,at:x.created_at||''}))}catch(e){}}
+  if(shareDoc&&!SHL.some(x=>x.id===share))SHL.unshift({id:share,data:shareDoc,at:''});
+  SHL.sort((a,b)=>String(b.at||'9').localeCompare(String(a.at||'9')));
+  if(!SHL.length&&s.tab==='share')s.tab='players';
   if(isAdmin)await loadAdmin();
   render();
 }
@@ -648,7 +653,7 @@ function render(){
   $('logout').hidden=!user||(SIMPLE&&!isAdmin);const ab=$('acct'),showA=!!user&&!isAdmin&&!!me&&!!me.name&&!gate;ab.hidden=!showA;if(showA){ab.innerHTML=`<b>${esc(me.name.trim().charAt(0).toUpperCase())}</b><span>${esc(me.name)}</span><em><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>${t('acEdit')}</em>`;ab.title=t('acTitle');ab.setAttribute('aria-label',t('acTitle'))}$('note').hidden=true;
   $('gw').hidden=!gated;
   if(gated){$('v-gate').innerHTML=gateHtml();const ph=sb&&gate!=='blocked'?portHtml(false):'';$('gw').classList.toggle('has',!!ph);$('portGate').hidden=!ph;$('portGate').innerHTML=ph?`<h2>${t('portTitle')}</h2><p class="hint">${t('portSub')}</p>${ph}`:'';for(const id of['v-players','v-records','v-people','v-share','v-port'])$(id).hidden=true;return}
-  const hasShare=!!shareDoc;
+  const hasShare=SHL.length>0;
   if(!isAdmin&&(s.tab==='records'||s.tab==='people'))s.tab='players';
   if(s.tab==='share'&&!hasShare&&shareState!=='loading')s.tab='players';
   document.querySelector('[data-tab="share"]').hidden=!hasShare;
@@ -657,13 +662,17 @@ function render(){
   document.querySelector('[data-tab="port"]').hidden=!isAdmin&&!PO.length;if(s.tab==='port')$('portList').innerHTML=portHtml(true);
 
   if(s.tab==='share'){
-    const d=shareDoc,ps=d?arr(d.players):[];
+    const d=SHL[0]&&SHL[0].data,ps=SHL.flatMap(x=>arr(x.data.players));
+    const dayOf=x=>x.at?String(x.at).slice(0,10):'',dayS=v=>{if(!v)return '';try{return new Date(v).toLocaleDateString(LANGS[li],{year:'numeric',month:li?'short':'numeric',day:'numeric'})}catch(e){return ''}};
     $('shareTitle').textContent=d&&d.coach?t('shareHead',{n:d.coach}):t('shareHead0');
     $('shareSub').textContent=[d&&d.team,d&&d.division,t('shareSub')].filter(Boolean).join(' · ');
-    $('shareNote').hidden=!(d&&d.note);$('shareNote').textContent=d&&d.note||'';
+    $('shareNote').hidden=true;
     $('shareContact').hidden=isAdmin;
     $('shareContact').innerHTML=`<div><b>${t('contact')}</b><span class="hint">WhatsApp ${WA_TXT} · ${MAIL}</span></div><div class="dvid">${contactBtns(s.sel.map(id=>ps.find(p=>p&&p.id===id)||pById(id)).filter(p=>p&&!isDone(pById(p.id)||p)).map(p=>nm(p)))}</div>`;
-    $('shareCards').innerHTML=d?ps.map(p=>{const live=pById(p.id);return card(live&&isDone(live)?{...p,status:'done'}:p,true)}).join(''):`<div class="panel empty">${t('loading')}</div>`;
+    if(s.shSel&&!SHL.some(x=>x.id===s.shSel))s.shSel='';
+    const chips=SHL.length>1?`<div class="shchips"><button type="button" data-shsel="" aria-pressed="${!s.shSel}">${t('lgAll')} <small>${ps.length}</small></button>${SHL.map(x=>`<button type="button" data-shsel="${esc(x.id)}" aria-pressed="${s.shSel===x.id}">${esc(dayS(x.at)||t('shNew'))} <small>${arr(x.data.players).length}</small></button>`).join('')}</div>`:'';
+    $('shareCards').className='';
+    $('shareCards').innerHTML=!SHL.length?`<div class="panel empty">${t('loading')}</div>`:chips+SHL.filter(x=>!s.shSel||x.id===s.shSel).map(x=>{const xs=arr(x.data.players);return `<section class="shgrp"><div class="shhd"><h3>${dayS(x.at)?esc(t('shOn',{d:dayS(x.at)})):esc(t('shareHead0'))}</h3><span class="hint">${xs.length} ${xs.length===1&&li===1?'player':xs.length===1&&li===2?'jugador':t('count')}${arr(x.data.positions).length?' · '+esc(arr(x.data.positions).join(', ')):''}</span></div>${x.data.note?`<p class="sum panel" style="padding:12px 14px;margin:0 0 12px">${esc(x.data.note)}</p>`:''}<div class="cards">${xs.map(p=>{const live=pById(p.id);return card(live&&isDone(live)?{...p,status:'done'}:p,true)}).join('')}</div></section>`}).join('');
   }
   const P=players();
   const base0=(P||[]).filter(p=>(!s.savedOnly||s.saved.includes(p.id))&&(!s.div||!p.track||p.track==='any'||p.track===s.div));
@@ -749,7 +758,7 @@ function contactBtns(names){
   const m=(names&&names.length?t('cMsg',{p:names.join(', ')}):t('cMsg0'))+(who?'\n— '+who:'');
   return `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${e(m)}">${t('cWa')}</a><a class="btn ghost" href="mailto:${MAIL}?subject=${e(t('cSubj')+' — SUMMIT 23')}&body=${e(m)}">${t('cMail')}</a>`;
 }
-const detailP=()=>{const id=s.detail;return (s.tab==='share'&&shareDoc?arr(shareDoc.players).find(p=>p&&p.id===id):null)||pById(id)};
+const detailP=()=>{const id=s.detail;return (s.tab==='share'?SHL.flatMap(x=>arr(x.data.players)).find(p=>p&&p.id===id):null)||pById(id)};
 function renderDlg(){
   const d=$('dlg'),b=$('dlgBody');
   if(!s.dlg){if(d.open)d.close();return}
@@ -843,6 +852,7 @@ document.addEventListener('click',async e=>{
   if(d.pos)tog(s.pos,d.pos);
   else if('div' in d)s.div=d.div;
   else if('cls' in d)s.cls=d.cls;
+  else if('shsel' in d)s.shSel=d.shsel;
   else if(d.gate){gate=d.gate;if(d.role)gateRole=d.role;gateErr=''}
   else if(d.seltoggle){tog(s.sel,d.seltoggle);if(!s.sel.length)s.showCmp=false}
   else if(d.lang){li=LANGS.indexOf(d.lang);try{localStorage.setItem(LKEY,d.lang)}catch(x){}}

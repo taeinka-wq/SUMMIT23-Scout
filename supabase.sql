@@ -197,3 +197,23 @@ end $$;
 revoke all on function public.merge_coach() from public;
 grant execute on function public.merge_coach() to authenticated;
 
+-- 13. 감독이 지금까지 받은 추천 목록 (열어 본 링크 + 같은 WhatsApp 번호로 보낸 링크)
+create or replace function public.my_shares(p_id text default '')
+returns table (id text, data jsonb, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select s.id, s.data, s.created_at
+  from public.shares s
+  where not public.is_blocked()
+    and (
+      s.id = nullif(p_id, '')
+      or s.id in (select v.share_id from public.visits v where v.user_id = auth.uid() and v.share_id is not null)
+      or (
+        regexp_replace(coalesce(s.private->>'phone', ''), '\D', '', 'g') <> ''
+        and regexp_replace(coalesce(s.private->>'phone', ''), '\D', '', 'g') =
+            (select regexp_replace(coalesce(p.phone, ''), '\D', '', 'g') from public.profiles p where p.id = auth.uid())
+      )
+    )
+  order by s.created_at desc;
+$$;
+revoke all on function public.my_shares(text) from public;
+grant execute on function public.my_shares(text) to authenticated;
