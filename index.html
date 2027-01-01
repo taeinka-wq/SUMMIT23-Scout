@@ -65,7 +65,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <a href="#" data-tab="port" data-t="navPort">포트폴리오</a>
     <a href="#" class="adm" data-tab="records" data-t="navRecords">보낸 기록</a>
     <a href="#" class="adm" data-tab="people" data-t="navPeople">감독</a>
-    <a href="#" class="adm" data-tab="work">메일 업무</a>
+    <a href="#" class="adm" data-tab="work">회사 전용</a>
     <a href="#" data-tab="share" data-t="navShare" hidden>추천 선수</a>
   </nav>
   <div style="display:flex;align-items:center;gap:10px"><button class="helpb" id="guideBtn" type="button" hidden>?</button><button class="acct" id="acct" type="button" hidden></button><button class="link" id="logout" type="button" data-t="logout" hidden>로그아웃</button><div class="lang" id="lang" aria-label="Language"><button type="button" data-lang="en" aria-label="English"><img src="flags/us.svg" alt="">EN</button><button type="button" data-lang="es" aria-label="Español"><img src="flags/es.svg" alt="">ES</button><button type="button" data-lang="ko" aria-label="한국어"><img src="flags/kr.svg" alt="">KO</button></div></div>
@@ -260,6 +260,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .f{display:flex;flex-direction:column;gap:4px;min-width:0}
 .f.wide{grid-column:1/-1}
+.wcats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--ink)}.wcats button{border:1px solid var(--ink);border-radius:10px;background:var(--surface);padding:10px 18px;font:700 16px var(--display);cursor:pointer}.wcats button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .wtabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.wtabs button,.wchips button{border:1px solid var(--ink);border-radius:999px;background:var(--surface);padding:7px 14px;font-weight:700;cursor:pointer}.wtabs button[aria-pressed="true"],.wchips button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .wkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}.wk{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.wk b{display:block;font:700 28px var(--display)}.wk span{color:var(--muted);font-size:13px;font-weight:700}
 .wfil{margin-bottom:10px}.wchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.wchips button{padding:5px 11px;font-size:14px}.wchips small{opacity:.6;font-weight:600}
@@ -465,7 +466,8 @@ const plays=(p,pos,mainOnly)=>p.main===pos||(!mainOnly&&arr(p.sub).includes(pos)
 const clsOf=p=>{if(!p)return [];const a=[];[p.term,p.term2].forEach(x=>{const m=/^(\d{4})/.exec(x||'');if(m)a.push(m[1])});return [...new Set(a)].sort()};
 const termsStr=(p,i=li)=>[p.term,p.term2].filter(Boolean).length?[...new Set([p.term,p.term2].filter(Boolean))].map(x=>termStr(x,i)).join(' / '):termStr('',i);
 /* ===== 관리자 전용: 메일 업무 (구글 시트에서 바로 읽어 옴, 데이터는 사이트에 저장하지 않음) ===== */
-const W={tok:'',exp:0,busy:false,err:'',ready:false,sub:'status',schools:[],other:[],conv:{},lists:[],f:{div:'',st:'',cat:'',q:''},cf:{div:'',q:''},open:'',more:120,showOther:false,at:''};
+const WCATS=[['mail','메일 업무']];
+const W={cat:'mail',tok:'',exp:0,busy:false,err:'',ready:false,sub:'status',schools:[],other:[],conv:{},lists:[],f:{div:'',st:'',cat:'',q:''},cf:{div:'',q:''},open:'',more:120,showOther:false,at:''};
 const wNorm=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
 function wGis(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>ok();sc.onerror=()=>no(new Error('Google 로그인 도구를 불러오지 못했습니다.'));document.head.appendChild(sc)})}
 async function wToken(interactive){
@@ -516,7 +518,9 @@ const W_ST={'답장':'답장 옴 (우리 차례)','우리 답장':'우리 답장
 const wSafeUrl=u=>/^https:\/\//.test(u)?u:'';
 function wRender(){
   const el=$('v-work');if(!el||el.hidden)return;
-  const head=`<div class="chd"><div><h2>메일 업무 <span class="lg">축구</span></h2><p class="hint">“학교 리스트업 작업” 시트에서 바로 읽어 옵니다. 이 화면은 관리자에게만 보이고, 내용은 사이트에 저장되지 않습니다.${W.at?' · 불러온 시각 '+esc(W.at):''}</p></div>${W.ready?`<button class="btn ghost" type="button" data-w="reload"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'새로 고침'}</button>`:''}</div>`;
+  const head=`<div class="chd"><div><h2>회사 전용</h2><p class="hint">관리자에게만 보이는 업무 공간입니다. 감독·코치 화면에는 나오지 않습니다.</p></div></div>
+<div class="wcats">${WCATS.map(([k,l])=>`<button type="button" data-w="cat" data-v="${k}" aria-pressed="${W.cat===k}">${l}</button>`).join('')}</div>
+<div class="chd" style="margin-bottom:10px"><div><h3 style="margin:0;font:700 18px var(--display)">메일 업무 <span class="lg">축구</span></h3><p class="hint" style="margin:2px 0 0">“학교 리스트업 작업” 시트에서 바로 읽어 옵니다. 내용은 사이트에 저장되지 않습니다.${W.at?' · 불러온 시각 '+esc(W.at):''}</p></div>${W.ready?`<button class="btn ghost" type="button" data-w="reload"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'새로 고침'}</button>`:''}</div>`;
   if(!W.ready){
     const cfg=!!(CFG.GOOGLE_CLIENT_ID&&CFG.SHEET_ID);
     el.innerHTML=head+`<div class="panel" style="padding:22px">${cfg?`<p style="margin-top:0"><b>회사 Google 계정으로 연결</b>하면 답장 현황과 코치 명단을 불러옵니다. 시트를 볼 수 있는 계정(@summit-23.com)만 열립니다.</p><button class="btn" type="button" data-w="connect"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'Google 계정으로 연결'}</button>`:`<p style="margin:0"><b>아직 Google 연결 설정 전입니다.</b> 설정이 끝나면 이 자리에 연결 버튼이 나타납니다.</p>`}${W.err?`<p class="err" style="margin-bottom:0">${esc(W.err)}</p>`:''}</div>`;
@@ -559,7 +563,7 @@ function wInit(){
   const el=$('v-work');if(!el||el.dataset.on)return;el.dataset.on='1';
   el.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;e.stopPropagation();const a=b.dataset.w,v=b.dataset.v||'';
     if(a==='connect'||a==='reload')return wLoad(true);
-    if(a==='sub'){W.sub=v;W.more=120}else if(a==='fdiv'){W.f.div=v;W.more=120}else if(a==='open')W.open=W.open===v?'':v;else if(a==='more')W.more+=200;else if(a==='other'){W.showOther=!W.showOther;W.f.div=''}
+    if(a==='cat'){W.cat=v}else if(a==='sub'){W.sub=v;W.more=120}else if(a==='fdiv'){W.f.div=v;W.more=120}else if(a==='open')W.open=W.open===v?'':v;else if(a==='more')W.more+=200;else if(a==='other'){W.showOther=!W.showOther;W.f.div=''}
     else if(a==='copy'){const l=W.lists.find(x=>x.name===W.cf.div)||W.lists[0],qq=wNorm(W.cf.q);const m=[...new Set((l?l.rows:[]).filter(r=>!qq||wNorm(r.school+' '+r.people.map(p=>p.name+' '+p.email).join(' ')).includes(qq)).flatMap(r=>r.people.map(p=>p.email)).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))];navigator.clipboard.writeText(m.join(', ')).then(()=>toast('이메일 '+m.length+'개를 복사했습니다.'),()=>toast('복사하지 못했습니다.'));return}
     wRender()});
   const inp=e=>{const x=e.target;if(x.dataset.wi){W.f[x.dataset.wi]=x.value;W.more=120}else if(x.dataset.wc){W.cf[x.dataset.wc]=x.value;W.more=120}else return;e.stopPropagation();
