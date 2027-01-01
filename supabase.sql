@@ -166,7 +166,7 @@ grant insert, update, delete on public.placements to authenticated;
 -- 11) 가입 구분: 감독(head) · 코치(asst) · 관리자(staff)
 alter table public.profiles add column if not exists role text;
 
--- 12. 같은 이름 + 같은 WhatsApp 번호는 한 사람으로 합치기
+-- 12. 같은 WhatsApp 번호는 한 사람으로 합치기
 create or replace function public.merge_coach()
 returns integer language plpgsql security definer set search_path = public as $$
 declare
@@ -182,7 +182,6 @@ begin
     select p.id, p.created_at from public.profiles p
     where p.id <> me.id
       and regexp_replace(coalesce(p.phone, ''), '\D', '', 'g') = regexp_replace(coalesce(me.phone, ''), '\D', '', 'g')
-      and lower(btrim(coalesce(p.name, ''))) = lower(btrim(coalesce(me.name, '')))
   loop
     insert into public.favorites (user_id, player_id)
       select me.id, f.player_id from public.favorites f where f.user_id = o.id
