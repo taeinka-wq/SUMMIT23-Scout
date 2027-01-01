@@ -38,6 +38,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <script src="config.js?v=6"></script>
 </head>
 <body>
+<div id="docsRoot" class="droot" hidden></div>
 <div class="wrap">
 
 <style>
@@ -260,6 +261,18 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .f{display:flex;flex-direction:column;gap:4px;min-width:0}
 .f.wide{grid-column:1/-1}
+.droot{max-width:860px;margin:0 auto;padding:20px 16px 60px}.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;border-bottom:2px solid var(--ink);margin-bottom:18px}
+.dintro h1{font:700 26px var(--display);margin:0 0 8px}.dmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.dbar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.dbar i{display:block;height:100%;background:#1f6f4a}
+.dnote{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:10px;padding:12px 14px;margin:14px 0}.dnote p{margin:6px 0 0;white-space:pre-line;line-height:1.55}
+.dlist{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}.ditem{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}.ditem.ok{border-color:#1f6f4a}
+.dih{display:flex;gap:12px;align-items:flex-start}.dnum{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font:700 14px var(--display)}.ditem.ok .dnum{background:#1f6f4a;color:#fff}
+.dih h3{margin:2px 0 4px;font:700 17px var(--display)}.dih p{margin:0;color:var(--muted);line-height:1.55;font-size:14px}.dreq{background:var(--ink);color:var(--surface)}
+.dib{margin:12px 0 0 42px}.dib textarea,.dform input{width:100%;box-sizing:border-box}.dfiles{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.dfiles li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14px}.dfiles small{color:var(--muted)}
+.dup{display:inline-block;cursor:pointer}.dup.dis{opacity:.6;pointer-events:none}.dna{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;color:var(--muted)}
+.dform{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.dform label{display:grid;gap:4px}.dform span{font-size:12px;font-weight:700;color:var(--muted)}.dform input{height:42px}
+.dfoot{margin-top:24px;color:var(--muted);font-size:14px;text-align:center}.aitem{padding:8px 0;border-bottom:1px solid var(--line)}.aitem:last-of-type{border-bottom:0}.apre{white-space:pre-wrap;word-break:break-word;font:13px/1.5 var(--body);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0 0;max-height:260px;overflow:auto}
+@media(max-width:520px){.dib{margin-left:0}}
+@media print{.noprint,.dup,#toast{display:none!important}.droot{max-width:none;padding:0}.ditem{break-inside:avoid;border-color:#999}body{background:#fff}.dib textarea{border:1px solid #999;min-height:60px}}
 .wcats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--ink)}.wcats button{border:1px solid var(--ink);border-radius:10px;background:var(--surface);padding:10px 18px;font:700 16px var(--display);cursor:pointer}.wcats button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .wstaff{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:14px}.wstaff button{text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;cursor:pointer;display:grid;gap:2px}.wstaff button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.wstaff b{font:700 16px var(--display)}.wstaff span{font-size:13px;color:var(--ink)}.wstaff small{font-size:12px;color:#a33}.wstaff small.on{color:#1f6f4a}
 .wtabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.wtabs button,.wchips button{border:1px solid var(--ink);border-radius:999px;background:var(--surface);padding:7px 14px;font-weight:700;cursor:pointer}.wtabs button[aria-pressed="true"],.wchips button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
@@ -467,7 +480,7 @@ const plays=(p,pos,mainOnly)=>p.main===pos||(!mainOnly&&arr(p.sub).includes(pos)
 const clsOf=p=>{if(!p)return [];const a=[];[p.term,p.term2].forEach(x=>{const m=/^(\d{4})/.exec(x||'');if(m)a.push(m[1])});return [...new Set(a)].sort()};
 const termsStr=(p,i=li)=>[p.term,p.term2].filter(Boolean).length?[...new Set([p.term,p.term2].filter(Boolean))].map(x=>termStr(x,i)).join(' / '):termStr('',i);
 /* ===== 관리자 전용: 메일 업무 (구글 시트에서 바로 읽어 옴, 데이터는 사이트에 저장하지 않음) ===== */
-const WCATS=[['mail','축구 메일 업무']];
+const WCATS=[['mail','축구 메일 업무'],['apps','원서 작업']];
 const W={cat:'mail',tok:'',exp:0,busy:false,err:'',ready:false,sub:'status',schools:[],other:[],conv:{},lists:[],f:{div:'',st:'',cat:'',q:'',acct:''},track:[],cf:{div:'',q:''},open:'',more:120,showOther:false,at:''};
 const wNorm=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
 function wGis(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>ok();sc.onerror=()=>no(new Error('Google 로그인 도구를 불러오지 못했습니다.'));document.head.appendChild(sc)})}
@@ -523,8 +536,9 @@ const wSafeUrl=u=>/^https:\/\//.test(u)?u:'';
 function wRender(){
   const el=$('v-work');if(!el||el.hidden)return;
   const head=`<div class="chd"><div><h2>회사 전용</h2><p class="hint">관리자에게만 보이는 업무 공간입니다. 감독·코치 화면에는 나오지 않습니다.</p></div></div>
-<div class="wcats">${WCATS.map(([k,l])=>`<button type="button" data-w="cat" data-v="${k}" aria-pressed="${W.cat===k}">${l}</button>`).join('')}</div>
+<div class="wcats">${WCATS.map(([k,l])=>`<button type="button" data-w="cat" data-v="${k}" aria-pressed="${W.cat===k}">${l}</button>`).join('')}</div>${W.cat==='apps'?'<!--apps-->':''}
 <div class="chd" style="margin-bottom:10px"><div><h3 style="margin:0;font:700 18px var(--display)">축구 메일 업무</h3><p class="hint" style="margin:2px 0 0">“학교 리스트업 작업” 시트에서 바로 읽어 옵니다. 내용은 사이트에 저장되지 않습니다.${W.at?' · 불러온 시각 '+esc(W.at):''}</p></div>${W.ready?`<button class="btn ghost" type="button" data-w="reload"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'새로 고침'}</button>`:''}</div>`;
+  if(W.cat==='apps'){el.innerHTML=head.split('<!--apps-->')[0]+aHtml();return}
   if(!W.ready){
     const cfg=!!(CFG.GOOGLE_CLIENT_ID&&CFG.SHEET_ID);
     el.innerHTML=head+`<div class="panel" style="padding:22px">${cfg?`<p style="margin-top:0"><b>회사 Google 계정으로 연결</b>하면 답장 현황과 코치 명단을 불러옵니다. 시트를 볼 수 있는 계정(@summit-23.com)만 열립니다.</p><button class="btn" type="button" data-w="connect"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'Google 계정으로 연결'}</button>`:`<p style="margin:0"><b>아직 Google 연결 설정 전입니다.</b> 설정이 끝나면 이 자리에 연결 버튼이 나타납니다.</p>`}${W.err?`<p class="err" style="margin-bottom:0">${esc(W.err)}</p>`:''}</div>`;
@@ -569,7 +583,7 @@ ${R.length>W.more?`<p style="text-align:center"><button class="btn ghost" type="
 }
 function wInit(){
   const el=$('v-work');if(!el||el.dataset.on)return;el.dataset.on='1';
-  el.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;e.stopPropagation();const a=b.dataset.w,v=b.dataset.v||'';
+  el.addEventListener('click',e=>{const ab=e.target.closest('[data-a]');if(ab){e.stopPropagation();return aClick(ab)}const b=e.target.closest('[data-w]');if(!b)return;e.stopPropagation();const a=b.dataset.w,v=b.dataset.v||'';
     if(a==='connect'||a==='reload')return wLoad(true);
     if(a==='cat'){W.cat=v}else if(a==='sub'){W.sub=v;W.more=120}else if(a==='fdiv'){W.f.div=v;W.more=120}else if(a==='facct'){W.f.acct=v;W.more=120}else if(a==='open')W.open=W.open===v?'':v;else if(a==='more')W.more+=200;else if(a==='other'){W.showOther=!W.showOther;W.f.div=''}
     else if(a==='copy'){const l=W.lists.find(x=>x.name===W.cf.div)||W.lists[0],qq=wNorm(W.cf.q);const m=[...new Set((l?l.rows:[]).filter(r=>!qq||wNorm(r.school+' '+r.people.map(p=>p.name+' '+p.email).join(' ')).includes(qq)).flatMap(r=>r.people.map(p=>p.email)).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))];navigator.clipboard.writeText(m.join(', ')).then(()=>toast('이메일 '+m.length+'개를 복사했습니다.'),()=>toast('복사하지 못했습니다.'));return}
@@ -577,6 +591,140 @@ function wInit(){
   const inp=e=>{const x=e.target;if(x.dataset.wi){W.f[x.dataset.wi]=x.value;W.more=120}else if(x.dataset.wc){W.cf[x.dataset.wc]=x.value;W.more=120}else return;e.stopPropagation();
     if(x.tagName==='INPUT'){clearTimeout(inp.t);inp.t=setTimeout(()=>{const pos=x.selectionStart,key=x.dataset.wi?'[data-wi="q"]':'[data-wc="q"]';wRender();const n=el.querySelector(key);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)}else wRender()};
   el.addEventListener('input',inp);el.addEventListener('change',e=>{if(e.target.tagName==='SELECT')inp(e)});
+}
+
+/* ===== 원서 서류: 학부모용 개인 링크(?docs=) + 회사 전용 관리 ===== */
+const docsId=(()=>{const h=/(?:^#|&)docs=([a-z0-9]{16,40})(?:&|$)/.exec(location.hash||''),q=/^[a-z0-9]{16,40}$/.exec(new URLSearchParams(location.search).get('docs')||'');return h?h[1]:q?q[0]:''})();
+const DTYPE={boarding:'보딩스쿨',juco:'2년제 대학',four:'4년제 대학'};
+// req: o 필수 · t 학교에 따라(△) · x 해당 없음   kind: file | form | text | links | info
+const DITEMS=[
+ {k:'passport',t:'여권 사본',req:{boarding:'o',juco:'o',four:'o'},kind:'file',d:'학생 여권의 사진이 있는 면을 스캔하거나 밝은 곳에서 찍어 올려 주세요. 유효기간이 넉넉히 남아 있는지 확인해 주세요.'},
+ {k:'transcript',t:'성적표 (영문 / 국문)',req:{boarding:'o',juco:'o',four:'o'},kind:'file',d:'학교에서 발급한 성적증명서입니다. 영문본을 우선 준비하시고, 영문 발급이 어려우면 국문본을 올려 주세요.'},
+ {k:'grad',t:'졸업 증명서 (영문 / 국문)',req:{boarding:'o',juco:'o',four:'o'},kind:'file',d:'이미 졸업한 경우 졸업증명서를 올려 주세요. 재학 중이면 재학증명서로 대신합니다.'},
+ {k:'gradexp',t:'졸업 예정 증명서 (영문 / 국문)',req:{boarding:'x',juco:'o',four:'o'},kind:'file',spring:true,d:'봄 학기에 바로 입학을 희망하는 경우에만 필요합니다.'},
+ {k:'english',t:'영어 공인 점수 (Duolingo, TOEFL, IELTS 등)',req:{boarding:'o',juco:'o',four:'o'},kind:'file',d:'성적표 화면 캡처나 PDF를 올려 주세요. 아직 시험 전이면 응시 예정일을 메모에 적어 주세요.'},
+ {k:'sat',t:'SAT / ACT',req:{boarding:'t',juco:'x',four:'t'},kind:'file',d:'학교에 따라 필요 여부가 다릅니다. 점수가 있으면 올려 주시고, 없으면 비워 두셔도 됩니다.'},
+ {k:'bank',t:'은행 잔고 증명서 (영문)',req:{boarding:'o',juco:'o',four:'o'},kind:'file',d:'은행에서 영문으로 발급받은 잔고증명서입니다. 필요한 금액과 발급 시점은 학교마다 달라 따로 안내드립니다.'},
+ {k:'personal',t:'학생 및 학부모님 인적 사항',req:{boarding:'o',juco:'o',four:'o'},kind:'form',d:'여권에 적힌 그대로 영문으로 적어 주세요.'},
+ {k:'essayS',t:'학생 에세이',req:{boarding:'o',juco:'o',four:'o'},kind:'text',d:'SAO로 지원하지 않는 학교는 학교마다 문항이 다릅니다. 문항은 확인되는 대로 전달드리니, 받으신 뒤 작성해 주세요. 짧은 문답이 아니라 문항마다 최소 200~300자 이상으로 적어 주셔야 합니다.'},
+ {k:'essayP',t:'학부모 에세이',req:{boarding:'o',juco:'x',four:'x'},kind:'text',d:'SAO 기준으로 학부모님이 직접 작성하는 에세이입니다. 한두 줄 답변이 아니라 문항마다 최소 200~300자 이상으로 자세히 적어 주세요.'},
+ {k:'rec',t:'교사 추천서',req:{boarding:'o',juco:'x',four:'t'},kind:'file',d:'저희가 질문 리스트(원문과 해석본)와 진행 방법 안내문을 보내 드립니다. 학부모님께서 담당 선생님께 전달하며 부탁해 주세요. 영어 작성이 어려우시면 선생님이 동의하시는 경우 한국어 답변으로 받아 두셔도 됩니다.'},
+ {k:'interview',t:'학교 어드미션 인터뷰',req:{boarding:'o',juco:'x',four:'x'},kind:'info',d:'학교 입학처와 화상 또는 대면으로 진행하는 인터뷰입니다. 일정이 잡히면 따로 안내드리고 준비를 도와드립니다.'},
+ {k:'video',t:'영상 클립',req:{boarding:'o',juco:'o',four:'o'},kind:'links',d:'하이라이트와 경기 영상의 링크(유튜브 등)를 적어 주세요. 파일이 너무 크면 올라가지 않으니 링크로 부탁드립니다.'},
+ {k:'ncaa',t:'NCAA Eligibility Center 등록',req:{boarding:'x',juco:'x',four:'o'},kind:'info',idField:true,d:'NCAA 소속 4년제 대학에서 뛰려면 Eligibility Center 등록이 필요합니다. 등록 방법은 따로 안내드리며, 이미 등록하셨다면 NCAA ID를 적어 주세요.'}
+];
+const DPERS=[['sName','학생 영문 이름 (여권과 동일)'],['sDob','학생 생년월일'],['sPhone','학생 휴대폰 번호'],['sEmail','학생 이메일'],['addr','영문 주소'],['p1Name','학부모 1 영문 이름'],['p1Phone','학부모 1 휴대폰 번호'],['p1Email','학부모 1 이메일'],['p1Job','학부모 1 직업'],['p2Name','학부모 2 영문 이름'],['p2Phone','학부모 2 휴대폰 번호'],['p2Email','학부모 2 이메일'],['p2Job','학부모 2 직업']];
+const D_MAX=20*1024*1024,D_EXT=['pdf','jpg','jpeg','png','heic','webp','doc','docx','hwp','hwpx','xls','xlsx'];
+const dItems=c=>DITEMS.filter(i=>{const r=i.req[c.type]||'x';if(i.spring)return r!=='x'&&!!c.spring;return r!=='x'});
+const dDone=(i,a)=>{a=a||{};if(i.kind==='file')return ((a.files||{})[i.k]||[]).length>0||!!(a.na||{})[i.k];if(i.kind==='form')return ['sName','sDob','addr','p1Name','p1Phone'].every(k=>String((a.personal||{})[k]||'').trim());if(i.kind==='text')return String((a.text||{})[i.k]||'').trim().length>=200||((a.files||{})[i.k]||[]).length>0;if(i.kind==='links')return String((a.text||{})[i.k]||'').trim().length>0;return !!(a.ack||{})[i.k]};
+const dProg=(c,a)=>{const it=dItems(c),need=it.filter(i=>i.req[c.type]==='o');return {n:need.filter(i=>dDone(i,a)).length,m:need.length}};
+const dLinkify=t=>esc(t).replace(/https:\/\/[^\s<]+/g,u=>`<a class="link" href="${u}" target="_blank" rel="noopener">${u}</a>`);
+const D={c:null,a:{},state:'loading',busy:'',msg:''};
+async function dSave(patch){const r=await sb.rpc('app_save',{p_id:docsId,p_patch:patch});if(r.error)throw new Error(r.error.message);Object.assign(D.a,patch)}
+async function docsStart(){
+  document.querySelector('.wrap').hidden=true;const root=$('docsRoot');root.hidden=false;document.title='SUMMIT 23 · 원서 준비 서류';[['referrer','no-referrer'],['robots','noindex,nofollow,noarchive']].forEach(([n,c])=>{const m=document.createElement('meta');m.name=n;m.content=c;document.head.appendChild(m)});
+  root.addEventListener('click',dClick);root.addEventListener('change',dChange);
+  if(!sb){D.state='none';return dRender()}
+  const r=await sb.rpc('app_get',{p_id:docsId});
+  if(r.error||!r.data){D.state='none'}else{D.c=r.data.data||{};D.a=r.data.answers||{};D.state='ok'}
+  dRender();
+}
+function dRender(){
+  const root=$('docsRoot'),hd=`<header class="dhead"><div class="brand"><img class="mk d" src="mark-dark.png" alt=""><img class="mk l" src="mark-light.png" alt=""><img class="wd d" src="word-dark.png" alt="SUMMIT 23"><img class="wd l" src="word-light.png" alt="SUMMIT 23"></div><button class="btn ghost noprint" type="button" data-d="print">인쇄 / PDF로 저장</button></header>`;
+  if(D.state==='loading'){root.innerHTML=hd+'<div class="panel empty">불러오는 중입니다…</div>';return}
+  if(D.state==='none'){root.innerHTML=hd+`<div class="panel" style="padding:22px"><b>이 링크는 더 이상 사용할 수 없습니다.</b><p class="hint" style="margin-bottom:0">주소가 정확한지 확인해 주세요. 계속 안 되면 SUMMIT 23(${esc(MAIL)})으로 연락 주세요.</p></div>`;return}
+  const c=D.c,a=D.a,it=dItems(c),pg=dProg(c,a);
+  root.innerHTML=hd+`<section class="dintro"><h1>${esc(c.student||'')} 학생 원서 준비 서류</h1>
+<p class="dmeta"><span class="lg">${esc(DTYPE[c.type]||'')}</span>${c.schools?` <span>지원 학교: ${esc(c.schools)}</span>`:''}${c.spring?' <span class="lg">봄 학기 입학 희망</span>':''}</p>
+<div class="dbar"><i style="width:${pg.m?Math.round(pg.n/pg.m*100):0}%"></i></div><p class="hint" style="margin:6px 0 0">필수 ${pg.m}개 중 ${pg.n}개 준비 완료 · 올리신 내용은 자동으로 저장됩니다. 한 번에 다 하지 않으셔도 되고, 이 링크로 다시 들어와 이어서 하실 수 있습니다.</p>
+${c.note?`<div class="dnote"><b>SUMMIT 23 안내</b><p>${dLinkify(c.note)}</p></div>`:''}${c.extra?`<div class="dnote"><b>학교별 추가 준비 사항</b><p>${dLinkify(c.extra)}</p></div>`:''}
+<p class="hint">이 링크는 ${esc(c.student||'학생')} 가정 전용입니다. 여권·잔고증명 등 개인 서류가 올라가므로 다른 분께 전달하지 말아 주세요.</p>${D.msg?`<p class="err">${esc(D.msg)}</p>`:''}</section>
+<ol class="dlist">${it.map((i,n)=>{const r=i.req[c.type],done=dDone(i,a),fl=(a.files||{})[i.k]||[],busy=D.busy===i.k;
+    let body='';
+    if(i.kind==='file'||i.kind==='text'){
+      if(i.kind==='text'){const v=String((a.text||{})[i.k]||'');body+=`<textarea data-dt="${i.k}" rows="6" placeholder="문항을 받으신 뒤 여기에 적거나, 아래에 파일로 올려 주세요.">${esc(v)}</textarea><div class="hint dcount" data-dc="${i.k}">${v.trim().length}자${v.trim().length&&v.trim().length<200?' · 200자 이상으로 적어 주세요':''}</div>`}
+      body+=`<ul class="dfiles">${fl.map((f,x)=>`<li><span>📎 ${esc(f.name)} <small>${Math.max(1,Math.round((f.size||0)/1024))}KB</small></span><span class="noprint"><button class="link" type="button" data-d="view" data-k="${i.k}" data-x="${x}">내려받기</button> <button class="link" type="button" data-d="rm" data-k="${i.k}" data-x="${x}" style="color:var(--bad)">삭제</button></span></li>`).join('')}</ul>
+<label class="btn ghost dup noprint${busy?' dis':''}">${busy?'올리는 중…':fl.length?'파일 더 올리기':'파일 올리기'}<input type="file" multiple data-df="${i.k}" accept=".pdf,.jpg,.jpeg,.png,.heic,.webp,.doc,.docx,.hwp,.hwpx,.xls,.xlsx" hidden${busy?' disabled':''}></label>
+${i.kind==='file'&&r!=='o'?`<label class="dna noprint"><input type="checkbox" data-dna="${i.k}" ${(a.na||{})[i.k]?'checked':''}> 해당 없음 / 준비하지 않음</label>`:''}`;
+    }else if(i.kind==='form'){const p=a.personal||{};body=`<div class="dform">${DPERS.map(([k,l])=>`<label><span>${l}</span><input type="${k==='sDob'?'date':'text'}" data-dp="${k}" value="${esc(p[k]||'')}"></label>`).join('')}</div>`}
+    else if(i.kind==='links'){body=`<textarea data-dt="${i.k}" rows="3" placeholder="https://youtu.be/…  (한 줄에 하나씩)">${esc((a.text||{})[i.k]||'')}</textarea>`}
+    else{body=`${i.idField?`<label class="dform" style="display:block"><span>NCAA ID (등록하셨다면)</span><input type="text" data-dt="${i.k}" value="${esc((a.text||{})[i.k]||'')}"></label>`:''}<label class="dna"><input type="checkbox" data-dack="${i.k}" ${(a.ack||{})[i.k]?'checked':''}> 내용을 확인했습니다</label>`}
+    return `<li class="ditem${done?' ok':''}"><div class="dih"><span class="dnum">${done?'✓':n+1}</span><div><h3>${esc(i.t)} <span class="lg ${r==='o'?'dreq':''}">${r==='o'?'필수':'학교에 따라'}</span></h3><p>${esc(i.d)}</p></div></div><div class="dib">${body}</div></li>`}).join('')}</ol>
+<footer class="dfoot"><p>문의: WhatsApp ${esc(WA_TXT)} · ${esc(MAIL)}</p></footer>`;
+}
+const dSafeName=n=>{const e=(String(n).split('.').pop()||'').toLowerCase();return D_EXT.includes(e)?e:''};
+async function dUpload(k,files){
+  D.msg='';const list=[...files];if(!list.length)return;
+  for(const f of list){if(!dSafeName(f.name)){D.msg=`“${f.name}”: 올릴 수 없는 파일 형식입니다. PDF, 사진(JPG·PNG), 한글·워드 파일로 올려 주세요.`;return dRender()}if(f.size>D_MAX){D.msg=`“${f.name}”: 파일이 너무 큽니다(20MB 이하). 영상은 링크로 보내 주세요.`;return dRender()}}
+  if(((D.a.files||{})[k]||[]).length+list.length>10){D.msg='한 항목에는 파일을 10개까지만 올릴 수 있습니다. 필요 없는 파일을 지운 뒤 다시 올려 주세요.';return dRender()}
+  D.busy=k;dRender();
+  try{const cur=((D.a.files||{})[k]||[]).slice();
+    for(const f of list){const path=`${docsId}/${k}/${Date.now().toString(36)}${Math.random().toString(36).slice(2,8)}.${dSafeName(f.name)}`;
+      const up=await sb.storage.from('apps').upload(path,f,{upsert:false,contentType:f.type||undefined});if(up.error)throw new Error(up.error.message);
+      cur.push({path,name:f.name.slice(0,120),size:f.size,at:new Date().toISOString()})}
+    await dSave({files:{...(D.a.files||{}),[k]:cur}});
+  }catch(e){D.msg='파일을 올리지 못했습니다. 잠시 뒤 다시 시도해 주세요. ('+String(e.message||e)+')'}
+  D.busy='';dRender();
+}
+async function dClick(e){
+  const b=e.target.closest('[data-d]');if(!b)return;const a=b.dataset.d,k=b.dataset.k,x=Number(b.dataset.x);
+  if(a==='print')return window.print();
+  const fl=((D.a.files||{})[k]||[]),f=fl[x];if(!f)return;
+  if(a==='view'){const r=await sb.storage.from('apps').createSignedUrl(f.path,60,{download:f.name||true});if(r.data&&r.data.signedUrl)window.open(r.data.signedUrl,'_blank','noopener');else{D.msg='파일을 열지 못했습니다.';dRender()}}
+  else if(a==='rm'){if(!confirm(`“${f.name}” 파일을 삭제할까요?`))return;try{await sb.storage.from('apps').remove([f.path]);await dSave({files:{...(D.a.files||{}),[k]:fl.filter((_,i)=>i!==x)}})}catch(err){D.msg='삭제하지 못했습니다.'}dRender()}
+}
+function dChange(e){
+  const x=e.target;
+  if(x.dataset.df){const k=x.dataset.df,fs=x.files;dUpload(k,fs);return}
+  const fail=()=>{D.msg='저장하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';dRender()};
+  if(x.dataset.dp)return dSave({personal:{...(D.a.personal||{}),[x.dataset.dp]:x.value.trim().slice(0,300)}}).then(dRender,fail);
+  if(x.dataset.dt)return dSave({text:{...(D.a.text||{}),[x.dataset.dt]:x.value.slice(0,20000)}}).then(dRender,fail);
+  if(x.dataset.dna)return dSave({na:{...(D.a.na||{}),[x.dataset.dna]:x.checked}}).then(dRender,fail);
+  if(x.dataset.dack)return dSave({ack:{...(D.a.ack||{}),[x.dataset.dack]:x.checked}}).then(dRender,fail);
+}
+document.addEventListener('input',e=>{const x=e.target;if(x&&x.dataset&&x.dataset.dt&&x.tagName==='TEXTAREA'){const c=document.querySelector(`[data-dc="${x.dataset.dt}"]`);if(c){const n=x.value.trim().length;c.textContent=n+'자'+(n&&n<200?' · 200자 이상으로 적어 주세요':'')}}});
+
+/* ----- 회사 전용 · 원서 작업 (관리자) ----- */
+const A={list:null,err:'',form:null,open:'',busy:false};
+const aLink=id=>location.origin+location.pathname+'#docs='+id;
+async function aLoad(){A.err='';const r=await sb.from('app_cases').select('*').order('created_at',{ascending:false});if(r.error){A.err=/app_cases|does not exist|schema cache/i.test(r.error.message)?'아직 원서 작업용 설정(SQL)이 실행되지 않았습니다.':r.error.message;A.list=[]}else A.list=r.data||[];wRender()}
+function aHtml(){
+  if(A.list===null){aLoad();return '<div class="panel empty">불러오는 중…</div>'}
+  const f=A.form,form=f?`<div class="panel" style="padding:16px;margin-bottom:14px"><h3 style="margin:0 0 10px;font:700 17px var(--display)">${f.id?'학생 정보 수정':'새 학생 추가'}</h3><div class="grid">
+<div class="f"><label>학생 이름</label><input type="text" data-af="student" value="${esc(f.student||'')}"></div>
+<div class="f"><label>학교 유형</label><select data-af="type">${Object.keys(DTYPE).map(k=>`<option value="${k}" ${f.type===k?'selected':''}>${DTYPE[k]}</option>`).join('')}</select></div>
+<div class="f"><label>봄 학기 바로 입학 희망</label><select data-af="spring"><option value="">아니오</option><option value="1" ${f.spring?'selected':''}>예 (졸업 예정 증명서 필요)</option></select></div>
+<div class="f wide"><label>지원 학교 (여러 곳이면 쉼표로)</label><input type="text" data-af="schools" value="${esc(f.schools||'')}"></div>
+<div class="f wide"><label>학부모 연락처 (내부 참고용, 학부모 화면에는 안 보임)</label><input type="text" data-af="contact" value="${esc(f.contact||'')}"></div>
+<div class="f wide"><label>학부모에게 보여 줄 안내 (추천서 질문 리스트 링크, 에세이 문항 등)</label><textarea rows="3" data-af="note">${esc(f.note||'')}</textarea></div>
+<div class="f wide"><label>학교별 추가 준비 사항 (그 학교만 요구하는 서류, 마감일 등)</label><textarea rows="3" data-af="extra">${esc(f.extra||'')}</textarea></div></div>
+<p style="margin:12px 0 0;display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-a="cancel">취소</button><button class="btn" type="button" data-a="save"${A.busy?' disabled':''}>저장</button></p></div>`:'';
+  const rows=(A.list||[]).map(c=>{const d=c.data||{},a=c.answers||{},pg=dProg(d,a),op=A.open===c.id,it=dItems(d);
+    return `<div class="wsch"><div class="wsh"><div><b>${esc(d.student||'–')}</b> <span class="lg">${esc(DTYPE[d.type]||'')}</span>${d.spring?' <span class="lg">봄 학기</span>':''}${c.closed?' <span class="lg dn">마감</span>':''} <span class="lg ${pg.m&&pg.n===pg.m?'wst-a':''}">필수 ${pg.n}/${pg.m}</span></div><div class="acts"><button class="link" type="button" data-a="copy" data-v="${c.id}">링크 복사</button><button class="link" type="button" data-a="open" data-v="${c.id}">${op?'접기':'서류 보기'}</button><button class="link" type="button" data-a="edit" data-v="${c.id}">수정</button></div></div>
+<div class="hint">${esc([d.schools,d.contact,'만든 날 '+String(c.created_at||'').slice(0,10),c.updated_at?'최근 제출 '+String(c.updated_at).slice(0,16).replace('T',' '):''].filter(Boolean).join(' · '))}</div>
+${op?`<div class="wdet">${it.map(i=>{const fl=(a.files||{})[i.k]||[],done=dDone(i,a),tx=String((a.text||{})[i.k]||'');
+      return `<div class="aitem"><b>${done?'✓':'○'} ${esc(i.t)}</b> <span class="hint">${i.req[d.type]==='o'?'필수':'학교에 따라'}${(a.na||{})[i.k]?' · 해당 없음으로 표시':''}${(a.ack||{})[i.k]?' · 확인함':''}</span>${fl.map((f,x)=>`<div>📎 <button class="link" type="button" data-a="dl" data-v="${c.id}" data-k="${i.k}" data-x="${x}">${esc(f.name)}</button> <span class="hint">${String(f.at||'').slice(0,10)}</span></div>`).join('')}${i.kind==='form'&&a.personal?`<dl class="facts">${DPERS.filter(([k])=>a.personal[k]).map(([k,l])=>`<dt>${l}</dt><dd>${esc(a.personal[k])}</dd>`).join('')}</dl>`:''}${tx?`<pre class="apre">${esc(tx)}</pre>`:''}</div>`}).join('')}
+<p style="margin:12px 0 0;display:flex;gap:14px;flex-wrap:wrap"><button class="link" type="button" data-a="close" data-v="${c.id}">${c.closed?'링크 다시 열기':'링크 마감하기 (더 못 올리게)'}</button><button class="link" type="button" data-a="del" data-v="${c.id}" style="color:var(--bad)">학생과 올린 파일 모두 삭제</button></p></div>`:''}</div>`}).join('');
+  return `<div class="chd" style="margin-bottom:10px"><div><h3 style="margin:0;font:700 18px var(--display)">원서 작업</h3><p class="hint" style="margin:2px 0 0">학생마다 전용 링크를 만들어 학부모님께 보내면, 학교 유형에 맞는 준비 서류 목록이 보이고 그 안에서 바로 서류를 올립니다.</p></div>${f?'':'<button class="btn" type="button" data-a="new">+ 학생 추가</button>'}</div>${A.err?`<p class="err">${esc(A.err)}</p>`:''}${form}<div class="panel" style="padding:4px 14px">${rows||'<p class="hint" style="padding:14px 0">아직 추가한 학생이 없습니다.</p>'}</div>`;
+}
+async function aClick(b){
+  const a=b.dataset.a,v=b.dataset.v||'',c=(A.list||[]).find(x=>x.id===v);
+  if(a==='new'){A.form={type:'juco'}}else if(a==='cancel'){A.form=null}
+  else if(a==='edit'&&c){A.form={id:c.id,...c.data,spring:c.data.spring?'1':''}}
+  else if(a==='open'){A.open=A.open===v?'':v}
+  else if(a==='copy'){return navigator.clipboard.writeText(aLink(v)).then(()=>toast('링크를 복사했습니다.'),()=>prompt('아래 주소를 복사하세요',aLink(v)))}
+  else if(a==='save'){const f=A.form;document.querySelectorAll('#v-work [data-af]').forEach(x=>f[x.dataset.af]=x.value.trim());
+    if(!f.student){A.err='학생 이름을 적어 주세요.';return wRender()}
+    const data={student:f.student,type:DTYPE[f.type]?f.type:'juco',spring:!!f.spring,schools:f.schools||'',contact:f.contact||'',note:f.note||'',extra:f.extra||''};A.busy=true;
+    const id=f.id||Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');
+    const r=f.id?await sb.from('app_cases').update({data}).eq('id',f.id):await sb.from('app_cases').insert({id,data});A.busy=false;
+    if(r.error){A.err=r.error.message;return wRender()}A.form=null;A.err='';return aLoad()}
+  else if(a==='dl'&&c){const f=(((c.answers||{}).files||{})[b.dataset.k]||[])[Number(b.dataset.x)];if(!f)return;if(!String(f.path||'').startsWith(c.id+'/')){toast('이 파일은 열 수 없습니다.');return}const r=await sb.storage.from('apps').createSignedUrl(f.path,60,{download:f.name||true});if(r.data&&r.data.signedUrl)window.open(r.data.signedUrl,'_blank','noopener');else toast('파일을 열지 못했습니다.');return}
+  else if(a==='close'&&c){const r=await sb.from('app_cases').update({closed:!c.closed}).eq('id',c.id);if(r.error)A.err=r.error.message;return aLoad()}
+  else if(a==='del'&&c){if(!confirm(`${c.data.student||''} 학생의 기록과 올린 파일을 모두 삭제합니다. 되돌릴 수 없습니다. 계속할까요?`))return;
+    const paths=Object.values((c.answers||{}).files||{}).flat().map(f=>f&&f.path).filter(p=>p&&String(p).startsWith(c.id+'/'));if(paths.length){const rm=await sb.storage.from('apps').remove(paths);if(rm.error){A.err='파일을 지우지 못해 삭제를 멈췄습니다: '+rm.error.message;return wRender()}}
+    const r=await sb.from('app_cases').delete().eq('id',c.id);if(r.error)A.err=r.error.message;A.open='';return aLoad()}
+  wRender();
 }
 
 const GKEY='summit23-guide-v1';
@@ -1131,7 +1279,9 @@ $('dlg').addEventListener('close',()=>{s.dlg=null;s.form=null;s.send=null;s.deta
   let lg='';try{lg=localStorage.getItem(LKEY)}catch(e){}
   const hadLang=LANGS.includes(lg);
   if(!LANGS.includes(lg))lg='en'; // 처음 들어오면 영어. 방문자가 직접 고른 언어만 기억한다
-  li=LANGS.indexOf(lg);gate='coach';render();
+  li=LANGS.indexOf(lg);
+  if(docsId)return docsStart();
+  gate='coach';render();
   if(!sb)return;
   loadPort().then(render);
   const {data}=await sb.auth.getSession();
