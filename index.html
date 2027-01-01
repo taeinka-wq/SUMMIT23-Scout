@@ -203,6 +203,7 @@ body.gate .nav{visibility:hidden}
 @media(max-width:640px){.fcd{min-height:64px}.fce small{display:none}}
 .ft tr.fwv td{color:var(--muted)}.ft tr.fwv td:nth-child(n+2):nth-child(-n+5),.ft tr.fwv td.fnote,.ft tr.fwv td b{text-decoration:line-through;text-decoration-thickness:1.5px}.ft tr.fwv .lg{text-decoration:none;display:inline-block}
 .fgp i{display:flex}.fgp i u.w{background:#dc2626}.fgp .fwa{font-style:normal;color:#dc2626;font-weight:700;margin-left:6px}
+.pmt.rost{min-width:1080px}.rost td{vertical-align:top}.rost td:nth-child(2),.rost td:nth-child(3),.rost td:nth-child(6){white-space:nowrap}.rbar{display:block;width:110px;height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:5px}.rbar u{display:block;height:100%;background:var(--ink)}
 .fmon{padding:16px;margin-bottom:14px}.fmh{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}.fmh h4{margin:0;font:700 20px var(--display)}
 .fbar{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:104px;padding-bottom:2px;border-bottom:1px solid var(--line,#e5e7eb);margin-bottom:12px}
 .fb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0}.fb em{font:700 13px var(--display);font-style:normal}.fb i{display:block;width:70%;max-width:34px;border-radius:5px 5px 0 0;background:var(--ink)}.fb i.z{background:var(--line)}.fb span{font-size:11px;color:var(--muted);white-space:nowrap}
@@ -631,16 +632,18 @@ function wRender(){
   if(W.cat==='sns'){el.innerHTML=head.split('<!--apps-->')[0]+sHtml();return}
   if(W.cat==='fin'){el.innerHTML=head.split('<!--apps-->')[0]+fHtml();return}
   if(W.cat==='daily'){const keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.yn;el.innerHTML=head.split('<!--apps-->')[0]+yHtml();if(keep){const n=el.querySelector(`[data-yn="${keep}"]`);if(n)n.focus()}return}
-  const memoTabs=`<div class="wtabs"><button type="button" data-w="sub" data-v="status" aria-pressed="${W.sub!=='memo'}">메일 업무</button><button type="button" data-w="sub" data-v="memo" aria-pressed="${W.sub==='memo'}">메모 캘린더</button></div>`,memoBody=()=>P.rows===null?(pLoad(),'<div class="panel empty">불러오는 중…</div>'):(P.err?`<p class="err">${esc(P.err)}</p>`:'')+pForm()+pCal(pmOf('roster').slice().sort((a,b)=>((a.data.ord||1e9)-(b.data.ord||1e9))||String(a.created_at).localeCompare(String(b.created_at))));
+  const memoTabs=`<div class="wtabs"><button type="button" data-w="sub" data-v="status" aria-pressed="${W.sub!=='memo'&&W.sub!=='ros'}">메일 업무</button><button type="button" data-w="sub" data-v="memo" aria-pressed="${W.sub==='memo'}">메모 캘린더</button><button type="button" data-w="sub" data-v="ros" aria-pressed="${W.sub==='ros'}">대학 로스터</button></div>`,memoBody=()=>P.rows===null?(pLoad(),'<div class="panel empty">불러오는 중…</div>'):(P.err?`<p class="err">${esc(P.err)}</p>`:'')+pForm()+pCal(pmOf('roster').slice().sort((a,b)=>((a.data.ord||1e9)-(b.data.ord||1e9))||String(a.created_at).localeCompare(String(b.created_at))));
   if(!W.ready&&W.sub==='memo'){el.innerHTML=head+memoTabs+memoBody();return}
+  if(!W.ready&&W.sub==='ros'){el.innerHTML=head+memoTabs+rosHtml();return}
   if(!W.ready){
     const cfg=!!(CFG.GOOGLE_CLIENT_ID&&CFG.SHEET_ID);
     el.innerHTML=head+memoTabs+`<div class="panel" style="padding:22px">${cfg?`<p style="margin-top:0"><b>회사 Google 계정으로 연결</b>하면 답장 현황과 코치 명단을 불러옵니다. 시트를 볼 수 있는 계정(@summit-23.com)만 열립니다.</p><button class="btn" type="button" data-w="connect"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'Google 계정으로 연결'}</button>`:`<p style="margin:0"><b>아직 Google 연결 설정 전입니다.</b> 설정이 끝나면 이 자리에 연결 버튼이 나타납니다.</p>`}${W.err?`<p class="err" style="margin-bottom:0">${esc(W.err)}</p>`:''}</div>`;
     return;
   }
-  const tabs=`<div class="wtabs">${[['status','답장 현황'],['coaches','코치 명단'],['send','메일 보내기'],['memo','메모 캘린더']].map(([k,l])=>`<button type="button" data-w="sub" data-v="${k}" aria-pressed="${W.sub===k}">${l}</button>`).join('')}</div>`;
+  const tabs=`<div class="wtabs">${[['status','답장 현황'],['coaches','코치 명단'],['send','메일 보내기'],['memo','메모 캘린더'],['ros','대학 로스터']].map(([k,l])=>`<button type="button" data-w="sub" data-v="${k}" aria-pressed="${W.sub===k}">${l}</button>`).join('')}</div>`;
   let body='';
   if(W.sub==='memo'){body=memoBody()}
+  else if(W.sub==='ros'){body=rosHtml()}
   else if(W.sub==='status'){
     const S0=W.showOther?W.schools.concat(W.other.map(x=>({...x,div:'목록 외'}))):W.schools,f=W.f,qq=wNorm(f.q);
     const accts=[...new Set([...Object.keys(CFG.STAFF||{}).map(wNorm),...W.track.map(x=>x.acct),...S0.flatMap(x=>wAccts(x.acct))])];
@@ -680,7 +683,7 @@ function wInit(){
   const el=$('v-work');if(!el||el.dataset.on)return;el.dataset.on='1';
   el.addEventListener('click',e=>{wKeep();const ab=e.target.closest('[data-a]');if(ab){e.stopPropagation();return aClick(ab)}const pb=e.target.closest('[data-p]');if(pb){e.stopPropagation();return pClick(pb)}const cb=e.target.closest('[data-c]');if(cb){e.stopPropagation();return cClick(cb)}const sb2=e.target.closest('[data-s]');if(sb2){e.stopPropagation();return sClick(sb2)}const yb=e.target.closest('[data-y]');if(yb){e.stopPropagation();return yClick(yb)}const fb=e.target.closest('[data-f]');if(fb){e.stopPropagation();return fClick(fb)}const gb=e.target.closest('[data-g]');if(gb){e.stopPropagation();return gClick(gb)}const b=e.target.closest('[data-w]');if(!b)return;e.stopPropagation();const a=b.dataset.w,v=b.dataset.v||'';
     if(a==='connect')return wBoth(true);if(a==='reload')return wLoad(true);
-    if(a==='cat'){W.cat=v}else if(a==='sub'){W.sub=v;W.more=120}else if(a==='fdiv'){W.f.div=v;W.more=120}else if(a==='facct'){W.f.acct=v;W.more=120}else if(a==='open')W.open=W.open===v?'':v;else if(a==='more')W.more+=200;else if(a==='other'){W.showOther=!W.showOther;W.f.div=''}
+    if(a==='cat'){W.cat=v}else if(a==='sub'){W.sub=v;W.more=120}else if(a==='rsort'){W.rs=v}else if(a==='rdiv'){W.rd=v}else if(a==='rasia'){W.ra=!W.ra}else if(a==='fdiv'){W.f.div=v;W.more=120}else if(a==='facct'){W.f.acct=v;W.more=120}else if(a==='open')W.open=W.open===v?'':v;else if(a==='more')W.more+=200;else if(a==='other'){W.showOther=!W.showOther;W.f.div=''}
     else if(a==='copy'){const l=W.lists.find(x=>x.name===W.cf.div)||W.lists[0],qq=wNorm(W.cf.q);const m=[...new Set((l?l.rows:[]).filter(r=>!qq||wNorm(r.school+' '+r.people.map(p=>p.name+' '+p.email).join(' ')).includes(qq)).flatMap(r=>r.people.map(p=>p.email)).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))];navigator.clipboard.writeText(m.join(', ')).then(()=>toast('이메일 '+m.length+'개를 복사했습니다.'),()=>toast('복사하지 못했습니다.'));return}
     wRender()});
   const inp=e=>{const x=e.target;if(x.dataset.fi){F[x.dataset.fi]=x.value}else if(x.dataset.si){S.f[x.dataset.si]=x.value}else if(x.dataset.ci){C.f[x.dataset.ci]=x.value;C.more=60}else if(x.dataset.pi){P.f[x.dataset.pi]=x.value}else if(x.dataset.wi){W.f[x.dataset.wi]=x.value;W.more=120}else if(x.dataset.wc){W.cf[x.dataset.wc]=x.value;W.more=120}else return;e.stopPropagation();
@@ -928,6 +931,27 @@ async function pClick(b){
     P.form=null;toast(bad?'삭제했지만 연동된 줄은 지우지 못했습니다: '+bad:twin.length?`삭제했습니다. ${isR?'Class of 카드':'통합 명단'}도 함께 삭제했습니다.`:'삭제했습니다.');return pLoad()}
   wRender();
 }
+
+/* ----- 회사 전용 · 대학 로스터 (각 학교 공식 로스터에서 모은 집계. 선수 이름은 담지 않는다) ----- */
+const RS={data:null,err:'',busy:false};
+const R_CN={US:'미국',England:'잉글랜드',Spain:'스페인',Germany:'독일',France:'프랑스',Brazil:'브라질',Canada:'캐나다',Ghana:'가나',Denmark:'덴마크',Norway:'노르웨이',Sweden:'스웨덴',Italy:'이탈리아',Portugal:'포르투갈',Japan:'일본',South_Korea:'한국',Hong_Kong:'홍콩',China:'중국',Australia:'호주',Argentina:'아르헨티나',Netherlands:'네덜란드',Austria:'오스트리아',Belgium:'벨기에',Ireland:'아일랜드',Mexico:'멕시코',Israel:'이스라엘',New_Zealand:'뉴질랜드',Uganda:'우간다',Jamaica:'자메이카',Ukraine:'우크라이나',Poland:'폴란드',Switzerland:'스위스',Costa_Rica:'코스타리카',Czechia:'체코',Iceland:'아이슬란드'};
+const R_ASIA=['Japan','South_Korea','Hong_Kong','China','Taiwan','Thailand','Vietnam','Philippines','Singapore','Malaysia','Indonesia','India'];
+const rCn=c=>R_CN[c]||String(c).replace(/_/g,' ');
+async function rosLoad(){if(RS.busy)return;RS.busy=true;try{const r=await fetch('rosters.json?v='+pmDate(new Date()),{cache:'no-cache'});if(!r.ok)throw new Error('로스터 자료를 불러오지 못했습니다 ('+r.status+')');const j=await r.json();RS.data={updated:j.updated||'',teams:(j.teams||[]).map(t=>{const P=String(t.t||'').split(/\s+/).filter(x=>/^[GDMF]:[1-5]:[A-Za-z_]+$/.test(x)).map(x=>x.split(':')),f=P.filter(p=>p[2]!=='US'),gr=P.filter(p=>p[1]>='4'),cnt=(L,i)=>{const m={};L.forEach(p=>{m[p[i]]=(m[p[i]]||0)+1});return m};
+      return {s:String(t.s||''),d:String(t.d||''),g:t.g==='W'?'W':'M',y:String(t.y||''),u:wSafeUrl(t.u||''),n:P.length,f:f.length,pct:P.length?Math.round(f.length/P.length*100):0,fc:cnt(f,1),ct:Object.entries(cnt(f,2)).sort((a,b)=>b[1]-a[1]),gr:gr.length,gp:cnt(gr,0),asia:f.filter(p=>R_ASIA.includes(p[2])),kr:f.filter(p=>p[2]==='South_Korea').length}})}}catch(e){RS.err=e.message;RS.data={updated:'',teams:[]}}RS.busy=false;wRender()}
+function rosHtml(){if(!RS.data){rosLoad();return '<div class="panel empty">불러오는 중…</div>'}
+  const all=RS.data.teams,q=wNorm(W.f.q||''),dv=W.rd||'',so=W.rs||'pct',divs=[...new Set(all.map(t=>t.d+(t.g==='W'?' 여자':' 남자')))].sort(),key=t=>t.d+(t.g==='W'?' 여자':' 남자');
+  let L=all.filter(t=>(!dv||key(t)===dv)&&(!W.ra||t.asia.length)&&(!q||wNorm(t.s+' '+t.ct.map(c=>c[0]+' '+rCn(c[0])).join(' ')).includes(q)));
+  L=L.slice().sort(so==='pct'?(a,b)=>b.pct-a.pct||b.f-a.f:so==='low'?(a,b)=>a.pct-b.pct||a.f-b.f:so==='grad'?(a,b)=>b.gr-a.gr:so==='asia'?(a,b)=>b.asia.length-a.asia.length||b.pct-a.pct:(a,b)=>a.s.localeCompare(b.s));
+  const tn=L.reduce((a,t)=>a+t.n,0),tf=L.reduce((a,t)=>a+t.f,0),ta=L.reduce((a,t)=>a+t.asia.length,0),tk=L.reduce((a,t)=>a+t.kr,0),cy={};L.forEach(t=>Object.entries(t.fc).forEach(([k,v])=>{cy[k]=(cy[k]||0)+v}));
+  const cls=m=>['1','2','3','4','5'].filter(k=>m[k]).map(k=>`${k==='5'?'5학년+':k+'학년'} ${m[k]}`).join(' · '),pos=m=>[['G','GK'],['D','DF'],['M','MF'],['F','FW']].filter(([k])=>m[k]).map(([k,l])=>`${l} ${m[k]}`).join(' · ');
+  const pill=(a,v,l,on)=>`<button type="button" data-w="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
+  return `${RS.err?`<p class="err">${esc(RS.err)}</p>`:''}<div class="wkpi"><div class="wk"><b>${L.length}</b><span>학교 (전체 ${all.length}곳 수집)</span></div><div class="wk"><b>${tn.toLocaleString('ko-KR')}</b><span>선수</span></div><div class="wk"><b>${tf.toLocaleString('ko-KR')} <small style="font-size:15px">${tn?Math.round(tf/tn*1000)/10:0}%</small></b><span>외국 출신</span></div><div class="wk"><b>${ta}</b><span>아시아 출신 (한국 ${tk}명)</span></div></div>
+  <p class="hint" style="margin:-2px 0 10px">외국 출신 학년 분포: ${cls(cy)||'–'}</p>
+  <div class="pmfil"><input type="search" data-wi="q" placeholder="학교 · 나라 검색 (예: Marshall, 일본, Spain)" value="${esc(W.f.q||'')}"><div class="wtabs" style="margin:0">${pill('rdiv','','전체',!dv)}${divs.map(d=>pill('rdiv',d,d,dv===d)).join('')}</div></div>
+  <div class="pmfil"><span class="hint">정렬</span><div class="wtabs" style="margin:0">${pill('rsort','pct','외국 비율 높은 순',so==='pct')}${pill('rsort','low','외국 비율 낮은 순',so==='low')}${pill('rsort','grad','졸업 예정 많은 순',so==='grad')}${pill('rsort','asia','아시아 출신 많은 순',so==='asia')}${pill('rsort','name','학교 이름 순',so==='name')}</div><label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-w="rasia" ${W.ra?'checked':''}> 아시아 출신 있는 학교만</label></div>
+  <div class="panel pmwrap"><table class="pmt fmt rost"><thead><tr><th>학교</th><th>인원</th><th>외국 출신</th><th>외국 출신 학년</th><th>출신국</th><th>졸업 예정 (4·5학년)</th><th>아시아</th></tr></thead><tbody>${L.map(t=>`<tr><td>${t.u?`<a class="link" href="${esc(t.u)}" target="_blank" rel="noopener noreferrer" style="padding-left:0;font-size:15px"><b>${esc(t.s)}</b> ↗</a>`:`<b>${esc(t.s)}</b>`}<div class="hint">${esc(key(t))} · ${esc(t.y)} 시즌</div></td><td>${t.n}</td><td><b>${t.f}명 · ${t.pct}%</b><i class="rbar"><u style="width:${t.pct}%"></u></i></td><td>${cls(t.fc)||'<span class="hint">–</span>'}</td><td>${t.ct.slice(0,5).map(c=>`${esc(rCn(c[0]))} ${c[1]}`).join(', ')||'<span class="hint">–</span>'}${t.ct.length>5?` <span class="hint">외 ${t.ct.length-5}개국</span>`:''}</td><td><b>${t.gr}명</b><div class="hint">${pos(t.gp)}</div></td><td>${t.asia.length?Object.entries(t.asia.reduce((m,p)=>(m[p[2]]=(m[p[2]]||0)+1,m),{})).map(([c,n])=>`<span class="lg ${c==='South_Korea'?'fs-ok':''}">${esc(rCn(c))} ${n}</span>`).join(' '):'<span class="hint">–</span>'}</td></tr>`).join('')||'<tr><td colspan="7" class="hint" style="padding:18px">조건에 맞는 학교가 없습니다.</td></tr>'}</tbody></table></div>
+  <p class="hint">각 학교 공식 사이트의 로스터 페이지에서 모았습니다${RS.data.updated?` (수집일 ${esc(RS.data.updated)})`:''}. “외국 출신”은 로스터에 적힌 출신 도시가 미국 밖인 선수이고 국적과 다를 수 있습니다. 학교 이름을 누르면 공식 로스터가 열려 선수 이름을 볼 수 있습니다. 선수 이름은 이 화면에 저장하지 않습니다.</p>`}
 
 /* ----- 회사 전용 · Drive 폴더 자동화 (회사 Google Apps Script 웹 앱을 부른다. 주소와 비밀 키는 관리자 전용 표에 보관) ----- */
 const G_CFG='cfg0000000000drive',G={scan:null,years:[],busy:'',msg:'',err:'',yr:{}};
