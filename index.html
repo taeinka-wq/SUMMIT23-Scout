@@ -871,6 +871,7 @@ async function pClick(b){
 
 /* ----- 회사 전용 · Social Media Calendar (관리자) ----- */
 const S_CAT=['포스터','축구/국내','축구/글로벌','골프','야구/국내','완료'],S_PROG=['제작 전','진행 중','제작 완료','업로드 완료'],S_TYPE=['그래픽','카드뉴스','릴스','스토리','사진','영상','하이라이트'],S_PLAT=['IG: Summit23','IG: Summit23_Global','YouTube','IG TRIAL REELS','Naver Blog','LinkedIn','Threads','Player','NCAA Korea'];
+const S_WHO={'축구/국내':'가태인','축구/글로벌':'배규상','골프':'정성룡','야구/국내':'정성룡'};
 const S={sub:'cal',ym:pmDate(new Date()).slice(0,7),sel:pmDate(new Date()),f:{who:'',plat:'',q:''},form:null,busy:false,done:false};
 const sCls=c=>'sc-'+Math.max(0,S_CAT.indexOf(c)+1),sPg=p=>p==='업로드 완료'?'✓ ':p==='제작 완료'?'● ':p==='진행 중'?'◐ ':'';
 const sAll=()=>pmOf('sns').filter(r=>{const d=r.data,q=wNorm(S.f.q);return(!S.f.who||d.who===S.f.who)&&(!S.f.plat||(d.plat||[]).includes(S.f.plat))&&(!q||wNorm([d.name,d.memo,d.cat].join(' ')).includes(q))});
@@ -882,7 +883,7 @@ function sForm(){const f=S.form;if(!f)return '';const chk=(list,cur,key)=>`<div 
 <div class="f"><label>업로드 날짜 (비우면 아이디어로만 보관)</label><input type="date" data-sf="date" value="${esc(f.date||'')}"></div>
 <div class="f"><label>분류</label><select data-sf="cat">${pmOpt(S_CAT,f.cat,'–')}</select></div>
 <div class="f"><label>진행도</label><select data-sf="prog">${pmOpt(S_PROG,f.prog,'–')}</select></div>
-<div class="f"><label>담당자</label><select data-sf="who">${pmOpt(C_STAFF,f.who,'–')}</select></div>
+<div class="f"><label>담당자 (비우면 분류에 맞춰 자동)</label><select data-sf="who">${pmOpt(C_STAFF,f.who,'자동')}</select></div>
 <div class="f wide"><span class="lab">콘텐츠 Type</span>${chk(S_TYPE,f.type,'type')}</div>
 <div class="f wide"><span class="lab">Platform</span>${chk(S_PLAT,f.plat,'plat')}</div>
 ${L('asset','Asset Link (작업 파일 · 폴더)')}${L('final','완성본 링크')}
@@ -914,13 +915,13 @@ function sRead(){const f=S.form;if(!f)return;document.querySelectorAll('#v-work 
 async function sClick(b){const a=b.dataset.s,v=b.dataset.v||'',r=(P.rows||[]).find(x=>x.id===v&&x.kind==='sns');
   if(a==='sub'){S.sub=v;S.form=null}else if(a==='who'){S.f.who=v}else if(a==='done'){S.done=b.checked}
   else if(a==='mon'){if(v==='0'){S.sel=pmDate(new Date());S.ym=S.sel.slice(0,7)}else{const[y,m]=S.ym.split('-').map(Number);S.ym=pmDate(new Date(y,m-1+Number(v),1)).slice(0,7)}}
-  else if(a==='day'){S.sel=v;if(!matchMedia('(max-width:640px)').matches){S.err='';S.form={date:v,cat:'',prog:'제작 전',type:[],plat:[],who:C_STAFF.includes(pmMe())?pmMe():''};wRender();return window.scrollTo({top:0,behavior:'smooth'})}}
-  else if(a==='new'){S.err='';S.form={date:v.startsWith('@')?v.slice(1):(S.sub==='cal'?S.sel:''),cat:v.startsWith('@')?'':v,prog:'제작 전',type:[],plat:[],who:C_STAFF.includes(pmMe())?pmMe():''};wRender();return window.scrollTo({top:0,behavior:'smooth'})}
+  else if(a==='day'){S.sel=v;if(!matchMedia('(max-width:640px)').matches){S.err='';S.form={date:v,cat:'',prog:'제작 전',type:[],plat:[],who:''};wRender();return window.scrollTo({top:0,behavior:'smooth'})}}
+  else if(a==='new'){S.err='';S.form={date:v.startsWith('@')?v.slice(1):(S.sub==='cal'?S.sel:''),cat:v.startsWith('@')?'':v,prog:'제작 전',type:[],plat:[],who:''};wRender();return window.scrollTo({top:0,behavior:'smooth'})}
   else if(a==='edit'&&r){S.err='';S.form={id:r.id,...r.data,type:[...(r.data.type||[])],plat:[...(r.data.plat||[])]};wRender();return window.scrollTo({top:0,behavior:'smooth'})}
   else if(a==='cancel'){S.form=null;S.err=''}
   else if(a==='save'){const f=S.form;if(!f||S.busy)return;sRead();if(!f.name){S.err='제목을 적어 주세요.';return wRender()}
     const c=(x,n)=>String(x||'').slice(0,n),old=f.id?((P.rows||[]).find(x=>x.id===f.id)||{}).data||{}:{};
-    const data={name:c(f.name,160),date:/^\d{4}-\d{2}-\d{2}$/.test(f.date||'')?f.date:'',cat:S_CAT.includes(f.cat)?f.cat:'',prog:S_PROG.includes(f.prog)?f.prog:'',type:(f.type||[]).filter(x=>S_TYPE.includes(x)),plat:(f.plat||[]).filter(x=>S_PLAT.includes(x)),who:C_STAFF.includes(f.who)?f.who:'',asset:c(f.asset,500),final:c(f.final,500),memo:c(f.memo,2000),nurl:wSafeUrl(old.nurl||'')};
+    const data={name:c(f.name,160),date:/^\d{4}-\d{2}-\d{2}$/.test(f.date||'')?f.date:'',cat:S_CAT.includes(f.cat)?f.cat:'',prog:S_PROG.includes(f.prog)?f.prog:'',type:(f.type||[]).filter(x=>S_TYPE.includes(x)),plat:(f.plat||[]).filter(x=>S_PLAT.includes(x)),who:C_STAFF.includes(f.who)?f.who:(S_WHO[f.cat]||''),asset:c(f.asset,500),final:c(f.final,500),memo:c(f.memo,2000),nurl:wSafeUrl(old.nurl||'')};
     S.busy=true;wRender();const q=f.id?await sb.from('pm_rows').update({data,updated_at:new Date().toISOString()}).eq('id',f.id):await sb.from('pm_rows').insert({id:pmId(),kind:'sns',data});S.busy=false;
     if(q.error){S.err=/kind|check/i.test(q.error.message)?'“Social Media Calendar 설정.sql”을 Supabase에서 먼저 한 번 실행해 주세요.':q.error.message;return wRender()}
     if(data.date){S.sel=data.date;if(S.sub==='cal')S.ym=data.date.slice(0,7)}S.form=null;S.err='';toast('저장했습니다.');return pLoad()}
