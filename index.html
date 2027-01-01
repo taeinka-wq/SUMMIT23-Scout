@@ -35,7 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 </head>
 <body>
 <div id="docsRoot" class="droot" hidden></div>
@@ -277,6 +277,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .aitem{padding:8px 0;border-bottom:1px solid var(--line)}.aitem:last-of-type{border-bottom:0}.apre{white-space:pre-wrap;word-break:break-word;font:13px/1.5 var(--body);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0 0;max-height:260px;overflow:auto}
 @media(max-width:520px){.dib{margin-left:0}}
 @media print{.noprint,.dup,#toast{display:none!important}.droot{max-width:none;padding:0}.ditem{break-inside:avoid;border-color:#999}body{background:#fff}.dib textarea{border:1px solid #999;min-height:60px}}
+.nbadge{display:inline-block;min-width:20px;padding:1px 6px;margin-left:6px;border-radius:999px;background:#d92d20;color:#fff;font:700 12px/18px var(--body);text-align:center;vertical-align:middle;letter-spacing:0}
+.lg.cst-n{background:#d92d20;color:#fff}.lg.cst-w{background:var(--talk-soft);color:var(--talk)}.lg.cst-c{background:var(--ink);color:var(--surface)}.wk.cal{border-color:#d92d20}.wk.cal b{color:#d92d20}.cnote{margin-top:4px;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pmbar{margin:0 0 10px}.pmnadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.pmnadd input,.pmnadd select{height:44px;border:1px solid var(--ink);border-radius:10px;padding:0 12px;background:var(--surface);color:inherit;font:inherit;min-width:0}.pmnadd input[type=text]{flex:1 1 240px}.pmn{margin:8px 0 0;line-height:1.5}
 .pmcalh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.pmcalh b{font:700 20px var(--display);min-width:120px;text-align:center}.pmcalh .btn{padding:6px 14px}
 .pmcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.pmwd{text-align:center;font-size:13px;font-weight:700;padding:4px 0;color:var(--muted)}
@@ -498,7 +500,7 @@ const plays=(p,pos,mainOnly)=>p.main===pos||(!mainOnly&&arr(p.sub).includes(pos)
 const clsOf=p=>{if(!p)return [];const a=[];[p.term,p.term2].forEach(x=>{const m=/^(\d{4})/.exec(x||'');if(m)a.push(m[1])});return [...new Set(a)].sort()};
 const termsStr=(p,i=li)=>[p.term,p.term2].filter(Boolean).length?[...new Set([p.term,p.term2].filter(Boolean))].map(x=>termStr(x,i)).join(' / '):termStr('',i);
 /* ===== 관리자 전용: 메일 업무 (구글 시트에서 바로 읽어 옴, 데이터는 사이트에 저장하지 않음) ===== */
-const WCATS=[['mail','축구 메일 업무'],['apps','원서 작업'],['pm','Player Management']];
+const WCATS=[['mail','축구 메일 업무'],['apps','원서 작업'],['pm','Player Management'],['consult','상담 신청']];
 const W={cat:'mail',tok:'',exp:0,busy:false,err:'',ready:false,sub:'status',schools:[],other:[],conv:{},lists:[],f:{div:'',st:'',cat:'',q:'',acct:''},track:[],cf:{div:'',q:''},open:'',more:120,showOther:false,at:''};
 const wNorm=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
 function wGis(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>ok();sc.onerror=()=>no(new Error('Google 로그인 도구를 불러오지 못했습니다.'));document.head.appendChild(sc)})}
@@ -512,8 +514,8 @@ async function wToken(interactive){
     tc.requestAccessToken({prompt:interactive?'':'none'});
   });
 }
-async function wGet(path){
-  const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+CFG.SHEET_ID+path,{headers:{Authorization:'Bearer '+W.tok}});
+async function wGet(path,sid){
+  const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+(sid||CFG.SHEET_ID)+path,{headers:{Authorization:'Bearer '+W.tok}});
   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(r.status===403?'이 Google 계정에는 시트를 볼 권한이 없습니다. ('+m+')':r.status===404?'시트를 찾을 수 없습니다.':'시트를 읽지 못했습니다 ('+r.status+'). '+m)}
   return r.json();
 }
@@ -543,7 +545,7 @@ async function wLoad(interactive){
     W.schools=all.filter(r=>r.div);W.other=all.filter(r=>!r.div);
     W.track=wRows(by['추적 계정']||[]).map(r=>({acct:wNorm(r['계정']),on:r['자동 추적']||'',last:r['마지막 확인']||'',err:r['마지막 오류']||''})).filter(x=>x.acct);
     W.conv={};wRows(by['응답 현황']).forEach(r=>{const k=wNorm(r['학교/팀']);if(!k)return;(W.conv[k]=W.conv[k]||[]).push({coach:r['코치']||'',email:r['이메일']||'',st:r['상태']||'',cat:r['답장 분류']||'',log:r['대화 기록']||'',gmail:r['Gmail에서 열기']||'',last:r['코치 마지막 답장']||'',acct:wAccts(r['발송 계정'])})});
-    W.ready=true;W.at=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+    W.ready=true;W.at=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});if(CFG.CONSULT_SHEET_ID&&!C.busy)setTimeout(()=>cLoad(false),0);
   }catch(e){W.err=String(e&&e.message||e)}
   W.busy=false;wRender();
 }
@@ -554,10 +556,11 @@ const wSafeUrl=u=>/^https:\/\//.test(u)?u:'';
 function wRender(){
   const el=$('v-work');if(!el||el.hidden)return;
   const head=`<div class="chd"><div><h2>회사 전용</h2><p class="hint">관리자에게만 보이는 업무 공간입니다. 감독·코치 화면에는 나오지 않습니다.</p></div></div>
-<div class="wcats">${WCATS.map(([k,l])=>`<button type="button" data-w="cat" data-v="${k}" aria-pressed="${W.cat===k}">${l}</button>`).join('')}</div>${W.cat!=='mail'?'<!--apps-->':''}
+<div class="wcats">${WCATS.map(([k,l])=>`<button type="button" data-w="cat" data-v="${k}" aria-pressed="${W.cat===k}">${l}${k==='consult'&&cNew()?`<span class="nbadge">${cNew()}</span>`:''}</button>`).join('')}</div>${W.cat!=='mail'?'<!--apps-->':''}
 <div class="chd" style="margin-bottom:10px"><div><h3 style="margin:0;font:700 18px var(--display)">축구 메일 업무</h3><p class="hint" style="margin:2px 0 0">“학교 리스트업 작업” 시트에서 바로 읽어 옵니다. 내용은 사이트에 저장되지 않습니다.${W.at?' · 불러온 시각 '+esc(W.at):''}</p></div>${W.ready?`<button class="btn ghost" type="button" data-w="reload"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'새로 고침'}</button>`:''}</div>`;
   if(W.cat==='apps'){el.innerHTML=head.split('<!--apps-->')[0]+aHtml();return}
   if(W.cat==='pm'){el.innerHTML=head.split('<!--apps-->')[0]+pHtml();return}
+  if(W.cat==='consult'){el.innerHTML=head.split('<!--apps-->')[0]+cHtml();return}
   if(!W.ready){
     const cfg=!!(CFG.GOOGLE_CLIENT_ID&&CFG.SHEET_ID);
     el.innerHTML=head+`<div class="panel" style="padding:22px">${cfg?`<p style="margin-top:0"><b>회사 Google 계정으로 연결</b>하면 답장 현황과 코치 명단을 불러옵니다. 시트를 볼 수 있는 계정(@summit-23.com)만 열립니다.</p><button class="btn" type="button" data-w="connect"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'Google 계정으로 연결'}</button>`:`<p style="margin:0"><b>아직 Google 연결 설정 전입니다.</b> 설정이 끝나면 이 자리에 연결 버튼이 나타납니다.</p>`}${W.err?`<p class="err" style="margin-bottom:0">${esc(W.err)}</p>`:''}</div>`;
@@ -602,16 +605,65 @@ ${R.length>W.more?`<p style="text-align:center"><button class="btn ghost" type="
 }
 function wInit(){
   const el=$('v-work');if(!el||el.dataset.on)return;el.dataset.on='1';
-  el.addEventListener('click',e=>{const ab=e.target.closest('[data-a]');if(ab){e.stopPropagation();return aClick(ab)}const pb=e.target.closest('[data-p]');if(pb){e.stopPropagation();return pClick(pb)}const b=e.target.closest('[data-w]');if(!b)return;e.stopPropagation();const a=b.dataset.w,v=b.dataset.v||'';
+  el.addEventListener('click',e=>{const ab=e.target.closest('[data-a]');if(ab){e.stopPropagation();return aClick(ab)}const pb=e.target.closest('[data-p]');if(pb){e.stopPropagation();return pClick(pb)}const cb=e.target.closest('[data-c]');if(cb){e.stopPropagation();return cClick(cb)}const b=e.target.closest('[data-w]');if(!b)return;e.stopPropagation();const a=b.dataset.w,v=b.dataset.v||'';
     if(a==='connect'||a==='reload')return wLoad(true);
     if(a==='cat'){W.cat=v}else if(a==='sub'){W.sub=v;W.more=120}else if(a==='fdiv'){W.f.div=v;W.more=120}else if(a==='facct'){W.f.acct=v;W.more=120}else if(a==='open')W.open=W.open===v?'':v;else if(a==='more')W.more+=200;else if(a==='other'){W.showOther=!W.showOther;W.f.div=''}
     else if(a==='copy'){const l=W.lists.find(x=>x.name===W.cf.div)||W.lists[0],qq=wNorm(W.cf.q);const m=[...new Set((l?l.rows:[]).filter(r=>!qq||wNorm(r.school+' '+r.people.map(p=>p.name+' '+p.email).join(' ')).includes(qq)).flatMap(r=>r.people.map(p=>p.email)).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))];navigator.clipboard.writeText(m.join(', ')).then(()=>toast('이메일 '+m.length+'개를 복사했습니다.'),()=>toast('복사하지 못했습니다.'));return}
     wRender()});
-  const inp=e=>{const x=e.target;if(x.dataset.pi){P.f[x.dataset.pi]=x.value}else if(x.dataset.wi){W.f[x.dataset.wi]=x.value;W.more=120}else if(x.dataset.wc){W.cf[x.dataset.wc]=x.value;W.more=120}else return;e.stopPropagation();
-    if(x.tagName==='INPUT'){clearTimeout(inp.t);inp.t=setTimeout(()=>{const pos=x.selectionStart,key=x.dataset.pi?'[data-pi="q"]':x.dataset.wi?'[data-wi="q"]':'[data-wc="q"]';wRender();const n=el.querySelector(key);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)}else wRender()};
+  const inp=e=>{const x=e.target;if(x.dataset.ci){C.f[x.dataset.ci]=x.value;C.more=60}else if(x.dataset.pi){P.f[x.dataset.pi]=x.value}else if(x.dataset.wi){W.f[x.dataset.wi]=x.value;W.more=120}else if(x.dataset.wc){W.cf[x.dataset.wc]=x.value;W.more=120}else return;e.stopPropagation();
+    if(x.tagName==='INPUT'){clearTimeout(inp.t);inp.t=setTimeout(()=>{const pos=x.selectionStart,key=x.dataset.ci?'[data-ci="q"]':x.dataset.pi?'[data-pi="q"]':x.dataset.wi?'[data-wi="q"]':'[data-wc="q"]';wRender();const n=el.querySelector(key);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)}else wRender()};
   pDnd(el);
   el.addEventListener('input',inp);el.addEventListener('change',e=>{const x=e.target;if(A.form&&x.dataset&&(x.dataset.af==='type'||x.dataset.af==='spring')){aRead();A.form.items=null;return wRender()}if(x.tagName==='SELECT')inp(e)});
 }
+
+/* ----- 회사 전용 · 상담 신청 (구글 설문 응답 시트에서 바로 읽어 옴, 사이트에 저장하지 않음) ----- */
+const C_STAFF=['홍현승','가태인','정성룡','배규상'],C_SKIP=['신규민'],C_ST=['미배정','상담 전','상담 완료','계약'];
+const C={ready:false,busy:false,err:'',rows:[],f:{who:'',st:'',q:''},open:'',more:60,at:''};
+const cTs=x=>{const m=/(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*(오전|오후)?\s*(\d{1,2})?:?(\d{2})?/.exec(String(x||''));if(!m)return 0;let h=Number(m[5]||0);if(m[4]==='오후'&&h<12)h+=12;if(m[4]==='오전'&&h===12)h=0;return new Date(Number(m[1]),Number(m[2])-1,Number(m[3]),h,Number(m[6]||0)).getTime()};
+const cPhone=x=>{const t=String(x||'').trim();return /^1\d{9}$/.test(t)?'0'+t:t};
+const cShort=x=>String(x||'').split(/\s+-\s+/)[0].trim();
+function cNew(){if(C.ready)return C.rows.filter(r=>r.st==='미배정').length;try{return Number(JSON.parse(localStorage.getItem('summit23-consult-new')||'{}').n)||0}catch(e){return 0}}
+function cBadge(){const a=document.querySelector('.nav [data-tab="work"]');if(!a)return;let b=a.querySelector('.nbadge');const n=isAdmin?cNew():0;if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='nbadge';a.appendChild(b)}b.textContent=n;b.title='담당자가 아직 정해지지 않은 상담 신청 '+n+'건'}
+async function cLoad(interactive){
+  if(C.busy||!CFG.CONSULT_SHEET_ID)return;C.busy=true;C.err='';wRender();
+  try{
+    if(!CFG.GOOGLE_CLIENT_ID)throw new Error('아직 Google 연결 설정이 되어 있지 않습니다.');
+    await wToken(interactive);const sid=CFG.CONSULT_SHEET_ID;
+    const meta=await wGet('?fields=sheets.properties(title)',sid),titles=meta.sheets.map(x=>x.properties.title);
+    if(!titles.includes('Database'))throw new Error('시트에서 “Database” 탭을 찾지 못했습니다.');
+    const tabs=['Database',...C_STAFF.filter(x=>titles.includes(x))];
+    const bg=await wGet('/values:batchGet?'+tabs.map(x=>'ranges='+encodeURIComponent("'"+x.replace(/'/g,"''")+"'")).join('&')+'&majorDimension=ROWS',sid);
+    const by={};bg.valueRanges.forEach((v,i)=>by[tabs[i]]=v.values||[]);
+    const note={},manual=[];tabs.slice(1).forEach(t=>(by[t]||[]).slice(1).forEach(r=>{const g=i=>String(r[i]==null?'':r[i]).trim(),o={staff:t,id:g(0),name:g(1),age:g(2),team:g(3),pos:g(4),when:g(5),level:g(6),notes:g(7),contract:/^true$/i.test(g(8)),cdate:g(10)};if(!o.name&&!o.id)return;if(o.id)note[o.id]=o;else manual.push(o)}));
+    const seen={};
+    const rows=wRows(by.Database).filter(r=>(r['이름']||'').trim()).map(r=>{const id=(r['학생 ID']||'').trim(),n=note[id]||null;if(n)seen[id]=1;const staff=(r['담당자']||'').trim()||(n?n.staff:'');
+      return {id,date:r['신청일']||'',ts:cTs(r['신청일']),name:r['이름']||'',staff,who:r['작성자']||'',dob:r['생년월일']||'',nat:r['국적']||'',hw:r['키 / 몸무게']||'',foot:r['주발']||'',level:r['선수 레벨']||'',team:r['팀']||'',pos:r['포지션']||'',video:r['영상']||'',phone:cPhone(r['연락처']),email:r['이메일']||'',topic:r['희망 상담 분야']||'',when:r['희망 유학 시기']||'',study:r['학업']||'',eng:r['영어 수준']||'',test:r['공인 영어 시험']||'',via:r['SUMMIT23 경로']||'',goal:r['5년 이내 축구 관련 목표']||'',contact:r['희망 연락 수단']||'',lang:r['상담 선호 언어']||'',q:r['궁금한 점']||'',notes:n?n.notes:'',cdate:n?n.cdate:'',st:!staff?'미배정':n&&n.contract?'계약':n&&n.notes?'상담 완료':'상담 전'}});
+    Object.values(note).filter(n=>!seen[n.id]).forEach(n=>manual.push(n));
+    manual.forEach(n=>rows.push({id:n.id,date:'',ts:0,name:n.name,staff:n.staff,team:n.team,pos:n.pos,when:n.when,level:n.level,age:n.age,notes:n.notes,cdate:n.cdate,manual:true,st:n.contract?'계약':n.notes?'상담 완료':'상담 전'}));
+    C.rows=rows.filter(r=>!C_SKIP.includes(r.staff)).sort((a,b)=>b.ts-a.ts);C.ready=true;C.at=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+    try{localStorage.setItem('summit23-consult-new',JSON.stringify({n:cNew(),at:Date.now()}))}catch(e){}
+  }catch(e){C.err=e.message||String(e)}
+  C.busy=false;cBadge();wRender();
+}
+setInterval(()=>{if(isAdmin&&C.ready&&W.tok&&Date.now()<W.exp-60000&&!document.hidden)cLoad(false)},300000);
+function cHtml(){
+  const url='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(CFG.CONSULT_SHEET_ID||'')+'/edit';
+  const head=`<div class="chd" style="margin-bottom:10px"><div><h3 style="margin:0;font:700 18px var(--display)">상담 신청</h3><p class="hint" style="margin:2px 0 0">“상담 신청서(응답)” 시트에서 바로 읽어 옵니다. 내용은 사이트에 저장되지 않습니다.${C.at?' · 불러온 시각 '+esc(C.at):''}</p></div>${C.ready?`<div style="display:flex;gap:8px;align-items:center"><a class="link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">시트 열기 ↗</a><button class="btn ghost" type="button" data-c="reload"${C.busy?' disabled':''}>${C.busy?'불러오는 중…':'새로 고침'}</button></div>`:''}</div>`;
+  if(!C.ready)return head+`<div class="panel" style="padding:22px">${CFG.CONSULT_SHEET_ID&&CFG.GOOGLE_CLIENT_ID?`<p style="margin-top:0"><b>회사 Google 계정으로 연결</b>하면 상담 신청 목록을 불러옵니다. 시트를 볼 수 있는 계정(@summit-23.com)만 열립니다.</p><button class="btn" type="button" data-c="reload"${C.busy?' disabled':''}>${C.busy?'불러오는 중…':'Google 계정으로 연결'}</button>`:'<p style="margin:0"><b>아직 상담 시트 설정 전입니다.</b></p>'}${C.err?`<p class="err" style="margin-bottom:0">${esc(C.err)}</p>`:''}</div>`;
+  const all=C.rows,cnt=f=>all.filter(f).length,done=cnt(r=>r.st==='상담 완료'||r.st==='계약'),con=cnt(r=>r.st==='계약'),nw=cnt(r=>r.st==='미배정');
+  const q=wNorm(C.f.q),list=all.filter(r=>(!C.f.who||(C.f.who==='-'?r.st==='미배정':r.staff===C.f.who))&&(!C.f.st||r.st===C.f.st)&&(!q||wNorm([r.name,r.team,r.pos,r.when,r.topic,r.notes,r.q,r.phone,r.email].join(' ')).includes(q)));
+  const stc={'미배정':'cst-n','상담 전':'cst-w','상담 완료':'','계약':'cst-c'};
+  const F=[['작성자','who'],['생년월일','dob'],['나이(만)','age'],['국적','nat'],['키 / 몸무게','hw'],['주발','foot'],['선수 레벨','level'],['연락처','phone'],['이메일','email'],['희망 연락 수단','contact'],['상담 선호 언어','lang'],['희망 상담 분야','topic'],['희망 유학 시기','when'],['학업 병행','study'],['영어 수준','eng'],['공인 영어 시험','test'],['알게 된 경로','via'],['5년 내 목표','goal']];
+  return head+(C.err?`<p class="err">${esc(C.err)}</p>`:'')+`<div class="wkpi"><div class="wk"><b>${all.length}</b><span>전체</span></div><div class="wk${nw?' cal':''}"><b>${nw}</b><span>담당자 미배정 (새 신청)</span></div><div class="wk"><b>${cnt(r=>r.st==='상담 전')}</b><span>상담 전</span></div><div class="wk"><b>${cnt(r=>r.st==='상담 완료')}</b><span>상담 완료</span></div><div class="wk"><b>${con}</b><span>계약${done?' · 전환율 '+Math.round(con/done*100)+'%':''}</span></div></div>
+<div class="wchips"><button type="button" data-c="who" data-v="" aria-pressed="${!C.f.who}">전체 <small>${all.length}</small></button><button type="button" data-c="who" data-v="-" aria-pressed="${C.f.who==='-'}">미배정 <small>${nw}</small></button>${C_STAFF.map(x=>`<button type="button" data-c="who" data-v="${x}" aria-pressed="${C.f.who===x}">${x} <small>${cnt(r=>r.staff===x)}</small></button>`).join('')}</div>
+<div class="pmfil"><input type="search" data-ci="q" placeholder="이름 · 팀 · 상담 내용 검색" value="${esc(C.f.q)}"><select data-ci="st"><option value="">상태 전체</option>${C_ST.map(x=>`<option ${C.f.st===x?'selected':''}>${x}</option>`).join('')}</select><span class="hint">${list.length}건</span></div>
+<div class="panel" style="padding:4px 14px">${list.slice(0,C.more).map((r,i)=>{const k=r.id||'m'+i+r.name,op=C.open===k,v=wSafeUrl(String(r.video||'').trim().split(/\s+/)[0]);
+    return `<div class="wsch"><div class="wsh"><div><b>${esc(r.name||'–')}</b> <span class="lg ${stc[r.st]||''}">${esc(r.st)}</span>${r.staff?` <span class="lg">${esc(r.staff)}</span>`:''}${r.topic?` <span class="lg pk">${esc(r.topic.split(',').map(cShort).join(', '))}</span>`:''}${r.manual?' <span class="hint">시트에 직접 입력</span>':''}</div><div class="acts"><button class="link" type="button" data-c="open" data-v="${esc(k)}">${op?'접기':'자세히'}</button></div></div>
+<div class="hint">${esc([r.date&&'신청 '+r.date,r.team,cShort(r.pos),r.when&&'희망 '+r.when].filter(Boolean).join(' · '))}</div>${r.notes&&!op?`<div class="cnote">${esc(r.notes)}</div>`:''}
+${op?`<div class="wdet">${r.notes?`<p style="margin:0 0 10px"><b>상담 내용</b>${r.cdate?` <span class="hint">${esc(r.cdate)}</span>`:''}<br>${esc(r.notes)}</p>`:''}${r.q?`<p style="margin:0 0 10px"><b>궁금한 점</b><br>${esc(r.q)}</p>`:''}<dl class="facts">${F.filter(([,f])=>r[f]).map(([l,f])=>`<dt>${l}</dt><dd>${esc(r[f])}</dd>`).join('')}${r.video?`<dt>영상</dt><dd>${v?`<a class="link" href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(r.video)}</a>`:esc(r.video)}</dd>`:''}</dl></div>`:''}</div>`}).join('')||'<p class="hint" style="padding:14px 0">조건에 맞는 신청이 없습니다.</p>'}${list.length>C.more?`<p style="text-align:center;margin:12px 0"><button class="btn ghost" type="button" data-c="more">더 보기 (${list.length-C.more}건 남음)</button></p>`:''}</div>
+<p class="hint" style="margin-top:10px">담당자 지정과 상담 내용 입력은 지금처럼 시트에서 합니다. 시트의 “담당자” 칸이 비어 있는 신청이 빨간 숫자로 표시되고, 담당자를 적으면 사라집니다.</p>`;
+}
+function cClick(b){const a=b.dataset.c,v=b.dataset.v||'';if(a==='reload')return cLoad(true);if(a==='who'){C.f.who=v;C.more=60}else if(a==='open')C.open=C.open===v?'':v;else if(a==='more')C.more+=100;wRender()}
 
 /* ----- 회사 전용 · Player Management (관리자) ----- */
 const PM_STAFF=['홍','가','정','신','배','재계약 필요'],PM_ST=['계약','오퍼','LOI','원서','비자','완료'],PM_SEC=[['Spring','College'],['Spring','Prep'],['Fall','College'],['Fall','Prep']];
@@ -1131,7 +1183,7 @@ async function loadAdmin(){
 }
 
 /* ---------- 화면 그리기 ---------- */
-function render(){
+function render(){cBadge();
   document.documentElement.lang=LANGS[li];
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANGS[li]));

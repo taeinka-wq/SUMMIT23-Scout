@@ -27,5 +27,7 @@ window.SCOUT_CONFIG = {
   },
   GOOGLE_CLIENT_ID: "471891466520-vtgukgduoera1t9bpn50p6c14thfh0uu.apps.googleusercontent.com",
   SHEET_ID: "1WFpIx2V6cRr0s8N0R88uLnW1jRInVXBOIgz8KV1Nf_8",
+  // "상담 신청서(응답)" 시트의 ID (회사 전용 > 상담 신청)
+  CONSULT_SHEET_ID: "18cOX1jbNI_hJYw0nlMM6WygK-4TYbjPaK-4cxiq_c2Q",
   MAILER_URL: "https://script.google.com/a/macros/summit-23.com/s/AKfycbw38DQiIbKrAEU8ssNdfNDi2PRKw1pQ4kgbcd7hUW_3k0VZxEXkf0SWsF8iPel5aJVpGg/exec"
 };
