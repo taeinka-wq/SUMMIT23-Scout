@@ -601,6 +601,7 @@ async function enter(u){
     if(r.error){const {role,...rest}=me;await sb.from('profiles').upsert({...rest,last_seen:now})}
   }
   try{localStorage.removeItem(PKEY)}catch(e){}
+  if(!isAdmin){try{await sb.rpc('merge_coach')}catch(e){}}
   if(!isAdmin)sb.from('visits').insert({share_id:share||null}).then(()=>{});
   render();await loadAll();
 }
@@ -629,7 +630,7 @@ function render(){
   document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANGS[li]));
   const gated=!sb||!user||!!gate;
   document.body.classList.toggle('gate',gated);document.body.classList.toggle('admin',isAdmin&&!gated);
-  $('logout').hidden=!user;$('note').hidden=true;
+  $('logout').hidden=!user||(SIMPLE&&!isAdmin);$('note').hidden=true;
   $('gw').hidden=!gated;
   if(gated){$('v-gate').innerHTML=gateHtml();const ph=sb&&gate!=='blocked'?portHtml(false):'';$('gw').classList.toggle('has',!!ph);$('portGate').hidden=!ph;$('portGate').innerHTML=ph?`<h2>${t('portTitle')}</h2><p class="hint">${t('portSub')}</p>${ph}`:'';for(const id of['v-players','v-records','v-people','v-share','v-port'])$(id).hidden=true;return}
   const hasShare=!!shareDoc;

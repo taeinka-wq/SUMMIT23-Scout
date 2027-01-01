@@ -165,3 +165,36 @@ grant insert, update, delete on public.placements to authenticated;
 
 -- 11) 가입 구분: 감독(head) · 코치(asst) · 관리자(staff)
 alter table public.profiles add column if not exists role text;
+
+-- 12. 같은 이름 + 같은 WhatsApp 번호는 한 사람으로 합치기
+create or replace function public.merge_coach()
+returns integer language plpgsql security definer set search_path = public as $$
+declare
+  me public.profiles;
+  o record;
+  n integer := 0;
+begin
+  select * into me from public.profiles where id = auth.uid();
+  if me.id is null or regexp_replace(coalesce(me.phone, ''), '\D', '', 'g') = '' then
+    return 0;
+  end if;
+  for o in
+    select p.id, p.created_at from public.profiles p
+    where p.id <> me.id
+      and regexp_replace(coalesce(p.phone, ''), '\D', '', 'g') = regexp_replace(coalesce(me.phone, ''), '\D', '', 'g')
+      and lower(btrim(coalesce(p.name, ''))) = lower(btrim(coalesce(me.name, '')))
+  loop
+    insert into public.favorites (user_id, player_id)
+      select me.id, f.player_id from public.favorites f where f.user_id = o.id
+      on conflict do nothing;
+    delete from public.favorites where user_id = o.id;
+    update public.visits set user_id = me.id where user_id = o.id;
+    update public.profiles set created_at = least(created_at, o.created_at) where id = me.id;
+    delete from public.profiles where id = o.id;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.merge_coach() from public;
+grant execute on function public.merge_coach() to authenticated;
+
