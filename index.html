@@ -289,6 +289,12 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .snleg{display:flex;gap:5px;flex-wrap:wrap}.snleg i{font-style:normal;font-size:12px;font-weight:600;border-radius:5px;padding:2px 7px}
 .snpanel{display:none}@media (max-width:640px){.snpanel{display:block}}
 .snday{cursor:pointer;min-height:118px}.snday.over{border:2px dashed var(--ink);padding:5px}.snse{cursor:grab;font-weight:600}.snse:hover{outline:1px solid currentColor}.snboard .pmcard span{white-space:normal}.snboard .pmcard em{font-style:normal;font-weight:700}
+.dynav{flex-wrap:wrap}.dynav input[type=date]{height:40px;border:1px solid var(--ink);border-radius:10px;padding:0 10px;background:var(--surface);color:inherit;font:inherit}
+.dygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media (max-width:760px){.dygrid{grid-template-columns:1fr}}
+.dycard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}.dycard.me{border-color:var(--ink)}.dyh{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;color:#1f2937}.dyh b{font:700 17px var(--display)}.dyh span{font-size:13px;font-weight:700}
+.dyi{display:flex;align-items:flex-start;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);margin:0;font-weight:400;cursor:default}.dyi input{flex:none;width:18px;height:18px;margin:3px 0 0;cursor:pointer}.dyi span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.45}.dyi.dn span{text-decoration:line-through;color:var(--muted)}.dyi em{flex:none;font-style:normal;font-size:12px;font-weight:700;background:var(--open-soft);color:var(--open);border-radius:5px;padding:1px 7px;margin-top:2px}
+.dyx{all:unset;flex:none;cursor:pointer;color:var(--muted);font-size:20px;line-height:1;padding:0 4px;opacity:0}.dyi:hover .dyx,.dyx:focus-visible{opacity:1}@media (hover:none){.dyx{opacity:1}}
+.dyadd{display:flex;gap:8px;align-items:center;padding:8px 14px;margin-top:auto}.dyadd input{flex:1;min-width:0;height:38px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;padding:0 2px}.dyadd input:focus{outline:none;border-bottom-color:var(--ink)}
 .pmbar{margin:0 0 10px}.pmnadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.pmnadd input,.pmnadd select{height:44px;border:1px solid var(--ink);border-radius:10px;padding:0 12px;background:var(--surface);color:inherit;font:inherit;min-width:0}.pmnadd input[type=text]{flex:1 1 240px}.pmn{margin:8px 0 0;line-height:1.5}
 .pmcalh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.pmcalh b{font:700 20px var(--display);min-width:120px;text-align:center}.pmcalh .btn{padding:6px 14px}
 .pmcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.pmwd{text-align:center;font-size:13px;font-weight:700;padding:4px 0;color:var(--muted)}
@@ -510,7 +516,7 @@ const plays=(p,pos,mainOnly)=>p.main===pos||(!mainOnly&&arr(p.sub).includes(pos)
 const clsOf=p=>{if(!p)return [];const a=[];[p.term,p.term2].forEach(x=>{const m=/^(\d{4})/.exec(x||'');if(m)a.push(m[1])});return [...new Set(a)].sort()};
 const termsStr=(p,i=li)=>[p.term,p.term2].filter(Boolean).length?[...new Set([p.term,p.term2].filter(Boolean))].map(x=>termStr(x,i)).join(' / '):termStr('',i);
 /* ===== 관리자 전용: 메일 업무 (구글 시트에서 바로 읽어 옴, 데이터는 사이트에 저장하지 않음) ===== */
-const WCATS=[['pm','Player Management'],['apps','원서 작업'],['mail','축구 메일 업무'],['consult','상담 신청'],['sns','Social Media Calendar']];
+const WCATS=[['pm','Player Management'],['apps','원서 작업'],['mail','축구 메일 업무'],['consult','상담 신청'],['sns','Social Media Calendar'],['daily','Daily 업무 체크리스트']];
 const W={cat:'pm',tok:'',exp:0,busy:false,err:'',ready:false,sub:'status',schools:[],other:[],conv:{},lists:[],f:{div:'',st:'',cat:'',q:'',acct:''},track:[],cf:{div:'',q:''},open:'',more:120,showOther:false,at:''};
 const wNorm=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
 /* Google 연결 유지: 받은 열쇠(읽기 전용, 약 1시간)를 이 브라우저에 기억해 두고, 만료되면 회사 전용 화면을 누를 때 자동으로 다시 받는다. 로그아웃하면 지운다. */
@@ -583,6 +589,7 @@ function wRender(){
   if(W.cat==='pm'){el.innerHTML=head.split('<!--apps-->')[0]+pHtml();return}
   if(W.cat==='consult'){el.innerHTML=head.split('<!--apps-->')[0]+cHtml();return}
   if(W.cat==='sns'){el.innerHTML=head.split('<!--apps-->')[0]+sHtml();return}
+  if(W.cat==='daily'){const keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.yn;el.innerHTML=head.split('<!--apps-->')[0]+yHtml();if(keep){const n=el.querySelector(`[data-yn="${keep}"]`);if(n)n.focus()}return}
   if(!W.ready){
     const cfg=!!(CFG.GOOGLE_CLIENT_ID&&CFG.SHEET_ID);
     el.innerHTML=head+`<div class="panel" style="padding:22px">${cfg?`<p style="margin-top:0"><b>회사 Google 계정으로 연결</b>하면 답장 현황과 코치 명단을 불러옵니다. 시트를 볼 수 있는 계정(@summit-23.com)만 열립니다.</p><button class="btn" type="button" data-w="connect"${W.busy?' disabled':''}>${W.busy?'불러오는 중…':'Google 계정으로 연결'}</button>`:`<p style="margin:0"><b>아직 Google 연결 설정 전입니다.</b> 설정이 끝나면 이 자리에 연결 버튼이 나타납니다.</p>`}${W.err?`<p class="err" style="margin-bottom:0">${esc(W.err)}</p>`:''}</div>`;
@@ -627,7 +634,7 @@ ${R.length>W.more?`<p style="text-align:center"><button class="btn ghost" type="
 }
 function wInit(){
   const el=$('v-work');if(!el||el.dataset.on)return;el.dataset.on='1';
-  el.addEventListener('click',e=>{wKeep();const ab=e.target.closest('[data-a]');if(ab){e.stopPropagation();return aClick(ab)}const pb=e.target.closest('[data-p]');if(pb){e.stopPropagation();return pClick(pb)}const cb=e.target.closest('[data-c]');if(cb){e.stopPropagation();return cClick(cb)}const sb2=e.target.closest('[data-s]');if(sb2){e.stopPropagation();return sClick(sb2)}const b=e.target.closest('[data-w]');if(!b)return;e.stopPropagation();const a=b.dataset.w,v=b.dataset.v||'';
+  el.addEventListener('click',e=>{wKeep();const ab=e.target.closest('[data-a]');if(ab){e.stopPropagation();return aClick(ab)}const pb=e.target.closest('[data-p]');if(pb){e.stopPropagation();return pClick(pb)}const cb=e.target.closest('[data-c]');if(cb){e.stopPropagation();return cClick(cb)}const sb2=e.target.closest('[data-s]');if(sb2){e.stopPropagation();return sClick(sb2)}const yb=e.target.closest('[data-y]');if(yb){e.stopPropagation();return yClick(yb)}const b=e.target.closest('[data-w]');if(!b)return;e.stopPropagation();const a=b.dataset.w,v=b.dataset.v||'';
     if(a==='connect')return wBoth(true);if(a==='reload')return wLoad(true);
     if(a==='cat'){W.cat=v}else if(a==='sub'){W.sub=v;W.more=120}else if(a==='fdiv'){W.f.div=v;W.more=120}else if(a==='facct'){W.f.acct=v;W.more=120}else if(a==='open')W.open=W.open===v?'':v;else if(a==='more')W.more+=200;else if(a==='other'){W.showOther=!W.showOther;W.f.div=''}
     else if(a==='copy'){const l=W.lists.find(x=>x.name===W.cf.div)||W.lists[0],qq=wNorm(W.cf.q);const m=[...new Set((l?l.rows:[]).filter(r=>!qq||wNorm(r.school+' '+r.people.map(p=>p.name+' '+p.email).join(' ')).includes(qq)).flatMap(r=>r.people.map(p=>p.email)).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))];navigator.clipboard.writeText(m.join(', ')).then(()=>toast('이메일 '+m.length+'개를 복사했습니다.'),()=>toast('복사하지 못했습니다.'));return}
@@ -635,6 +642,8 @@ function wInit(){
   const inp=e=>{const x=e.target;if(x.dataset.si){S.f[x.dataset.si]=x.value}else if(x.dataset.ci){C.f[x.dataset.ci]=x.value;C.more=60}else if(x.dataset.pi){P.f[x.dataset.pi]=x.value}else if(x.dataset.wi){W.f[x.dataset.wi]=x.value;W.more=120}else if(x.dataset.wc){W.cf[x.dataset.wc]=x.value;W.more=120}else return;e.stopPropagation();
     if(x.tagName==='INPUT'){clearTimeout(inp.t);inp.t=setTimeout(()=>{const pos=x.selectionStart,key=x.dataset.si?'[data-si="q"]':x.dataset.ci?'[data-ci="q"]':x.dataset.pi?'[data-pi="q"]':x.dataset.wi?'[data-wi="q"]':'[data-wc="q"]';wRender();const n=el.querySelector(key);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)}else wRender()};
   pDnd(el);
+  el.addEventListener('keydown',e=>{const x=e.target;if(e.key==='Enter'&&!e.isComposing&&x.dataset&&x.dataset.yn){e.preventDefault();yClick({dataset:{y:'add',v:x.dataset.yn}})}});
+  el.addEventListener('change',e=>{const x=e.target;if(x.dataset&&x.dataset.yi==='date'&&/^\d{4}-\d{2}-\d{2}$/.test(x.value)){Y.date=x.value;yCal();wRender()}});
   el.addEventListener('input',inp);el.addEventListener('change',e=>{const x=e.target;if(A.form&&x.dataset&&(x.dataset.af==='type'||x.dataset.af==='spring')){aRead();A.form.items=null;return wRender()}if(x.tagName==='SELECT')inp(e)});
 }
 
@@ -905,6 +914,57 @@ async function sClick(b){const a=b.dataset.s,v=b.dataset.v||'',r=(P.rows||[]).fi
     if(data.date){S.sel=data.date;if(S.sub==='cal')S.ym=data.date.slice(0,7)}S.form=null;S.err='';toast('저장했습니다.');return pLoad()}
   else if(a==='del'){const f=S.form;if(!f||!f.id)return;if(!confirm(`“${f.name||''}” 항목을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?`))return;const q=await sb.from('pm_rows').delete().eq('id',f.id);if(q.error){S.err=q.error.message;return wRender()}S.form=null;toast('삭제했습니다.');return pLoad()}
   wRender()}
+
+/* ----- 회사 전용 · Daily 업무 체크리스트 (관리자) ----- */
+const Y={date:pmDate(new Date()),busy:false,gtok:'',gexp:0,ev:{},gerr:'',gbusy:false};
+const Y_COL={홍현승:'#dbeafe',정성룡:'#dcfce7',가태인:'#ede9fe',배규상:'#ffedd5','공통':'var(--soft)'};
+const yId=d=>'daily0000'+d.replace(/-/g,''),yRow=d=>(P.rows||[]).find(r=>r.kind==='daily'&&r.id===yId(d));
+const yShift=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return pmDate(x)};
+/* 다른 화면에서 자동으로 끌어오는 할 일 (저장하지 않고 그때그때 계산, 체크 여부만 저장) */
+function yAuto(d){const out=[],today=pmDate(new Date()),st=x=>C_STAFF.includes(x)?x:'';
+  pmOf('sns').filter(r=>r.data.date===d).forEach(r=>out.push({key:'sns'+r.id,who:st(r.data.who),t:`${r.data.name} 업로드${r.data.cat?' · '+r.data.cat:''}${(r.data.plat||[]).length?' · '+r.data.plat.join(', '):''}`,src:'Social Media',done:r.data.prog==='업로드 완료'}));
+  pmOf('roster').filter(r=>r.data.depDate===d).forEach(r=>out.push({key:'dep'+r.id,who:st(pmFull(r.data.staff)),t:`${r.data.name} 출국${r.data.depTime?' · '+r.data.depTime:''}`,src:'Player Management'}));
+  pmOf('roster').forEach(r=>(r.data.log||[]).filter(n=>n.d===d).forEach(n=>out.push({key:'memo'+r.id+n.id,who:st(pmFull(r.data.staff)),t:`${r.data.name}: ${n.t}`,src:'선수 메모'})));
+  if(d===today&&C.ready){const nw=C.rows.filter(r=>r.st==='미배정').length;if(nw)out.push({key:'cnew'+d,who:'',t:`새 상담 신청 ${nw}건 — 담당자 정하기`,src:'상담 신청'});C_STAFF.forEach(x=>{const n=C.rows.filter(r=>r.staff===x&&r.st==='상담 전').length;if(n)out.push({key:'cpre'+d+x,who:x,t:`상담 전 ${n}건 연락하기`,src:'상담 신청'})})}
+  if(d===today&&W.ready){const n=(W.schools||[]).filter(r=>r.st==='답장').length;if(n)out.push({key:'mail'+d,who:'',t:`코치 답장 ${n}곳 — 우리가 답할 차례`,src:'축구 메일'})}
+  (Y.ev[d]||[]).forEach(e=>out.push({key:'gc'+e.id,who:st(pmMe()),t:(e.time?e.time+' ':'')+e.title,src:'Google 캘린더'}));
+  return out}
+async function yMut(d,fn){if(Y.busy)return;Y.busy=true;const cur=await sb.from('pm_rows').select('*').eq('id',yId(d)).maybeSingle();
+  if(cur.error){Y.busy=false;toast('저장하지 못했습니다: '+cur.error.message);return}
+  const base=cur.data?cur.data.data||{}:{},data={date:d,items:{...(base.items||{})},auto:{...(base.auto||{})}};if(fn(data)===false){Y.busy=false;return}
+  const q=cur.data?await sb.from('pm_rows').update({data,updated_at:new Date().toISOString()}).eq('id',yId(d)):await sb.from('pm_rows').insert({id:yId(d),kind:'daily',data});Y.busy=false;
+  if(q.error){toast(/kind|check/i.test(q.error.message)?'“Daily 체크리스트 설정.sql”을 Supabase에서 먼저 한 번 실행해 주세요.':'저장하지 못했습니다: '+q.error.message);return}return pLoad()}
+async function yCalToken(){if(Y.gtok&&Date.now()<Y.gexp-60000)return Y.gtok;await wGis();return new Promise((ok,no)=>{const tc=google.accounts.oauth2.initTokenClient({client_id:CFG.GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/calendar.events.readonly',hd:'summit-23.com',login_hint:(user&&/@summit-23\.com$/i.test(user.email||''))?user.email:undefined,
+  callback:r=>{if(r&&r.access_token){Y.gtok=r.access_token;Y.gexp=Date.now()+(Number(r.expires_in)||3000)*1000;try{localStorage.setItem('summit23-gcal','1')}catch(e){}ok(Y.gtok)}else no(new Error((r&&(r.error_description||r.error))||'연결이 취소되었습니다.'))},error_callback:e=>no(new Error(e&&e.type==='popup_failed_to_open'?'팝업이 차단되었습니다.':'Google 캘린더 연결에 실패했습니다.'))});tc.requestAccessToken({prompt:''})})}
+async function yCal(interactive){if(!CFG.GOOGLE_CLIENT_ID||Y.gbusy)return;const d=Y.date;if(!interactive&&!(Y.gtok&&Date.now()<Y.gexp-60000))return;if(!interactive&&Y.ev[d])return;Y.gbusy=true;Y.gerr='';
+  try{const tok=await yCalToken(),a=new Date(d+'T00:00:00'),b=new Date(a.getTime()+864e5);
+    const r=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=50&timeMin='+encodeURIComponent(a.toISOString())+'&timeMax='+encodeURIComponent(b.toISOString()),{headers:{Authorization:'Bearer '+tok}});
+    if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(r.status===403?'Google Calendar API가 아직 켜져 있지 않거나 권한이 없습니다. ('+m+')':'캘린더를 읽지 못했습니다 ('+r.status+').')}
+    const j=await r.json();Y.ev[d]=(j.items||[]).filter(e=>e.status!=='cancelled').map(e=>({id:String(e.id||'').replace(/[^a-zA-Z0-9]/g,'').slice(0,40),title:String(e.summary||'(제목 없음)').slice(0,160),time:e.start&&e.start.dateTime?new Date(e.start.dateTime).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):''}))}
+  catch(e){Y.gerr=e.message||String(e)}Y.gbusy=false;wRender()}
+function yHtml(){
+  if(P.rows===null){pLoad();return '<div class="panel empty">불러오는 중…</div>'}
+  const d=Y.date,row=yRow(d),data=row?row.data:{items:{},auto:{}},auto=yAuto(d),dt=new Date(d+'T00:00:00'),today=pmDate(new Date()),me=pmMe();
+  const isDone=a=>(data.auto||{})[a.key]===undefined?!!a.done:!!(data.auto||{})[a.key];
+  const cols=[...C_STAFF,'공통'].map(n=>{const its=((data.items||{})[n]||[]),au=auto.filter(a=>(a.who||'공통')===n),tot=its.length+au.length,dn=its.filter(x=>x.done).length+au.filter(isDone).length;
+    return `<div class="dycard${n===me?' me':''}"><div class="dyh" style="background:${Y_COL[n]||'var(--soft)'}"><b>${esc(n)}</b><span>${tot?dn+' / '+tot:''}</span></div>
+${au.map(a=>`<label class="dyi${isDone(a)?' dn':''}"><input type="checkbox" data-y="auto" data-v="${esc(a.key)}" ${isDone(a)?'checked':''}><span>${esc(a.t)}</span><em>${esc(a.src)}</em></label>`).join('')}
+${its.map(x=>`<div class="dyi${x.done?' dn':''}"><input type="checkbox" data-y="tog" data-v="${esc(n)}|${esc(x.id)}" ${x.done?'checked':''} aria-label="${esc(x.t)}"><span>${esc(x.t)}</span><button class="dyx" type="button" data-y="del" data-v="${esc(n)}|${esc(x.id)}" aria-label="삭제">×</button></div>`).join('')}
+<div class="dyadd"><input type="text" data-yn="${esc(n)}" maxlength="200" placeholder="할 일 추가 후 Enter"><button class="link" type="button" data-y="add" data-v="${esc(n)}">추가</button></div></div>`}).join('');
+  const gc=CFG.GOOGLE_CLIENT_ID?(Y.gtok&&Date.now()<Y.gexp-60000?`<span class="hint">Google 캘린더 연결됨 · <button class="link" type="button" data-y="gcal">다시 읽기</button></span>`:`<button class="link" type="button" data-y="gcal"${Y.gbusy?' disabled':''}>${Y.gbusy?'연결 중…':'Google 캘린더 연결 (내 일정 가져오기)'}</button>`):'';
+  return `<div class="chd" style="margin-bottom:10px"><div><h3 style="margin:0;font:700 18px var(--display)">Daily 업무 체크리스트</h3><p class="hint" style="margin:2px 0 0">날짜마다 담당자별 할 일을 적고 체크합니다. Social Media 업로드, 선수 출국·메모, 상담 신청, 코치 답장은 그 날짜에 자동으로 나타납니다.</p></div></div>${P.err?`<p class="err">${esc(P.err)}</p>`:''}
+<div class="pmcalh dynav"><button class="btn ghost" type="button" data-y="go" data-v="-1" aria-label="전날">‹</button><b>${dt.getMonth()+1}월 ${dt.getDate()}일 (${'일월화수목금토'[dt.getDay()]})</b><button class="btn ghost" type="button" data-y="go" data-v="1" aria-label="다음 날">›</button><input type="date" data-yi="date" value="${esc(d)}" aria-label="날짜 고르기">${d===today?'':'<button class="link" type="button" data-y="go" data-v="0">오늘</button>'}<span style="flex:1"></span><button class="link" type="button" data-y="carry">이전 날 미완료 가져오기</button>${gc}</div>${Y.gerr?`<p class="err">${esc(Y.gerr)}</p>`:''}
+<div class="dygrid">${cols}</div>`;
+}
+async function yClick(b){const a=b.dataset.y,v=b.dataset.v||'',d=Y.date;
+  if(a==='go'){Y.date=v==='0'?pmDate(new Date()):yShift(d,Number(v));yCal();return wRender()}
+  if(a==='gcal')return yCal(true);
+  if(a==='add'){const inp=document.querySelector(`#v-work [data-yn="${v}"]`),t=inp?inp.value.trim().slice(0,200):'';if(!t||![...C_STAFF,'공통'].includes(v))return;inp.value='';return yMut(d,x=>{const l=(x.items[v]||[]).slice();if(l.length>=40){toast('하루에 40개까지 적을 수 있습니다.');return false}l.push({id:pmId().slice(0,8),t,done:false});x.items[v]=l})}
+  if(a==='tog'||a==='del'){const[n,id]=v.split('|');return yMut(d,x=>{const l=(x.items[n]||[]).slice(),i=l.findIndex(z=>z.id===id);if(i<0)return false;if(a==='del')l.splice(i,1);else l[i]={...l[i],done:!l[i].done};x.items[n]=l})}
+  if(a==='auto'){const on=b.checked;return yMut(d,x=>{x.auto[v.slice(0,80)]=on})}
+  if(a==='carry'){const prev=(P.rows||[]).filter(r=>r.kind==='daily'&&r.data.date<d).sort((p,q)=>q.data.date.localeCompare(p.data.date))[0];if(!prev){toast('가져올 이전 기록이 없습니다.');return}let n=0;
+    await yMut(d,x=>{Object.entries(prev.data.items||{}).forEach(([k,l])=>{const have=(x.items[k]||[]).map(z=>z.t),add=(l||[]).filter(z=>!z.done&&!have.includes(z.t)).map(z=>({id:pmId().slice(0,8),t:z.t,done:false}));n+=add.length;if(add.length)x.items[k]=[...(x.items[k]||[]),...add]});if(!n){toast(prev.data.date+' 에 남은 미완료 항목이 없습니다.');return false}});if(n)toast(`${prev.data.date} 의 미완료 ${n}개를 가져왔습니다.`)}
+}
 
 /* ===== 원서 서류: 학부모용 개인 링크(?docs=) + 회사 전용 관리 ===== */
 const docsId=(()=>{const h=/(?:^#|&)docs=([a-z0-9]{16,40})(?:&|$)/.exec(location.hash||''),q=/^[a-z0-9]{16,40}$/.exec(new URLSearchParams(location.search).get('docs')||'');return h?h[1]:q?q[0]:''})();
