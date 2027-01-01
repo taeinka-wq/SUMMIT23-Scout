@@ -280,8 +280,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .pmfil{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pmfil input,.pmfil select{height:40px;border:1px solid var(--ink);border-radius:10px;padding:0 12px;background:var(--surface);font:inherit;min-width:0}.pmfil input{flex:1 1 200px}
 .pmwrap{padding:0;overflow-x:auto}.pmt{width:100%;border-collapse:collapse;font-size:15px;min-width:820px}.pmt th{text-align:left;font-size:13px;padding:10px 12px;border-bottom:2px solid var(--ink);white-space:nowrap;position:sticky;top:0;background:var(--surface)}.pmt td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}.pmt td:nth-child(1),.pmt td:nth-child(3),.pmt td:nth-child(4){white-space:nowrap}.pmt tbody tr:hover{background:var(--soft)}
 .pmsec{margin-bottom:22px}.pmsh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:10px}.pmsh h4{margin:0;font:700 17px var(--display)}.pmsh small,.wtabs small{opacity:.6;font-weight:600}
-.pmboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;align-items:start}.pmcol{background:var(--soft);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}.pmch{font-weight:700;font-size:14px;padding:2px 4px}.pmch small{opacity:.6}
-.pmcard{all:unset;box-sizing:border-box;display:block;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:15px}.pmcard:hover,.pmcard:focus-visible{border-color:var(--ink)}.pmcard span:not(.lg){display:block;font-size:13px;opacity:.7;margin-top:2px}
+.pmboard{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:10px;align-items:stretch;overflow-x:auto;padding-bottom:4px}.pmcol{background:var(--soft);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:84px;border:2px dashed transparent}.pmcol.over{border-color:var(--ink);background:var(--open-soft)}.pmch{font-weight:700;font-size:14px;padding:2px 4px}.pmch small{opacity:.6}
+.pmcard{box-sizing:border-box;display:block;width:100%;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px}.pmcard.drag{opacity:.45}.pmcard:hover,.pmcard:focus-visible{border-color:var(--ink)}.pmcard span:not(.lg){display:block;font-size:13px;opacity:.7;margin-top:2px}
 .pms-0{color:#6b7280}.pms-1{color:#b45309}.pms-2{color:#7c3aed}.pms-3{color:#1d4ed8}.pms-4{color:#be185d}.pms-5{color:#15803d}
 .pmst{display:flex;flex-wrap:wrap;gap:6px 16px}.pmst label{display:flex;align-items:center;gap:6px;font-weight:400}
 .wcats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--ink)}.wcats button{border:1px solid var(--ink);border-radius:10px;background:var(--surface);padding:10px 18px;font:700 16px var(--display);cursor:pointer}.wcats button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
@@ -602,6 +602,7 @@ function wInit(){
     wRender()});
   const inp=e=>{const x=e.target;if(x.dataset.pi){P.f[x.dataset.pi]=x.value}else if(x.dataset.wi){W.f[x.dataset.wi]=x.value;W.more=120}else if(x.dataset.wc){W.cf[x.dataset.wc]=x.value;W.more=120}else return;e.stopPropagation();
     if(x.tagName==='INPUT'){clearTimeout(inp.t);inp.t=setTimeout(()=>{const pos=x.selectionStart,key=x.dataset.pi?'[data-pi="q"]':x.dataset.wi?'[data-wi="q"]':'[data-wc="q"]';wRender();const n=el.querySelector(key);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)}else wRender()};
+  pDnd(el);
   el.addEventListener('input',inp);el.addEventListener('change',e=>{const x=e.target;if(A.form&&x.dataset&&(x.dataset.af==='type'||x.dataset.af==='spring')){aRead();A.form.items=null;return wRender()}if(x.tagName==='SELECT')inp(e)});
 }
 
@@ -628,7 +629,7 @@ ${R?`<div class="f"><label>담당자</label><select data-pf="staff">${pmOpt(PM_S
 :`<div class="f"><label>Class of</label><select data-pf="cls">${pmOpt([...new Set([...pmYears(),2031,2032,Number(f.cls)||2027])].sort(),f.cls)}</select></div>
 <div class="f"><label>학기</label><select data-pf="term">${pmOpt(['Spring','Fall'],f.term)}</select></div>
 <div class="f"><label>구분</label><select data-pf="track">${pmOpt(['College','Prep'],f.track)}</select></div>
-<div class="f wide"><span class="lab">상태 (여러 개 선택 가능)</span><div class="pmst">${PM_ST.map(x=>`<label><input type="checkbox" data-ps="${x}" ${(f.status||[]).includes(x)?'checked':''}> ${x}</label>`).join('')}</div></div>
+<div class="f"><label>상태</label><select data-pf="st1">${pmOpt(PM_ST,(f.status||[])[0]||'','–')}</select></div>
 <div class="f"><label>학교</label><input type="text" data-pf="school" maxlength="120" value="${esc(f.school||'')}"></div>
 <div class="f"><label>부모님</label><input type="text" data-pf="parent" maxlength="80" value="${esc(f.parent||'')}"></div>
 <div class="f"><label>전화번호</label><input type="text" data-pf="phone" maxlength="40" value="${esc(f.phone||'')}"></div>
@@ -650,12 +651,30 @@ function pHtml(){
   }else{
     const y=Number(P.tab),staffOf={};ros.forEach(r=>{staffOf[pmKey(r.data.name)]=r.data.staff});
     body=PM_SEC.map(([tm,tr])=>{const rs=cls.filter(r=>Number(r.data.cls)===y&&r.data.term===tm&&r.data.track===tr).sort((a,b)=>String(a.data.name).localeCompare(String(b.data.name),'ko'));
-      const cols=[...PM_ST,''].map(st=>[st,rs.filter(r=>st?(r.data.status||[]).includes(st):!(r.data.status||[]).length)]).filter(x=>x[1].length);
-      return `<div class="pmsec"><div class="pmsh"><h4>${tm} (${tr}) <small>${rs.length}</small></h4><button class="link" type="button" data-p="new" data-v="class|${tm}|${tr}">+ 추가</button></div>${cols.length?`<div class="pmboard">${cols.map(([st,xs])=>`<div class="pmcol"><div class="pmch pms-${PM_ST.indexOf(st)}">${st||'상태 없음'} <small>${xs.length}</small></div>${xs.map(r=>`<button type="button" class="pmcard" data-p="edit" data-v="${r.id}"><b>${esc(r.data.name||'–')}</b>${staffOf[pmKey(r.data.name)]?` <span class="lg">${esc(staffOf[pmKey(r.data.name)])}</span>`:''}${r.data.school?`<span>${esc(r.data.school)}</span>`:''}${r.data.parent||r.data.phone?`<span>${esc([r.data.parent,r.data.phone].filter(Boolean).join(' · '))}</span>`:''}</button>`).join('')}</div>`).join('')}</div>`:'<p class="hint" style="margin:6px 0 0">아직 없습니다.</p>'}</div>`}).join('');
+      const cols=[...PM_ST,''].map(st=>[st,rs.filter(r=>st?(r.data.status||[]).includes(st):!(r.data.status||[]).length)]).filter(x=>x[0]||x[1].length);
+      return `<div class="pmsec"><div class="pmsh"><h4>${tm} (${tr}) <small>${rs.length}</small></h4><button class="link" type="button" data-p="new" data-v="class|${tm}|${tr}">+ 추가</button></div>${rs.length?`<div class="pmboard">${cols.map(([st,xs])=>`<div class="pmcol" data-st="${st}" data-sec="${tm}|${tr}"><div class="pmch pms-${PM_ST.indexOf(st)}">${st||'상태 없음'} <small>${xs.length}</small></div>${xs.map(r=>`<div role="button" tabindex="0" draggable="true" class="pmcard" data-p="edit" data-v="${r.id}" data-from="${st}"><b>${esc(r.data.name||'–')}</b>${staffOf[pmKey(r.data.name)]?` <span class="lg">${esc(staffOf[pmKey(r.data.name)])}</span>`:''}${r.data.school?`<span>${esc(r.data.school)}</span>`:''}${r.data.parent||r.data.phone?`<span>${esc([r.data.parent,r.data.phone].filter(Boolean).join(' · '))}</span>`:''}</div>`).join('')}</div>`).join('')}</div>`:'<p class="hint" style="margin:6px 0 0">아직 없습니다.</p>'}</div>`}).join('');
   }
-  return `<div class="chd" style="margin-bottom:10px"><div><h3 style="margin:0;font:700 18px var(--display)">Player Management</h3><p class="hint" style="margin:2px 0 0">계약 선수 통합 명단과 Class별 원서 진행 상황입니다. 관리자만 볼 수 있고, 이름을 누르면 수정할 수 있습니다.</p></div>${P.form||P.tab!=='roster'?'':'<button class="btn" type="button" data-p="new" data-v="roster">+ 선수 추가</button>'}</div>${P.err?`<p class="err">${esc(P.err)}</p>`:''}${pForm()}${tabs}${body}`;
+  return `<div class="chd" style="margin-bottom:10px"><div><h3 style="margin:0;font:700 18px var(--display)">Player Management</h3><p class="hint" style="margin:2px 0 0">계약 선수 통합 명단과 Class별 원서 진행 상황입니다. 관리자만 볼 수 있습니다. 이름을 누르면 수정하고, Class 탭에서는 카드를 끌어서 옆 상태 칸으로 옮길 수 있습니다.</p></div>${P.form||P.tab!=='roster'?'':'<button class="btn" type="button" data-p="new" data-v="roster">+ 선수 추가</button>'}</div>${P.err?`<p class="err">${esc(P.err)}</p>`:''}${pForm()}${tabs}${body}`;
 }
-function pRead(){const f=P.form;if(!f)return;document.querySelectorAll('#v-work [data-pf]').forEach(x=>f[x.dataset.pf]=x.value.trim());if(f.kind==='class')f.status=[...document.querySelectorAll('#v-work [data-ps]')].filter(x=>x.checked).map(x=>x.dataset.ps)}
+function pRead(){const f=P.form;if(!f)return;document.querySelectorAll('#v-work [data-pf]').forEach(x=>f[x.dataset.pf]=x.value.trim());if(f.kind==='class')f.status=f.st1?[f.st1]:[]}
+async function pMove(id,from,to){const r=(P.rows||[]).find(x=>x.id===id);if(!r||r.kind!=='class'||from===to||(to&&!PM_ST.includes(to)))return;
+  const old=[...(r.data.status||[])],rest=old.filter(x=>x!==from&&x!==to);r.data={...r.data,status:to?[...rest,to]:rest};wRender();
+  const q=await sb.from('pm_rows').update({data:r.data,updated_at:new Date().toISOString()}).eq('id',id);
+  if(q.error){r.data={...r.data,status:old};wRender();toast('옮기지 못했습니다: '+q.error.message)}else toast(`${r.data.name} → ${to||'상태 없음'}`)}
+function pDnd(el){let d=null;const col=e=>e.target.closest&&e.target.closest('.pmcol'),ok=c=>c&&d&&c.dataset.sec===d.sec,clr=()=>el.querySelectorAll('.pmcol.over').forEach(x=>x.classList.remove('over'));
+  el.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.pmcard');if(!c)return;const pc=c.closest('.pmcol');d={id:c.dataset.v,from:c.dataset.from||'',sec:pc?pc.dataset.sec:''};try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',c.textContent.trim())}catch(_){}c.classList.add('drag')});
+  el.addEventListener('dragend',()=>{d=null;clr();el.querySelectorAll('.pmcard.drag').forEach(x=>x.classList.remove('drag'))});
+  el.addEventListener('dragover',e=>{const c=col(e);if(!ok(c))return;e.preventDefault();try{e.dataTransfer.dropEffect='move'}catch(_){}if(!c.classList.contains('over')){clr();c.classList.add('over')}});
+  el.addEventListener('drop',e=>{const c=col(e);if(!ok(c))return;e.preventDefault();const m=d;d=null;clr();pMove(m.id,m.from,c.dataset.st||'')});
+  el.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pmcard');if(!c||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();pClick(c)});
+  // 휴대폰·태블릿: 카드를 길게 누른 뒤 끌기
+  let t=null,tm=null;const end=()=>{clearTimeout(tm);tm=null;if(t){t.card.classList.remove('drag');t=null;clr()}};
+  el.addEventListener('touchstart',e=>{const c=e.target.closest&&e.target.closest('.pmcard');if(!c||e.touches.length!==1)return;const pc=c.closest('.pmcol'),p=e.touches[0];clearTimeout(tm);tm=setTimeout(()=>{t={card:c,id:c.dataset.v,from:c.dataset.from||'',sec:pc?pc.dataset.sec:'',moved:false};d=t;c.classList.add('drag');if(navigator.vibrate)navigator.vibrate(15)},350);tm.x=p.clientX;tm.y=p.clientY},{passive:true});
+  el.addEventListener('touchmove',e=>{const p=e.touches[0];if(!t){if(tm)clearTimeout(tm);return}e.preventDefault();t.moved=true;const x=document.elementFromPoint(p.clientX,p.clientY),c=x&&x.closest('.pmcol');clr();if(ok(c)){c.classList.add('over');t.to=c}else t.to=null},{passive:false});
+  el.addEventListener('touchend',e=>{if(!t){clearTimeout(tm);return}const m=t;end();d=null;if(m.moved){e.preventDefault();if(m.to)pMove(m.id,m.from,m.to.dataset.st||'')}});
+  el.addEventListener('touchcancel',()=>{end();d=null});
+  el.addEventListener('contextmenu',e=>{if(t)e.preventDefault()});
+}
 async function pClick(b){
   const a=b.dataset.p,v=b.dataset.v||'',r=(P.rows||[]).find(x=>x.id===v);
   if(a==='tab'){P.tab=v;P.form=null;P.err=''}
