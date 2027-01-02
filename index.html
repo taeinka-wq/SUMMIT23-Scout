@@ -1850,8 +1850,39 @@ async function enter(u){
   try{localStorage.removeItem(PKEY)}catch(e){}
   if(!isAdmin){try{await sb.rpc('merge_coach')}catch(e){}}
   if(!isAdmin)sb.from('visits').insert({share_id:share||null}).then(()=>{});
+  try{const nv=JSON.parse(sessionStorage.getItem('summit23-nav')||'null');sessionStorage.removeItem('summit23-nav');
+    if(nv&&Date.now()-nv.t<120000){if(typeof nv.tab==='string'&&/^[a-z]{2,12}$/.test(nv.tab)&&(nv.tab!=='work'||isAdmin)&&document.querySelector(`a[data-tab="${nv.tab}"]`))s.tab=nv.tab;
+      if(isAdmin&&typeof nv.cat==='string'&&/^[a-z]{2,10}$/.test(nv.cat)&&(nv.cat!=='fin'||isFin))W.cat=nv.cat;if(isAdmin&&typeof nv.sub==='string'&&/^[a-z]{2,12}$/.test(nv.sub))W.sub=nv.sub;
+      if(nv.y>0)setTimeout(()=>window.scrollTo(0,nv.y),900)}}catch(e){}
   render();await loadAll();
 }
+
+/* ---------- 새로 고침 없이 최신 상태 유지 ----------
+   ① 사이트가 업데이트되면 알아서 새 버전으로 바뀐다 (입력 중이면 끝날 때까지 기다린다).
+   ② 회사 전용 화면의 자료는 창으로 돌아올 때와 1분마다 조용히 다시 읽는다. */
+(function(){
+  let lastKey=Date.now(),base='',pendingVer=false,lastData=Date.now(),busy=false;
+  ['keydown','input','pointerdown'].forEach(ev=>addEventListener(ev,()=>{lastKey=Date.now()},{capture:true,passive:true}));
+  const field=el=>el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable);
+  const dirty=()=>[...document.querySelectorAll('input,textarea,select')].some(el=>{if(el.offsetParent===null)return false;if(el.type==='hidden'||el.type==='file'||el.type==='password')return el.type==='file'&&el.files&&el.files.length>0;
+    if(el.tagName==='SELECT')return [...el.options].some(o=>o.selected!==o.defaultSelected)&&[...el.options].some(o=>o.defaultSelected);
+    if(el.type==='checkbox'||el.type==='radio')return false;return el.value!==el.defaultValue});
+  const working=()=>{try{return !!(F.busy||(F.bk&&F.bk.busy)||(F.nw&&F.nw.busy)||W.busy)}catch(e){return false}};
+  const idle=ms=>Date.now()-lastKey>ms&&!field(document.activeElement)&&!document.querySelector('dialog[open]')&&!dirty()&&!working();
+  const hash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return t.length+':'+h};
+  async function ver(){if(location.protocol!=='https:'||!navigator.onLine)return;
+    try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const h=hash(await r.text());if(!base){base=h;return}if(h!==base)pendingVer=true}catch(e){}
+    apply()}
+  function apply(){if(!pendingVer||!idle(15000))return;
+    try{sessionStorage.setItem('summit23-nav',JSON.stringify({t:Date.now(),tab:s.tab,cat:W.cat,sub:W.sub,y:window.scrollY||0}))}catch(e){}
+    location.reload()}
+  async function data(){if(busy||!user||!isAdmin||s.tab!=='work'||document.hidden||Date.now()-lastData<45000||!idle(20000))return;busy=true;lastData=Date.now();
+    try{const y=window.scrollY;if(P.rows!==null)await pLoad();if(isFin&&F.rows!==null&&W.cat==='fin')await fLoad();if(A.list!==null&&W.cat==='apps')await aLoad();if(Math.abs(window.scrollY-y)>4)window.scrollTo(0,y)}catch(e){}
+    busy=false}
+  setTimeout(ver,4000);setInterval(()=>{if(!document.hidden){ver();data()}else apply()},60000);setInterval(apply,5000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){ver();lastData=Math.min(lastData,Date.now()-40000);setTimeout(data,5500)}});
+  addEventListener('focus',()=>{setTimeout(data,5500)});
+})();
 async function loadAll(){
   const [pl,fav]=await Promise.all([sb.from('players').select('*').order('created_at',{ascending:false}),sb.from('favorites').select('player_id').eq('user_id',user.id)]);
   if(pl.error)toast(t('loadErr',{m:pl.error.message}));
