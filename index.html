@@ -928,7 +928,7 @@ async function pClick(b){
     P.busy=true;wRender();const q=f.id?await sb.from('pm_rows').update({data,updated_at:new Date().toISOString()}).eq('id',f.id):await sb.from('pm_rows').insert({id:pmId(),kind:f.kind==='roster'?'roster':'class',data});P.busy=false;
     if(q.error){P.err=q.error.message;return wRender()}if(f.kind==='class')P.tab=String(data.cls);P.form=null;P.err='';let tmsg='저장했습니다.';
     try{tmsg=await pmSync(f.kind==='roster'?'roster':'class',data,f.id?old:null)||tmsg}catch(e){tmsg='저장은 했지만 연동 중 오류가 났습니다: '+e.message}
-    toast(tmsg);return pLoad()}
+    toast(tmsg);await pLoad();gAuto(data.name);return}
   else if(a==='del'){const f=P.form;if(!f||!f.id)return;const twin=pmTwin(f.kind==='roster'?'class':'roster',(((P.rows||[]).find(x=>x.id===f.id)||{}).data||{}).name||f.name),isR=f.kind==='roster';
     if(!confirm(`${f.name||''} — ${isR?'통합 명단':'Class of 보드'}에서 삭제합니다.`+(twin.length?`\n\n연동되어 있어서 ${isR?'Class of 보드의 카드':'통합 명단의 줄(메모 기록 포함)'}도 함께 삭제됩니다.`:'')+`\n\nDrive 폴더와 파일은 지워지지 않습니다. 되돌릴 수 없습니다. 계속할까요?`))return;
     const q=await sb.from('pm_rows').delete().eq('id',f.id);if(q.error){P.err=q.error.message;return wRender()}
@@ -978,6 +978,15 @@ function gHtml(ros){
       return `<tr><td><b>${esc(d.name)}</b>${gName(d.name)!==d.name?` <span class="hint">→ ${esc(gName(d.name))} 선수</span>`:''}</td><td>${u?`<a class="link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">있음 ↗</a> <span class="hint">${esc((f&&f.path)||'')}</span>`:'<span class="lg cst-w">없음</span>'}</td><td>${u?'':`<select data-gy="${r.id}">${[...new Set([...G.years,y])].sort().map(x=>`<option ${x===y?'selected':''}>${esc(x)}</option>`).join('')}</select>`}</td><td>${u?'':`<button class="link" type="button" data-g="mk" data-v="${r.id}"${G.busy?' disabled':''}>${G.busy===r.id?'만드는 중…':'만들기'}</button>`}</td></tr>`}).join('')}</tbody></table></div>`:'';
   return `${G.err?`<p class="err">${esc(G.err)}</p>`:''}${G.msg?`<p class="hint" style="color:#15803d;font-weight:700">${esc(G.msg)}</p>`:''}${setup}<div class="pmsh" style="border:0"><h4>선수 폴더</h4><button class="btn ghost" type="button" data-g="seas"${ready&&!G.busy&&ros.some(r=>r.data.driveId)?'':' disabled'} title="선수마다 영상 클립 안에 시즌 폴더 4개를 맞춥니다">${G.busy==='seas'?'정리 중…':'🎬 영상 클립 시즌 폴더 맞추기'}</button><button class="btn ghost" type="button" data-g="scan"${ready&&!G.busy?'':' disabled'}>${G.busy==='scan'?'확인 중…':sc?'다시 확인':'폴더 있는지 확인'}</button></div><p class="hint" style="margin:-4px 0 10px">“선수 폴더” 안에서 이름이 같은 폴더를 찾습니다. 없는 선수는 “000 선수 (폴더 생성 예시)”를 복사해 “이름 선수” 폴더로 만듭니다. 이름이 다르게 적힌 폴더는 못 찾을 수 있으니, 만들기 전에 목록을 한 번 봐 주세요.</p>${list}`}
 async function gMk(r){const y=G.yr[r.id]||gYear(r.data),j=await gCall('mkfolder',{name:gName(r.data.name),year:y});const data={...r.data,drive:j.url,driveId:j.id};const q=await sb.from('pm_rows').update({data,updated_at:new Date().toISOString()}).eq('id',r.id);if(q.error)throw new Error(q.error.message);r.data=data;if(G.scan)G.scan[r.id]={id:j.id,url:j.url,path:y+'년'};try{await gCall('seasons',{year:new Date().getFullYear(),folders:[j.id]})}catch(e){}return j}
+/* 명단에 선수가 생기면 Drive 폴더를 자동으로 맞춘다: 이미 있는 폴더를 먼저 찾아 연결하고, 없을 때만 새로 만든다. */
+const gReady=()=>{const c=gCfg();return !!(gOkUrl(c.gas)&&c.secret)};
+async function gAutoRow(r){if(!r||r.data.drive)return {ok:true,msg:'이미 연결된 폴더가 있어 그대로 두었습니다.'};
+  try{const j=await gCall('scan',{players:[{key:r.id,name:gName(r.data.name)}]}),f=(j.found||{})[r.id];
+    if(f&&wSafeUrl(f.url)){const data={...r.data,drive:f.url,driveId:f.id},q=await sb.from('pm_rows').update({data,updated_at:new Date().toISOString()}).eq('id',r.id);if(q.error)throw new Error(q.error.message);r.data=data;return {ok:true,msg:'Drive에 이미 있던 폴더를 찾아 연결했습니다.'}}}catch(e){if(!/알 수 없는 요청/.test(e.message||''))return {ok:false,msg:e.message}}
+  try{const m=await gMk(r);return {ok:true,msg:m.existed?'Drive에 이미 있던 폴더를 연결했습니다.':'선수 폴더와 시즌 폴더를 만들고 명단에 연결했습니다.'}}catch(e){return {ok:false,msg:e.message}}}
+const G_AUTO={};
+async function gAuto(name){const nm=gName(name);if(!nm||!gReady()||G_AUTO[nm])return;const r=pmOf('roster').find(x=>gName(x.data.name)===nm);if(!r||r.data.drive||!/20\d\d/.test(String(r.data.enter||'')+String(r.data.transfer||'')))return;
+  G_AUTO[nm]=1;toast(`${nm} — Drive 폴더를 확인하고 있습니다. 끝나면 알려 드립니다.`);const x=await gAutoRow(r);delete G_AUTO[nm];toast(`${nm} — `+(x.ok?x.msg:'Drive 폴더를 자동으로 만들지 못했습니다: '+x.msg));if(x.ok)wRender()}
 async function gClick(b){const a=b.dataset.g,v=b.dataset.v||'',ros=pmOf('roster');G.err='';G.msg='';
   try{
     if(a==='save'){const g=k=>String((document.querySelector(`#v-work [data-gc="${k}"]`)||{}).value||'').trim(),gas=g('gas').replace(/[?#].*$/,'').replace(/\/+$/,''),secret=g('secret');if(!gOkUrl(gas))throw new Error(/^[a-f0-9]{32,80}$/.test(gas)?'주소 칸에 비밀 키가 들어갔습니다. 두 칸을 서로 바꿔 넣어 주세요.':/^AKfy[\w-]+$/.test(gas)?'이것은 “배포 ID”입니다. 그 아래에 있는 “웹 앱 URL”(https://script.google.com/…/exec)을 복사해 주세요.':/\/edit$|\/home\//.test(gas)?'이것은 편집 화면 주소입니다. 배포 → 배포 관리 → “웹 앱 URL”을 복사해 주세요.':/\/dev$/.test(gas)?'이것은 테스트용 주소(/dev)입니다. 배포 → 배포 관리에서 /exec 로 끝나는 “웹 앱 URL”을 복사해 주세요.':/script\.googleusercontent\.com/.test(gas)?'주소창의 주소가 아니라, 배포 → 배포 관리에 있는 “웹 앱 URL”을 복사해 주세요.':'웹 앱 주소는 https://script.google.com/…/exec 형태여야 합니다. Apps Script 오른쪽 위 배포 → 배포 관리 → “웹 앱 URL” 옆 복사 버튼으로 복사해 주세요.');if(!/^[a-f0-9]{32,80}$/.test(secret))throw new Error('비밀 키를 그대로 붙여 넣어 주세요.');G.busy='save';wRender();
@@ -1063,6 +1072,7 @@ function yAuto(d){const out=[],today=pmDate(new Date()),st=x=>C_STAFF.includes(x
   pmOf('roster').filter(r=>r.data.depDate===d).forEach(r=>out.push({key:'dep'+r.id,who:st(pmFull(r.data.staff)),t:`${r.data.name} 출국${r.data.depTime?' · '+r.data.depTime:''}`,src:'Player Management'}));
   pmOf('roster').forEach(r=>(r.data.log||[]).filter(n=>n.d===d).forEach(n=>out.push({key:'memo'+r.id+n.id,who:st(pmFull(r.data.staff)),t:`${r.data.name}: ${n.t}`,src:'선수 메모'})));
   if(d===today&&W.ready){const n=(W.schools||[]).filter(r=>r.st==='답장').length;if(n)out.push({key:'mail'+d,who:'',t:`코치 답장 ${n}곳 — 우리가 답할 차례`,src:'축구 메일'})}
+  if(d===today)fNoPay().forEach(r=>out.push({key:'finN'+r.id,who:st(pmMe()),t:`${gName(r.data.name)} — Contract 납부 일정 입력 (새로 등록된 선수)`,src:'Contract',done:false}));
   const fin=isFin&&F.rows?fOf('pay').filter(r=>!r.data.recv&&!r.data.waive&&/^\d{4}-\d{2}-\d{2}$/.test(r.data.due||'')):[];
   if(fin.length){const me=st(pmMe()),plus=(x,n)=>{const t=new Date(x+'T00:00:00');t.setDate(t.getDate()+n);return pmDate(t)},d7=plus(d,7),md=x=>Number(x.slice(5,7))+'/'+Number(x.slice(8)),nm=x=>`${x.player} ${String(x.item||'').replace(x.player,'').trim()||x.item} ${fAmt(x)}`,sent=(x,on)=>Array.isArray(x.mailed)&&x.mailed.includes(on);
     fin.filter(r=>r.data.due===d).forEach(r=>out.push({key:'finD'+r.id,who:me,t:`입금 안내 메일 보내기 (납부일 당일) — ${nm(r.data)}`,src:'Contract',done:sent(r.data,d)}));
@@ -1113,6 +1123,12 @@ const fW=n=>n==null||n===''?'':Number(n).toLocaleString('ko-KR')+'원',fU=n=>n==
 const fOf=k=>(F.rows||[]).filter(r=>r.kind===k);
 const fSt=d=>{const t=pmDate(new Date());if(d.recv)return['받음','fs-ok'];if(d.waive)return['면제',''];if(d.due&&d.due<t)return['기한 지남','fs-late'];if(d.due){const n=Math.round((new Date(d.due+'T00:00:00')-new Date(t+'T00:00:00'))/864e5);return n<=14?[n===0?'오늘':n+'일 남음','fs-soon']:['예정','']}return['조건 충족 시','fs-cond']};
 async function fLoad(){F.err='';if(!isFin){F.rows=[];return wRender()}const r=await sb.from('fin_rows').select('*');if(r.error){F.err=/fin_rows|does not exist|schema cache/i.test(r.error.message)?'아직 Contract 설정(SQL)이 실행되지 않았습니다. “Contract 설정.sql”을 Supabase에서 한 번 실행해 주세요.':r.error.message;F.rows=[]}else F.rows=(r.data||[]).filter(x=>x&&x.data);wRender()}
+/* Contract에 처음 나온 선수가 통합 명단에 없으면 명단에도 올린다 (입학 시기는 명단에서 고르면 Class 보드·Drive가 이어서 만들어진다) */
+async function fRosAuto(player){try{const nm=gName(player);if(!nm)return;if(P.rows===null)await pLoad();if(pmOf('roster').some(r=>gName(r.data.name)===nm))return;
+  await pmIns('roster',{name:nm,staff:'',enter:'',transfer:'',depDate:'',depTime:'',memoImp:'',memo:'',drive:'',driveId:'',mailKey:'',log:[],ord:Math.max(0,...pmOf('roster').map(x=>Number(x.data.ord)||0))+1,nurl:''});await pLoad();
+  toast(`${nm} — 통합 명단에도 올렸습니다. 명단에서 입학 시기를 고르면 Class of 보드와 Drive 폴더가 자동으로 만들어집니다.`)}catch(e){}}
+/* 최근 30일 안에 명단에 올라왔는데 Contract 납부 일정이 없는 선수 */
+const fNoPay=()=>{if(!isFin||!F.rows||!P.rows)return [];const have=new Set(fOf('pay').map(r=>gName(r.data.player))),lim=new Date(Date.now()-30*864e5).toISOString();return pmOf('roster').filter(r=>String(r.created_at||'')>=lim&&!have.has(gName(r.data.name)))};
 /* ----- Contract · 신규 선수 한 번에 등록 (명단 + Class 보드 + Drive 폴더 + 납부 일정) ----- */
 const fNum=x=>{const t=String(x==null?'':x).replace(/[,\s원$]/g,'');if(t==='')return null;const n=Number(t);return isFinite(n)&&n>=0&&n<1e11?n:NaN},fDt=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:'';
 function fNwRead(){const n=F.nw;if(!n)return;document.querySelectorAll('#v-work [data-nw]').forEach(x=>{n[x.dataset.nw]=x.type==='checkbox'?x.checked:x.value.trim()});document.querySelectorAll('#v-work [data-nr]').forEach(x=>{const r=n.rows[Number(x.dataset.n)];if(r)r[x.dataset.nr]=x.value.trim()})}
@@ -1149,7 +1165,7 @@ async function fNwSave(){const n=F.nw;if(!n||F.busy)return;fNwRead();F.err='';co
   if(drv){try{
       if(!ros)throw new Error('통합 명단에 선수가 없어 폴더를 연결할 수 없습니다. 명단 등록을 먼저 해 주세요.');
       if(ros.data.drive)done.push([true,'Drive 폴더','이미 연결된 폴더가 있어 그대로 두었습니다.']);
-      else{await gMk(ros);done.push([true,'Drive 폴더','선수 폴더와 시즌 폴더를 만들고 명단에 연결했습니다.'])}
+      else{const x=await gAutoRow(ros);done.push([x.ok,'Drive 폴더',x.msg])}
     }catch(e){done.push([false,'Drive 폴더',e.message])}}
   else if(n.oDrv)done.push([false,'Drive 폴더','Drive 연결이 설정되어 있지 않습니다.']);
   if(n.oPay){let ok=0,err='';const base=Math.max(0,...fOf('pay').filter(x=>x.data.player===name).map(x=>Number(x.data.ord)||0));
@@ -1287,7 +1303,7 @@ function fMonth(pay,q){const all=fCon(pay),list=all.filter(x=>!q||wNorm(x.player
       <div class="fml2">${mon.map((m,i)=>m.length?`<div><b>${i+1}월 <small>${m.length}건</small></b><p>${m.map(x=>`<span title="계약 날짜 ${esc(x.cdate)}">${esc(x.player)}<small>${Number(x.cdate.slice(8))}일</small>${x.re?'<small class="re">재계약</small>':''}</span>`).join('')}</p></div>`:'').join('')||'<p class="hint">해당하는 계약이 없습니다.</p>'}</div></div>`}).join('')+
     `<p class="hint">“받을 돈” 항목에서 선수와 계약 날짜가 같은 것을 계약 1건으로 셉니다. 같은 선수가 다른 날짜에 다시 계약하면 “재계약”으로 1건 더 셉니다. 항목의 계약 날짜를 고치면 여기도 바로 바뀝니다.${ndp.length?` 계약 날짜가 비어 있어 빠진 선수: ${esc(ndp.join(', '))}.`:''}</p>`}
 function fHtml(){
-  if(!isFin)return '';if(F.rows===null){fLoad();return '<div class="panel empty">불러오는 중…</div>'}if(A.list===null)aLoad();
+  if(!isFin)return '';if(F.rows===null){fLoad();return '<div class="panel empty">불러오는 중…</div>'}if(A.list===null)aLoad();if(P.rows===null)pLoad();
   const pay=fOf('pay'),today=pmDate(new Date()),sum=(f,k)=>pay.filter(r=>f(r.data)).reduce((a,r)=>a+(Number(r.data[k])||0),0),in30=pmDate(new Date(Date.now()+30*864e5)),in7=pmDate(new Date(Date.now()+7*864e5));
   const got=d=>d.recv&&!d.refund,open=d=>!d.recv&&!d.waive,late=d=>!d.recv&&!d.waive&&d.due&&d.due<today,soon=d=>!d.waive&&!d.recv&&d.due&&d.due>=today&&d.due<=in30,chk=d=>/확인 필요|확인 불가|직접 확인/.test(d.memo||'');
   const both=(f)=>{const w=sum(f,'won'),u=sum(f,'usd');return `<b>${fW(w)}</b>${u?`<em>+ ${fU(u)}</em>`:''}`};
@@ -1310,7 +1326,8 @@ function fHtml(){
     body=Object.entries(by).map(([n,xs])=>({n,xs:xs.slice().sort((a,b)=>(a.data.ord||0)-(b.data.ord||0)),cd:xs.map(r=>r.data.cdate||'').sort()[0]||''})).filter(g=>(!F.open||g.xs.some(r=>open(r.data)))&&(!q||g.xs.some(r=>hit(r.data)))).sort((a,b)=>b.cd.localeCompare(a.cd)||a.n.localeCompare(b.n,'ko')).map(g=>{const wv=r=>r.data.waive&&!r.data.recv,ww=g.xs.filter(wv).reduce((a,r)=>a+(Number(r.data.won)||0),0),wu=g.xs.filter(wv).reduce((a,r)=>a+(Number(r.data.usd)||0),0),tw=g.xs.filter(r=>!r.data.refund&&!wv(r)).reduce((a,r)=>a+(Number(r.data.won)||0),0),gw=g.xs.filter(r=>got(r.data)).reduce((a,r)=>a+(Number(r.data.won)||0),0),tu=g.xs.filter(r=>!wv(r)).reduce((a,r)=>a+(Number(r.data.usd)||0),0),gu=g.xs.filter(r=>got(r.data)).reduce((a,r)=>a+(Number(r.data.usd)||0),0),doc=wSafeUrl((g.xs.find(r=>r.data.doc)||{data:{}}).data.doc||''),all=g.xs.every(r=>r.data.recv||r.data.waive),nOpen=g.xs.filter(r=>open(r.data)).length,nWv=g.xs.filter(r=>r.data.waive&&!r.data.recv).length,lt=g.xs.some(r=>late(r.data)),base=tw+ww?[gw,ww,tw+ww]:tu+wu?[gu,wu,tu+wu]:[all?1:0,0,1],pc=Math.round(base[0]/base[2]*100),pw=Math.min(100-pc,Math.round(base[1]/base[2]*100));
       return `<div class="fgrp"><div class="fgh"><div><b>${esc(g.n)}</b> <span class="hint">계약 ${esc(g.cd)}</span>${all?` <span class="lg fs-ok">${nWv?'정리됨 (면제 포함)':'완납'}</span>`:''}${lt?' <span class="lg fs-late">기한 지남</span>':''}${doc?` <a class="link" href="${esc(doc)}" target="_blank" rel="noopener noreferrer">계약서 ↗</a>`:''}</div><div class="fgp"><span>${tw?fW(gw)+' / '+fW(tw):''}${tu?(tw?' · ':'')+fU(gu)+' / '+fU(tu):''}${ww||wu?` <em class="fwa">면제 ${[ww?fW(ww):'',wu?fU(wu):''].filter(Boolean).join(' + ')}</em>`:''}</span><i><u style="width:${pc}%"></u>${pw?`<u class="w" style="width:${pw}%"></u>`:''}</i><button class="link" type="button" data-f="new" data-v="${esc(g.n)}">+ 줄 추가</button>${nOpen?`<button class="link" type="button" data-f="pwaive" data-v="${esc(g.n)}" title="이 선수에게 더 받을 돈이 없을 때">남은 돈 면제</button>`:''}${nWv?`<button class="link" type="button" data-f="punwaive" data-v="${esc(g.n)}">면제 취소</button>`:''}<button class="link" type="button" data-f="pdel" data-v="${esc(g.n)}" style="color:var(--bad)">선수 삭제</button></div></div><div class="pmwrap"><table class="pmt ft">${F_TH}<tbody>${g.xs.map(r=>fRow(r,false)).join('')}</tbody></table></div></div>`}).join('')||'<div class="panel empty">조건에 맞는 선수가 없습니다.</div>';
   }
-  return head+fNew()+fForm()+kpi+tabs+fil+body;
+  const np=F.nw||F.form?[]:fNoPay(),npH=np.length?`<div class="dnote" style="margin:0 0 14px"><b>납부 일정이 아직 없는 새 선수 ${np.length}명</b><p style="margin:6px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${np.map(r=>`<button class="btn ghost" type="button" data-f="new" data-v="${esc(gName(r.data.name))}">${esc(gName(r.data.name))} · 납부 일정 입력</button>`).join('')}</p><p class="hint" style="margin:6px 0 0">최근 30일 안에 통합 명단에 올라온 선수입니다. 납부 일정이 필요 없는 선수는 그대로 두시면 30일 뒤 사라집니다.</p></div>`:'';
+  return head+fNew()+fForm()+npH+kpi+tabs+fil+body;
 }
 async function fUpd(id,patch,msg){const r=(F.rows||[]).find(x=>x.id===id);if(!r)return;const old=r.data;r.data={...old,...patch};wRender();const q=await sb.from('fin_rows').update({data:r.data,updated_at:new Date().toISOString()}).eq('id',id);if(q.error){r.data=old;wRender();toast('저장하지 못했습니다: '+q.error.message)}else if(msg)toast(msg)}
 async function fClick(b){if(!isFin)return;const a=b.dataset.f,v=b.dataset.v||'',r=(F.rows||[]).find(x=>x.id===v);
@@ -1348,7 +1365,7 @@ async function fClick(b){if(!isFin)return;const a=b.dataset.f,v=b.dataset.v||'',
     if(!f.player||!f.item){F.err='선수와 항목을 적어 주세요.';return wRender()}if(Number.isNaN(won)||Number.isNaN(usd)){F.err='금액은 숫자로 적어 주세요.';return wRender()}
     const oldF=f.id?((F.rows||[]).find(x=>x.id===f.id)||{}).data||{}:{};const data={gcal:oldF.gcal&&oldF.due===dt(f.due)?oldF.gcal:'',player:String(f.player).slice(0,60),cdate:dt(f.cdate),ord:Number(f.ord)||1,item:String(f.item).slice(0,120),won,usd,due:dt(f.due),recv:!!f.recv,rdate:f.recv?dt(f.rdate):'',refund:!!f.refund,cond:String(f.cond||'').slice(0,600),memo:String(f.memo||'').slice(0,600),doc:wSafeUrl(String(f.doc||'').slice(0,500))};
     F.busy=true;wRender();const q=f.id?await sb.from('fin_rows').update({data,updated_at:new Date().toISOString()}).eq('id',f.id):await sb.from('fin_rows').insert({id:pmId(),kind:'pay',data});F.busy=false;
-    if(q.error){F.err=q.error.message;return wRender()}F.form=null;F.err='';toast('저장했습니다.');return fLoad()}
+    if(q.error){F.err=q.error.message;return wRender()}const fresh=!f.id&&!fOf('pay').some(x=>x.data.player===data.player);F.form=null;F.err='';toast('저장했습니다.');if(fresh)fRosAuto(data.player);return fLoad()}
   else if(a==='del'){const f=F.form;if(!f||!f.id)return;if(!confirm(`“${f.item||''}” 항목을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?`))return;const q=await sb.from('fin_rows').delete().eq('id',f.id);if(q.error){F.err=q.error.message;return wRender()}F.form=null;toast('삭제했습니다.');return fLoad()}
   wRender()}
 
