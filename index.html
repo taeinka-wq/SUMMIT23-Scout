@@ -305,7 +305,12 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 @media print{.dhow[open] summary{display:none}}
 .dib{margin:12px 0 0 42px}.dib textarea,.dform input{width:100%;box-sizing:border-box}.dfiles{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.dfiles li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14px}.dfiles small{color:var(--muted)}
 .dup{display:inline-block;cursor:pointer}.dup.dis{opacity:.6;pointer-events:none}.dna{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;color:var(--muted)}
-.dform{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.fnw{display:grid;gap:8px}.fnwrow{display:grid;grid-template-columns:1.2fr 1fr 1fr 150px auto;gap:8px;align-items:center}.fnwrow input{min-width:0;width:100%;box-sizing:border-box}.fnwo{display:grid;gap:6px}.fnwo label{display:flex;gap:8px;align-items:center;justify-content:flex-start;font-weight:400;text-align:left;width:auto}
+.dform{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.fnw{display:grid;gap:8px}.fnwrow{display:grid;grid-template-columns:1.2fr 1fr 1fr 150px auto;gap:8px;align-items:center}.fnwrow input{min-width:0;width:100%;box-sizing:border-box}.fnwo{display:grid;gap:6px}
+.fnwd{display:flex;gap:8px;align-items:center}
+.fnwd input{flex:1;min-width:0}
+.fnwd .btn{white-space:nowrap;flex:none}
+.fnwc{grid-column:1/-1;font-size:13px;color:var(--muted,#667);margin:-2px 0 4px}
+@media(max-width:640px){.fnwd{flex-direction:column;align-items:stretch}}.fnwo label{display:flex;gap:8px;align-items:center;justify-content:flex-start;font-weight:400;text-align:left;width:auto}
 .fnwo label input[type=checkbox]{width:18px!important;height:18px;min-width:18px;flex:0 0 18px;margin:0;padding:0}.fnwr{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}.fnwr li{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.fnwr li.ok{border-color:#1f6f4a}.fnwr li.no{border-color:var(--bad)}.fnwr span{color:var(--muted,inherit);font-size:14px}@media(max-width:720px){.fnwrow{grid-template-columns:1fr 1fr}}
 .dform label{display:grid;gap:4px}
 .dqs{margin:0 0 18px}.dqs h4{margin:0 0 8px;font:700 15px var(--display);padding-bottom:6px;border-bottom:1px solid var(--line)}.dqn,.dqq{white-space:pre-line}.dqa{display:grid;gap:12px}.dqa label{display:grid;gap:5px;min-width:0}.dform label{min-width:0}.dqa textarea,.dqa select,.dform select{width:100%;max-width:100%;min-width:0;box-sizing:border-box}.dqq{line-height:1.5}.dform span{font-size:12px;font-weight:700;color:var(--muted)}.dform input{height:42px}
@@ -1152,13 +1157,13 @@ function fNew(){const n=F.nw;if(!n)return '';const c=gCfg(),drv=gOkUrl(c.gas)&&c
 <div class="f"><label>담당자</label><select data-nw="staff"><option value="">–</option>${PM_STAFF.map(x=>`<option value="${x}" ${n.staff===x?'selected':''}>${pmFull(x)}</option>`).join('')}</select></div>
 <div class="f"><label>입학 시기</label><select data-nw="enter">${pmOpt(pmTerms(n.enter),n.enter,'–')}</select></div>
 <div class="f"><label>계약 날짜</label><input type="date" data-nw="cdate" value="${esc(n.cdate||'')}"></div>
-<div class="f wide"><label>계약서 링크 (있으면)</label><input type="text" data-nw="doc" maxlength="500" value="${esc(n.doc||'')}" placeholder="https://…"></div>
-<div class="f wide"><span class="lab">납부 일정</span><div class="fnw">${n.rows.map((r,i)=>`<div class="fnwrow"><input type="text" data-nr="item" data-n="${i}" maxlength="40" placeholder="항목 (예: 계약금)" value="${esc(r.item||'')}"><input type="text" inputmode="numeric" data-nr="won" data-n="${i}" placeholder="금액 (원)" value="${esc(r.won||'')}"><input type="text" inputmode="numeric" data-nr="usd" data-n="${i}" placeholder="달러 (달러 계약만)" value="${esc(r.usd||'')}"><input type="date" data-nr="due" data-n="${i}" value="${esc(r.due||'')}" aria-label="받을 날짜"><button class="link" type="button" data-f="nwdel" data-v="${i}" style="color:var(--bad)">삭제</button></div>`).join('')}<button class="btn ghost" type="button" data-f="nwadd">+ 회차 추가</button><p class="hint" style="margin:6px 0 0">받을 날짜가 조건부이면 비워 두세요. 금액이 미정이면 금액도 비워 둘 수 있습니다.</p></div></div>
+<div class="f wide"><label>계약서 링크 (있으면)</label><div class="fnwd"><input type="text" data-nw="doc" maxlength="500" value="${esc(n.doc||'')}" placeholder="Drive에 있는 계약서 파일 주소 (https://…)">${drv?`<button class="btn ghost" type="button" data-f="nwread" ${n.busy?'disabled':''}>${n.busy?'읽는 중…':'계약서에서 읽어 오기'}</button>`:''}</div>${n.note?`<p class="hint" style="margin:6px 0 0">${esc(n.note)}</p>`:''}</div>
+<div class="f wide"><span class="lab">납부 일정</span><div class="fnw">${n.rows.map((r,i)=>`<div class="fnwrow"><input type="text" data-nr="item" data-n="${i}" maxlength="40" placeholder="항목 (예: 계약금)" value="${esc(r.item||'')}"><input type="text" inputmode="numeric" data-nr="won" data-n="${i}" placeholder="금액 (원)" value="${esc(r.won||'')}"><input type="text" inputmode="numeric" data-nr="usd" data-n="${i}" placeholder="달러 (달러 계약만)" value="${esc(r.usd||'')}"><input type="date" data-nr="due" data-n="${i}" value="${esc(r.due||'')}" aria-label="받을 날짜"><button class="link" type="button" data-f="nwdel" data-v="${i}" style="color:var(--bad)">삭제</button>${r.cond?`<span class="fnwc">조건: ${esc(r.cond)}</span>`:''}</div>`).join('')}<button class="btn ghost" type="button" data-f="nwadd">+ 회차 추가</button><p class="hint" style="margin:6px 0 0">받을 날짜가 조건부이면 비워 두세요. 금액이 미정이면 금액도 비워 둘 수 있습니다.</p></div></div>
 <div class="f wide"><span class="lab">같이 만들 것</span><div class="fnwo"><label><input type="checkbox" data-nw="oRos" ${n.oRos?'checked':''}> 통합 명단 · Class of 보드 (“계약” 칸)</label><label><input type="checkbox" data-nw="oDrv" ${n.oDrv&&drv?'checked':''} ${drv?'':'disabled'}> Drive 선수 폴더 · 시즌 폴더 · 학생 선수 파일${drv?'':' <span class="hint">(Player Management → Drive 폴더에서 연결을 먼저 해 주세요)</span>'}</label><label><input type="checkbox" data-nw="oPay" ${n.oPay?'checked':''}> Contract 납부 일정</label></div></div></div>
 ${F.err?`<p class="err">${esc(F.err)}</p>`:''}<p style="margin:12px 0 0;display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-f="nwcancel">취소</button><button class="btn" type="button" data-f="nwsave"${F.busy?' disabled':''}>${F.busy?'만드는 중…':'등록하기'}</button></p></div>`}
 async function fNwSave(){const n=F.nw;if(!n||F.busy)return;fNwRead();F.err='';const name=gName(n.name).slice(0,60),c=gCfg();
   if(!name){F.err='선수 이름을 적어 주세요.';return wRender()}
-  const rows=n.rows.filter(r=>r.item||r.won||r.usd||r.due).map(r=>({item:String(r.item||'').slice(0,40),won:fNum(r.won),usd:fNum(r.usd),due:fDt(r.due)}));
+  const rows=n.rows.filter(r=>r.item||r.won||r.usd||r.due).map(r=>({item:String(r.item||'').slice(0,40),won:fNum(r.won),usd:fNum(r.usd),due:fDt(r.due),cond:String(r.cond||'').slice(0,120)}));
   if(rows.some(r=>Number.isNaN(r.won)||Number.isNaN(r.usd))){F.err='금액은 숫자로 적어 주세요.';return wRender()}
   if(rows.some(r=>!r.item)){F.err='납부 일정의 항목 이름(예: 계약금, 잔금)을 적어 주세요.';return wRender()}
   if(n.oPay&&!rows.length){F.err='납부 일정을 한 줄 이상 적거나, “Contract 납부 일정” 체크를 꺼 주세요.';return wRender()}
@@ -1182,7 +1187,7 @@ async function fNwSave(){const n=F.nw;if(!n||F.busy)return;fNwRead();F.err='';co
     }catch(e){done.push([false,'Drive 폴더',e.message])}}
   else if(n.oDrv)done.push([false,'Drive 폴더','Drive 연결이 설정되어 있지 않습니다.']);
   if(n.oPay){let ok=0,err='';const base=Math.max(0,...fOf('pay').filter(x=>x.data.player===name).map(x=>Number(x.data.ord)||0));
-    for(let i=0;i<rows.length;i++){const r=rows[i],q=await sb.from('fin_rows').insert({id:pmId(),kind:'pay',data:{gcal:'',player:name,cdate:fDt(n.cdate),ord:base+i+1,item:(name+' '+r.item).slice(0,120),won:r.won,usd:r.usd,due:r.due,recv:false,rdate:'',refund:false,cond:'',memo:'',doc:wSafeUrl(n.doc||'')}});if(q.error){err=q.error.message;break}ok++}
+    for(let i=0;i<rows.length;i++){const r=rows[i],q=await sb.from('fin_rows').insert({id:pmId(),kind:'pay',data:{gcal:'',player:name,cdate:fDt(n.cdate),ord:base+i+1,item:(name+' '+r.item).slice(0,120),won:r.won,usd:r.usd,due:r.due,recv:false,rdate:'',refund:false,cond:r.cond||'',memo:'',doc:wSafeUrl(n.doc||'')}});if(q.error){err=q.error.message;break}ok++}
     done.push([!err,'Contract 납부 일정',err?`${ok}건만 저장했습니다: ${err}`:`${ok}건을 저장했습니다. 입금 캘린더 · 입금 안내 메일 · Daily 체크리스트에 자동으로 나타납니다.`])}
   F.busy=false;n.name=name;n.done=done;try{const r=await sb.from('fin_rows').select('*');if(!r.error)F.rows=(r.data||[]).filter(x=>x&&x.data)}catch(e){}wRender();window.scrollTo({top:0,behavior:'smooth'})}
 function fForm(){const f=F.form;if(!f)return '';const u=wSafeUrl(f.doc||'');
@@ -1345,6 +1350,15 @@ async function fUpd(id,patch,msg){const r=(F.rows||[]).find(x=>x.id===id);if(!r)
 async function fClick(b){if(!isFin)return;const a=b.dataset.f,v=b.dataset.v||'',r=(F.rows||[]).find(x=>x.id===v);
   if(a==='nw'){F.err='';F.form=null;F.nw={name:'',staff:'',enter:'',cdate:pmDate(new Date()),doc:'',rows:[{item:'계약금'},{item:'잔금'}],oRos:true,oDrv:true,oPay:true};if(P.rows===null)pLoad();wRender();return window.scrollTo({top:0,behavior:'smooth'})}
   if(a==='nwcancel'){F.nw=null;F.err='';return wRender()}
+  if(a==='nwread'){fNwRead();const n=F.nw;if(!/^https:\/\/(drive|docs)\.google\.com\//.test(n.doc||'')){F.err='계약서 링크 칸에 Drive 파일 주소를 먼저 넣어 주세요.';return wRender()}
+    F.err='';n.busy=true;n.note='';wRender();
+    try{const j=await gCall('readcontract',{url:n.doc});if(F.nw!==n)return;fNwRead();
+      if(j.student)n.name=String(j.student).slice(0,60);if(j.cdate)n.cdate=j.cdate;
+      const rows=(j.rows||[]).slice(0,12).map(r=>({item:String(r.item||'').slice(0,40),won:r.won?Number(r.won).toLocaleString('en-US'):'',usd:r.usd?Number(r.usd).toLocaleString('en-US'):'',due:r.due||(/즉시/.test(r.cond||'')&&j.cdate?j.cdate:''),cond:String(r.cond||'').slice(0,120)}));
+      if(rows.length)n.rows=rows;
+      n.note=rows.length?`“${j.file||'계약서'}”에서 읽었습니다: ${j.student?'학생 '+j.student+' · ':''}납부 ${rows.length}건${j.total?' · 총 '+Number(j.total).toLocaleString('en-US')+(j.cur==='usd'?'달러':'원'):''}.${j.cdateGuess?' 계약 날짜는 파일이 만들어진 날짜로 넣었습니다.':''} 저장 전에 금액과 날짜를 꼭 확인해 주세요. 입학 시기는 직접 골라 주세요.`:'계약서는 열었지만 납부 금액을 찾지 못했습니다. 직접 적어 주세요.'}
+    catch(e){if(F.nw===n)F.err=/알 수 없는 요청/.test(e.message||'')?'Drive 자동화 Apps Script가 예전 버전입니다. 새 코드를 붙여 넣고 새 버전으로 배포해 주세요.':'계약서를 읽지 못했습니다: '+e.message}
+    if(F.nw===n){n.busy=false;wRender()}return}
   if(a==='nwadd'){fNwRead();if(F.nw.rows.length<12)F.nw.rows.push({item:F.nw.rows.length+1+'차'});return wRender()}
   if(a==='nwdel'){fNwRead();F.nw.rows.splice(Number(v),1);return wRender()}
   if(a==='nwsave')return fNwSave();
