@@ -1155,7 +1155,7 @@ const fBkSame=(a,b)=>gName(a).replace(/\s/g,'').toLowerCase()===gName(b).replace
 const fBkSum=x=>(x.rows||[]).map(r=>`${r.item}${r.won?' '+Number(r.won).toLocaleString('en-US')+'원':r.usd?' $'+Number(r.usd).toLocaleString('en-US'):' (금액 미정)'}`).join(' · ');
 function fBulk(){const k=F.bk;if(!k)return '';const ok=k.list.filter(x=>x.rows&&x.rows.length),no=k.list.filter(x=>!(x.rows&&x.rows.length)),on=ok.filter(x=>x.on).length;
   if(k.done)return `<div class="panel" style="padding:16px;margin-bottom:14px"><h3 style="margin:0 0 8px;font:700 17px var(--display)">계약서 일괄 읽기 — 등록 결과</h3><p style="margin:0 0 10px">${esc(k.done)}</p><p style="margin:0;text-align:right"><button class="btn" type="button" data-f="bkclose">닫기</button></p></div>`;
-  return `<div class="panel" style="padding:16px;margin-bottom:14px"><h3 style="margin:0 0 4px;font:700 17px var(--display)">계약서 일괄 읽기</h3><p class="hint" style="margin:0 0 10px">Drive에서 선수별 계약서를 찾아 읽습니다. ① 이미 Contract에 있는 선수는 계약서에 커미션(예: 10%) 조항이 있는데 항목이 없으면 커미션 줄을 추가하고, 비어 있는 계약서 링크도 채웁니다. ② 명단에만 있고 납부 일정이 없는 선수는 계약금·잔금·커미션을 새로 만듭니다. 맞는지 확인한 뒤 체크한 선수만 등록됩니다. 받을 날짜는 모두 비워서 넣으니(이미 받은 돈이 미입금으로 뜨지 않도록), 등록 뒤에 받은 항목은 “받음”으로 체크해 주세요.</p>
+  return `<div class="panel" style="padding:16px;margin-bottom:14px"><h3 style="margin:0 0 4px;font:700 17px var(--display)">계약서 일괄 읽기</h3><p class="hint" style="margin:0 0 10px">Drive에서 선수별 계약서를 찾아 읽습니다. ① 이미 Contract에 있는 선수는 계약서에 적힌 계약금·잔금·커미션(예: 10%) 가운데 Contract에 없는 것만 추가하고, 비어 있는 계약서 링크도 채웁니다. 이미 있는 항목은 건드리지 않습니다. ② 명단에만 있고 납부 일정이 없는 선수는 계약금·잔금·커미션을 새로 만듭니다. 맞는지 확인한 뒤 체크한 선수만 등록됩니다. 받을 날짜는 모두 비워서 넣으니(이미 받은 돈이 미입금으로 뜨지 않도록), 등록 뒤에 받은 항목은 “받음”으로 체크해 주세요.</p>
 ${k.msg?`<p class="hint" style="margin:0 0 10px"><b>${esc(k.msg)}</b></p>`:''}${F.err?`<p class="err">${esc(F.err)}</p>`:''}
 ${ok.length?`<div class="pmwrap"><table class="pmt ft fbk"><thead><tr><th></th><th>선수</th><th>계약서 파일</th><th>계약 날짜</th><th>읽은 납부 일정</th></tr></thead><tbody>${ok.map(x=>`<tr><td><input type="checkbox" data-bk="${esc(x.id)}" ${x.on?'checked':''} aria-label="${esc(x.name)} 등록"></td><td><b>${esc(x.name)}</b>${x.ex?'<br><small>이미 Contract에 있는 선수</small>':''}${x.warn?`<br><small style="color:var(--bad)">${esc(x.warn)}</small>`:''}</td><td>${wSafeUrl(x.url)?`<a href="${esc(wSafeUrl(x.url))}" target="_blank" rel="noopener noreferrer">${esc(x.file||'계약서')}</a>`:esc(x.file||'')}</td><td>${esc(x.cdate||'–')}</td><td>${x.ex?'<b>추가할 항목:</b> ':''}${esc(fBkSum(x))}${x.total?`<br><small>계약서 총액 ${Number(x.total).toLocaleString('en-US')}${x.cur==='usd'?'달러':'원'}</small>`:''}</td></tr>`).join('')}</tbody></table></div>`:''}
 ${!k.busy&&no.length?`<p class="hint" style="margin:10px 0 0">추가할 것이 없거나 계약서를 읽지 못한 선수 ${no.length}명: ${esc(no.map(x=>x.name+(x.why?' ('+x.why+')':'')).join(', '))}. “계약서 없음”·“금액을 찾지 못함”인 선수는 계약서 링크를 직접 넣어 주세요.</p>`:''}
@@ -1163,7 +1163,7 @@ ${!k.busy&&no.length?`<p class="hint" style="margin:10px 0 0">추가할 것이 �
 async function fBkRun(){const k=F.bk,alive=()=>F.bk===k;
   try{if(P.rows===null)await pLoad();if(!alive())return;
     const have=fOf('pay').map(r=>r.data.player),todo=pmOf('roster').filter(r=>gName(r.data.name)&&!have.some(h=>fBkSame(h,r.data.name)));
-    const exN=[...new Set(have.map(h=>gName(h)).filter(Boolean))].filter(nm=>!fOf('pay').some(r=>fBkSame(r.data.player,nm)&&/커미션|commission/i.test(r.data.item||'')));
+    const exN=[...new Set(have.map(h=>gName(h)).filter(Boolean))];
     k.list=exN.map((nm,i)=>({id:'ex'+i,name:nm,ex:true})).concat(todo.map(r=>({id:r.id,name:gName(r.data.name)})));if(!k.list.length){k.busy=false;k.msg='읽을 선수가 없습니다.';return wRender()}
     for(let i=0;i<k.list.length;i+=12){k.msg=`Drive에서 계약서를 찾는 중… (${Math.min(i+12,k.list.length)}/${k.list.length}명)`;wRender();
       const part=k.list.slice(i,i+12),j=await gCall('findcontracts',{players:part.map(x=>({key:x.id,name:x.name}))});if(!alive())return;part.forEach(x=>{x.cands=(j.found||{})[x.id]||[]})}
@@ -1172,8 +1172,17 @@ async function fBkRun(){const k=F.bk,alive=()=>F.bk===k;
       for(const c of x.cands.slice(0,x.ex?4:3)){let j;try{j=await gCall('readcontract',{url:c.url})}catch(e){x.why='읽기 실패';continue}if(!alive())return;
         if(x.ex){if(j.student&&!fBkSame(j.student,x.name)){x.why=x.why||'다른 선수의 계약서';continue}
           if(!x.docfill&&j.student)x.docfill=c.url;
-          const cm=/^\d{1,2}%$/.test(String(j.commission||''))?j.commission:'';if(!cm){x.why='커미션 조항 없음';continue}
-          x.rows=[{item:`커미션 (${cm})`,won:0,usd:0,cond:`장학금·경제적 혜택 총액의 ${cm} — 금액이 확정되면 입력`}];x.file=String(c.name||'').slice(0,80);x.url=c.url;x.cdate=j.cdateGuess?'':(j.cdate||'');x.on=!!j.student;x.warn=j.student?'':'계약서에서 학생 이름을 읽지 못했습니다. 파일을 열어 확인해 주세요.';x.why='';break}
+          const mine=fOf('pay').filter(r=>fBkSame(r.data.player,x.name)),kw=t=>(String(t||'').match(/계약금|중도금|잔금|선금|착수금|커미션|\d\s*차/)||[''])[0].replace(/\s/g,''),
+            has=(k2,won,usd)=>mine.some(r=>kw(r.data.item)===k2&&(Number(r.data.won)||0)===won&&(Number(r.data.usd)||0)===usd)||(x.rows||[]).some(r=>kw(r.item)===k2&&r.won===won&&r.usd===usd),
+            diff=k2=>mine.some(r=>kw(r.data.item)===k2);
+          x.rows=x.rows||[];let added=0;
+          for(const r of (j.rows||[]).slice(0,11)){const it=String(r.item||'').slice(0,40),k2=kw(it),won=Number(r.won)||0,usd=Number(r.usd)||0;if(!k2||has(k2,won,usd))continue;
+            if(diff(k2))x.warn='같은 이름의 항목이 이미 있는데 금액이 다릅니다. 재계약·변경 계약인지 확인해 주세요.';x.rows.push({item:it,won,usd,cond:String(r.cond||'').slice(0,140),doc:c.url});added++}
+          const cm=/^\d{1,2}%$/.test(String(j.commission||''))?j.commission:'';
+          if(cm&&!mine.some(r=>/커미션|commission/i.test(r.data.item||''))&&!x.rows.some(r=>/커미션/.test(r.item))){x.rows.push({item:`커미션 (${cm})`,won:0,usd:0,cond:`장학금·경제적 혜택 총액의 ${cm} — 금액이 확정되면 입력`,doc:c.url});added++}
+          if(added){x.file=x.file?x.file+' 외':String(c.name||'').slice(0,80);x.url=x.url||c.url;x.cdate=x.cdate||(j.cdateGuess?'':(j.cdate||''));if(!j.student)x.warn='계약서에서 학생 이름을 읽지 못했습니다. 파일을 열어 확인해 주세요.';x.on=!!j.student&&x.on!==false;x.why=''}
+          else if(!x.rows.length)x.why='계약서 내용이 이미 다 들어가 있음';
+          continue}
         if(!(j.rows||[]).length){x.why='금액을 찾지 못함';continue}
         const same=j.student&&fBkSame(j.student,x.name);if(j.student&&!same){x.why='다른 선수의 계약서';continue}
         const cms=/^\d{1,2}%$/.test(String(j.commission||''))?j.commission:'';
@@ -1187,9 +1196,9 @@ async function fBkSave(){const k=F.bk;if(!k||k.busy)return;document.querySelecto
   const sel=k.list.filter(x=>x.on&&x.rows&&x.rows.length);if(!sel.length){F.err='등록할 선수를 하나 이상 체크해 주세요.';return wRender()}
   if(!confirm(`${sel.length}명의 납부 일정 ${sel.reduce((a,x)=>a+x.rows.length,0)}건을 Contract에 등록합니다.\n\n${sel.slice(0,12).map(x=>x.name).join(', ')}${sel.length>12?' 외':''}\n\n금액을 확인하셨나요? 진짜 등록하시겠습니까?`))return;
   k.busy=true;F.err='';wRender();let okN=0,items=0,bad=[];
-  for(const x of sel){const mine=fOf('pay').filter(r=>fBkSame(r.data.player,x.name));if(!x.ex&&mine.length){bad.push(x.name+' (이미 있음)');continue}if(x.ex&&mine.some(r=>/커미션|commission/i.test(r.data.item||''))){bad.push(x.name+' (커미션 항목이 이미 있음)');continue}let err='';
+  for(const x of sel){const mine=fOf('pay').filter(r=>fBkSame(r.data.player,x.name));if(!x.ex&&mine.length){bad.push(x.name+' (이미 있음)');continue}let err='';
     const pn=x.ex&&mine[0]?mine[0].data.player:x.name,base=Math.max(0,...mine.map(r=>Number(r.data.ord)||0)),cd=x.ex&&mine[0]&&mine[0].data.cdate?mine[0].data.cdate:fDt(x.cdate);
-    for(let i=0;i<x.rows.length;i++){const r=x.rows[i],q=await sb.from('fin_rows').insert({id:pmId(),kind:'pay',data:{gcal:'',player:pn,cdate:cd,ord:base+i+1,item:(x.name+' '+r.item).slice(0,120),won:r.won||null,usd:r.usd||null,due:'',recv:false,rdate:'',refund:false,cond:r.cond||'',memo:'계약서 일괄 읽기로 등록',doc:wSafeUrl(x.url||'')}});if(q.error){err=q.error.message;break}items++}
+    for(let i=0;i<x.rows.length;i++){const r=x.rows[i],q=await sb.from('fin_rows').insert({id:pmId(),kind:'pay',data:{gcal:'',player:pn,cdate:cd,ord:base+i+1,item:(x.name+' '+r.item).slice(0,120),won:r.won||null,usd:r.usd||null,due:'',recv:false,rdate:'',refund:false,cond:r.cond||'',memo:'계약서 일괄 읽기로 등록',doc:wSafeUrl(r.doc||x.url||'')}});if(q.error){err=q.error.message;break}items++}
     err?bad.push(x.name+' ('+err+')'):okN++}
   let links=0;for(const x of k.list.filter(y=>y.ex&&wSafeUrl(y.docfill||''))){for(const r of fOf('pay').filter(r=>fBkSame(r.data.player,x.name)&&!r.data.doc)){const data={...r.data,doc:wSafeUrl(x.docfill)},q=await sb.from('fin_rows').update({data,updated_at:new Date().toISOString()}).eq('id',r.id);if(!q.error){r.data=data;links++}}}
   k.busy=false;k.done=`${okN}명, 항목 ${items}건을 등록했습니다.`+(links?` 비어 있던 계약서 링크 ${links}건도 채웠습니다.`:'')+(bad.length?` 등록하지 못한 선수: ${bad.join(', ')}.`:'')+' 이미 받은 돈은 목록에서 “받음”으로 체크해 주세요.';await fLoad()}
