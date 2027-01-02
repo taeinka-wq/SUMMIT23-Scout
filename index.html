@@ -1163,7 +1163,7 @@ function fNew(){const n=F.nw;if(!n)return '';const c=gCfg(),drv=gOkUrl(c.gas)&&c
 ${F.err?`<p class="err">${esc(F.err)}</p>`:''}<p style="margin:12px 0 0;display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-f="nwcancel">취소</button><button class="btn" type="button" data-f="nwsave"${F.busy?' disabled':''}>${F.busy?'만드는 중…':'등록하기'}</button></p></div>`}
 async function fNwSave(){const n=F.nw;if(!n||F.busy)return;fNwRead();F.err='';const name=gName(n.name).slice(0,60),c=gCfg();
   if(!name){F.err='선수 이름을 적어 주세요.';return wRender()}
-  const rows=n.rows.filter(r=>r.item||r.won||r.usd||r.due).map(r=>({item:String(r.item||'').slice(0,40),won:fNum(r.won),usd:fNum(r.usd),due:fDt(r.due),cond:String(r.cond||'').slice(0,120)}));
+  const rows=n.rows.filter(r=>r.item||r.won||r.usd||r.due).map(r=>({item:String(r.item||'').slice(0,40),won:fNum(r.won),usd:fNum(r.usd),due:fDt(r.due),cond:String(r.cond||'').slice(0,140)}));
   if(rows.some(r=>Number.isNaN(r.won)||Number.isNaN(r.usd))){F.err='금액은 숫자로 적어 주세요.';return wRender()}
   if(rows.some(r=>!r.item)){F.err='납부 일정의 항목 이름(예: 계약금, 잔금)을 적어 주세요.';return wRender()}
   if(n.oPay&&!rows.length){F.err='납부 일정을 한 줄 이상 적거나, “Contract 납부 일정” 체크를 꺼 주세요.';return wRender()}
@@ -1354,9 +1354,9 @@ async function fClick(b){if(!isFin)return;const a=b.dataset.f,v=b.dataset.v||'',
     F.err='';n.busy=true;n.note='';wRender();
     try{const j=await gCall('readcontract',{url:n.doc});if(F.nw!==n)return;fNwRead();
       if(j.student)n.name=String(j.student).slice(0,60);if(j.cdate)n.cdate=j.cdate;
-      const rows=(j.rows||[]).slice(0,12).map(r=>({item:String(r.item||'').slice(0,40),won:r.won?Number(r.won).toLocaleString('en-US'):'',usd:r.usd?Number(r.usd).toLocaleString('en-US'):'',due:r.due||(/즉시/.test(r.cond||'')&&j.cdate?j.cdate:''),cond:String(r.cond||'').slice(0,120)}));
+      const rows=(j.rows||[]).slice(0,12).map(r=>({item:String(r.item||'').slice(0,40),won:r.won?Number(r.won).toLocaleString('en-US'):'',usd:r.usd?Number(r.usd).toLocaleString('en-US'):'',due:r.due||(/즉시/.test(r.cond||'')&&j.cdate?j.cdate:''),cond:String(r.cond||'').slice(0,140)}));
       if(rows.length)n.rows=rows;
-      n.note=rows.length?`“${j.file||'계약서'}”에서 읽었습니다: ${j.student?'학생 '+j.student+' · ':''}납부 ${rows.length}건${j.total?' · 총 '+Number(j.total).toLocaleString('en-US')+(j.cur==='usd'?'달러':'원'):''}.${j.cdateGuess?' 계약 날짜는 파일이 만들어진 날짜로 넣었습니다.':''} 저장 전에 금액과 날짜를 꼭 확인해 주세요. 입학 시기는 직접 골라 주세요.`:'계약서는 열었지만 납부 금액을 찾지 못했습니다. 직접 적어 주세요.'}
+      n.note=rows.length?`“${j.file||'계약서'}”에서 읽었습니다: ${j.student?'학생 '+j.student+' · ':''}납부 ${rows.length}건${j.total?' · 총 '+Number(j.total).toLocaleString('en-US')+(j.cur==='usd'?'달러':'원'):''}.${j.cdateGuess?' 계약 날짜는 파일이 만들어진 날짜로 넣었습니다.':''}${j.commission?` 이 계약서에는 커미션 ${String(j.commission).slice(0,4)} 조항이 있습니다. 금액이 정해지면 Contract에서 항목을 따로 추가해 주세요.`:''} 저장 전에 금액과 날짜를 꼭 확인해 주세요. 입학 시기는 직접 골라 주세요.`:'계약서는 열었지만 납부 금액을 찾지 못했습니다. 직접 적어 주세요.'}
     catch(e){if(F.nw===n)F.err=/알 수 없는 요청/.test(e.message||'')?'Drive 자동화 Apps Script가 예전 버전입니다. 새 코드를 붙여 넣고 새 버전으로 배포해 주세요.':'계약서를 읽지 못했습니다: '+e.message}
     if(F.nw===n){n.busy=false;wRender()}return}
   if(a==='nwadd'){fNwRead();if(F.nw.rows.length<12)F.nw.rows.push({item:F.nw.rows.length+1+'차'});return wRender()}
