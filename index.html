@@ -801,7 +801,7 @@ const pmOf=k=>(P.rows||[]).filter(r=>r.kind===k);
 const pmYears=()=>[...new Set([2027,2028,2029,2030,...pmOf('class').map(r=>Number(r.data.cls)).filter(y=>y>2000&&y<2100)])].sort();
 const pmTerms=(cur,extra)=>{const y0=2025,y1=Math.max(new Date().getFullYear()+5,2031),o=[];['NJCAA','NCAA','Prep'].forEach(l=>{for(let y=y0;y<=y1;y++)['Spring','Fall'].forEach(t=>o.push(`${l} ${y} ${t}`))});(extra||[]).forEach(x=>o.push(x));if(cur&&!o.includes(cur))o.push(cur);return o};
 const pmOpt=(list,cur,blank)=>(blank===undefined?'':`<option value="">${blank}</option>`)+list.map(v=>`<option value="${esc(v)}" ${String(cur)===String(v)?'selected':''}>${esc(v)}</option>`).join('');
-async function pLoad(){P.err='';const r=await sb.from('pm_rows').select('*');if(r.error){P.err=/pm_rows|does not exist|schema cache/i.test(r.error.message)?'아직 Player Management 설정(SQL)이 실행되지 않았습니다. 받은 “Player Management 설정.sql” 파일을 Supabase SQL Editor에서 한 번 실행해 주세요.':r.error.message;P.rows=[]}else P.rows=(r.data||[]).filter(x=>x&&x.data);wRender()}
+async function pLoad(){P.err='';const r=await sb.from('pm_rows').select('*');if(r.error){P.err=/pm_rows|does not exist|schema cache/i.test(r.error.message)?'아직 Player Management 설정(SQL)이 실행되지 않았습니다. 받은 “Player Management 설정.sql” 파일을 Supabase SQL Editor에서 한 번 실행해 주세요.':r.error.message;P.rows=[]}else P.rows=(r.data||[]).filter(x=>x&&x.data);wRender();setTimeout(()=>{gSweep().then(fDocSweep)},800)}
 function pForm(){const f=P.form;if(!f)return '';const R=f.kind==='roster',nu=wSafeUrl(f.nurl||'');
   return `<div class="panel" style="padding:16px;margin-bottom:14px"><h3 style="margin:0 0 10px;font:700 17px var(--display)">${f.id?'수정':'새로 추가'} · ${R?'통합 명단':'Class 원서 진행'}</h3><div class="grid">
 <div class="f"><label>선수 이름</label><input type="text" data-pf="name" maxlength="80" value="${esc(f.name||'')}"></div>
@@ -987,6 +987,19 @@ async function gAutoRow(r){if(!r||r.data.drive)return {ok:true,msg:'이미 연�
 const G_AUTO={};
 async function gAuto(name){const nm=gName(name);if(!nm||!gReady()||G_AUTO[nm])return;const r=pmOf('roster').find(x=>gName(x.data.name)===nm);if(!r||r.data.drive||!/20\d\d/.test(String(r.data.enter||'')+String(r.data.transfer||'')))return;
   G_AUTO[nm]=1;toast(`${nm} — Drive 폴더를 확인하고 있습니다. 끝나면 알려 드립니다.`);const x=await gAutoRow(r);delete G_AUTO[nm];toast(`${nm} — `+(x.ok?x.msg:'Drive 폴더를 자동으로 만들지 못했습니다: '+x.msg));if(x.ok)wRender()}
+/* 화면을 열 때 한 번: 입학 시기는 있는데 Drive 폴더가 없는 선수를 차례로 맞춘다 (한 번에 최대 6명) */
+let G_SWEEP=0;
+async function gSweep(){if(G_SWEEP||!gReady()||!P.rows)return;G_SWEEP=1;const todo=pmOf('roster').filter(r=>!r.data.drive&&gName(r.data.name)&&/20\d\d/.test(String(r.data.enter||'')+String(r.data.transfer||''))).slice(0,6);if(!todo.length)return;
+  let ok=0,bad=0;for(const r of todo){const x=await gAutoRow(r);x.ok?ok++:bad++;if(!x.ok&&/비밀 키|Failed|fetch|권한/i.test(x.msg))break}
+  if(ok)toast(`Drive 폴더가 없던 선수 ${ok}명을 자동으로 연결했습니다.`+(bad?` (${bad}명은 실패)`:''));if(ok)wRender()}
+/* Contract: 계약서 링크가 비어 있는 선수는 Drive 선수 폴더에서 계약서 파일을 찾아 채운다 */
+let F_DOC=0;
+async function fDocSweep(){if(F_DOC||!isFin||!gReady()||!F.rows||!P.rows)return;F_DOC=1;
+  const need={};fOf('pay').forEach(r=>{if(!r.data.doc){const k=gName(r.data.player);(need[k]=need[k]||[]).push(r)}});
+  const folders=pmOf('roster').filter(r=>r.data.driveId&&need[gName(r.data.name)]).map(r=>({key:gName(r.data.name),id:r.data.driveId}));if(!folders.length)return;
+  let j;try{j=await gCall('contracts',{folders})}catch(e){return}
+  let n=0;for(const k of Object.keys(j.found||{})){const u=wSafeUrl(String(j.found[k].url||''));if(!u||!need[k])continue;for(const r of need[k]){const data={...r.data,doc:u},q=await sb.from('fin_rows').update({data,updated_at:new Date().toISOString()}).eq('id',r.id);if(!q.error){r.data=data;n++}}}
+  if(n){toast(`Drive 선수 폴더에서 계약서를 찾아 ${n}개 항목에 연결했습니다.`);wRender()}}
 async function gClick(b){const a=b.dataset.g,v=b.dataset.v||'',ros=pmOf('roster');G.err='';G.msg='';
   try{
     if(a==='save'){const g=k=>String((document.querySelector(`#v-work [data-gc="${k}"]`)||{}).value||'').trim(),gas=g('gas').replace(/[?#].*$/,'').replace(/\/+$/,''),secret=g('secret');if(!gOkUrl(gas))throw new Error(/^[a-f0-9]{32,80}$/.test(gas)?'주소 칸에 비밀 키가 들어갔습니다. 두 칸을 서로 바꿔 넣어 주세요.':/^AKfy[\w-]+$/.test(gas)?'이것은 “배포 ID”입니다. 그 아래에 있는 “웹 앱 URL”(https://script.google.com/…/exec)을 복사해 주세요.':/\/edit$|\/home\//.test(gas)?'이것은 편집 화면 주소입니다. 배포 → 배포 관리 → “웹 앱 URL”을 복사해 주세요.':/\/dev$/.test(gas)?'이것은 테스트용 주소(/dev)입니다. 배포 → 배포 관리에서 /exec 로 끝나는 “웹 앱 URL”을 복사해 주세요.':/script\.googleusercontent\.com/.test(gas)?'주소창의 주소가 아니라, 배포 → 배포 관리에 있는 “웹 앱 URL”을 복사해 주세요.':'웹 앱 주소는 https://script.google.com/…/exec 형태여야 합니다. Apps Script 오른쪽 위 배포 → 배포 관리 → “웹 앱 URL” 옆 복사 버튼으로 복사해 주세요.');if(!/^[a-f0-9]{32,80}$/.test(secret))throw new Error('비밀 키를 그대로 붙여 넣어 주세요.');G.busy='save';wRender();
@@ -1122,7 +1135,7 @@ const F={rows:null,err:'',sub:'player',q:'',open:false,form:null,busy:false};
 const fW=n=>n==null||n===''?'':Number(n).toLocaleString('ko-KR')+'원',fU=n=>n==null||n===''?'':'$'+Number(n).toLocaleString('en-US'),fAmt=d=>[fW(d.won),fU(d.usd)].filter(Boolean).join(' · ')||'금액 미정';
 const fOf=k=>(F.rows||[]).filter(r=>r.kind===k);
 const fSt=d=>{const t=pmDate(new Date());if(d.recv)return['받음','fs-ok'];if(d.waive)return['면제',''];if(d.due&&d.due<t)return['기한 지남','fs-late'];if(d.due){const n=Math.round((new Date(d.due+'T00:00:00')-new Date(t+'T00:00:00'))/864e5);return n<=14?[n===0?'오늘':n+'일 남음','fs-soon']:['예정','']}return['조건 충족 시','fs-cond']};
-async function fLoad(){F.err='';if(!isFin){F.rows=[];return wRender()}const r=await sb.from('fin_rows').select('*');if(r.error){F.err=/fin_rows|does not exist|schema cache/i.test(r.error.message)?'아직 Contract 설정(SQL)이 실행되지 않았습니다. “Contract 설정.sql”을 Supabase에서 한 번 실행해 주세요.':r.error.message;F.rows=[]}else F.rows=(r.data||[]).filter(x=>x&&x.data);wRender()}
+async function fLoad(){F.err='';if(!isFin){F.rows=[];return wRender()}const r=await sb.from('fin_rows').select('*');if(r.error){F.err=/fin_rows|does not exist|schema cache/i.test(r.error.message)?'아직 Contract 설정(SQL)이 실행되지 않았습니다. “Contract 설정.sql”을 Supabase에서 한 번 실행해 주세요.':r.error.message;F.rows=[]}else F.rows=(r.data||[]).filter(x=>x&&x.data);wRender();setTimeout(fDocSweep,1200)}
 /* Contract에 처음 나온 선수가 통합 명단에 없으면 명단에도 올린다 (입학 시기는 명단에서 고르면 Class 보드·Drive가 이어서 만들어진다) */
 async function fRosAuto(player){try{const nm=gName(player);if(!nm)return;if(P.rows===null)await pLoad();if(pmOf('roster').some(r=>gName(r.data.name)===nm))return;
   await pmIns('roster',{name:nm,staff:'',enter:'',transfer:'',depDate:'',depTime:'',memoImp:'',memo:'',drive:'',driveId:'',mailKey:'',log:[],ord:Math.max(0,...pmOf('roster').map(x=>Number(x.data.ord)||0))+1,nurl:''});await pLoad();
